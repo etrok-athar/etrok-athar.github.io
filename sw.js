@@ -1,4 +1,4 @@
-const CACHE = 'atr-athar-v1';
+const CACHE = 'atr-athar-v3';
 const SHELL = [
   "./",
   "./app.js",
@@ -25,6 +25,7 @@ const SHELL = [
   "./icons/icon-192.png",
   "./icons/icon-512-maskable.png",
   "./icons/icon-512.png",
+  "./img/avatar-logo.png",
   "./img/launcher.png",
   "./img/rec/ajamy.jpg",
   "./img/rec/alafasy.jpg",

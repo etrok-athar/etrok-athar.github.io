@@ -1267,19 +1267,13 @@
       '<div class="muted" style="font-size:11.5px;text-align:center;margin-top:8px">عرض التفسير والاستماع إلى التلاوة</div></div>';
   }
 
-  /* the square next to the greeting carries the first letter of the name the
-     reader chose for the icon, so it follows every edit in the settings */
-  function avatarLetter() {
-    var p = (A.state() || {}).profile || {};
-    var n = String(p.name || '').trim();
-    return n ? n.charAt(0) : 'خ';
-  }
-
+  /* the square next to the greeting carries the اترك أثر mark (the crescent),
+     drawn from the same logo the app icon is made of */
   App.screens.home = function () {
     var el = document.getElementById('s-home');
     el.innerHTML =
       '<div class="hdr"><div><div class="sub">' + A.dateLabel() + '</div><h1>' + greeting() + '</h1></div>' +
-      '<div class="avatar" aria-hidden="true" style="border:0;cursor:default"><span style="font-size:30px;font-weight:800;color:#F4EEE0;line-height:1">' + A.esc(avatarLetter()) + '</span></div></div>' +
+      '<div class="brand" aria-hidden="true"><div class="avatar"><img src="img/avatar-logo.png" alt=""></div><div class="brand-nm">اترك أثر</div></div></div>' +
       heroHTML() + (App.dailyCard ? App.dailyCard() : '') + tilesHTML() + ayahCard() + (App.hadithCard ? App.hadithCard() : '') + tasksCard() + wirdCard() + misbahaCard();
   };
 })();

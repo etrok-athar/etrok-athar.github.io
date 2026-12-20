@@ -102,7 +102,7 @@
         '<label class="ob-lbl" style="margin-top:12px">الإيميل (اختياري)</label>' +
         '<input class="ob-in" id="pf-email" type="email" inputmode="email" dir="ltr" autocomplete="email" value="' + A.esc((A.state().profile && A.state().profile.email) || '') + '" placeholder="name@example.com">' +
         '<button class="btn-teal" style="width:100%;margin-top:12px" onclick="App.saveProfile()">حفظ</button>' +
-        '<div class="hint">بنخزّن سنة الميلاد بس ونحسب العمر منها. الاسم هو اللي بيظهر في التحية.</div>' +
+        '<div class="hint">العمر بيتخزّن زي ما هو، والإيميل اختياري. الاسم هو اللي بيظهر في التحية.</div>' +
       '</div>' +
 
 '<div class="grp">المظهر</div>' +

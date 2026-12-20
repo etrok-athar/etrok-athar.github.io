@@ -1,19 +1,19 @@
 /* Khaled Yousry — the first run.
-   Two steps: who the reader is, then the name they want under the app's icon.
-   Nothing here touches the rest of the app: it writes one object into the saved
-   state and hands the reader to the home screen. */
+   One step: the reader's name, age and an optional email. Nothing here touches
+   the rest of the app: it writes one object into the saved state and hands the
+   reader to the home screen. */
 (function () {
   var A = window.App;
   if (!A) return;
 
   function prof() {
     var st = A.state();
-    if (!st.profile) st.profile = { name: '', dob: '', gender: '', iconName: '', done: false };
+    if (!st.profile) st.profile = { name: '', age: '', email: '', done: false };
     return st.profile;
   }
 
-  var draft = { name: '', dob: '', gender: '', iconName: '' };
-  var step = 1, err = '', pinMsg = '';
+  var draft = { name: '', age: '', email: '' };
+  var err = '';
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -21,113 +21,53 @@
     });
   }
 
-  function chip(val, label, cur) {
-    return '<button class="ob-chip' + (cur === val ? ' on' : '') + '" onclick="App.obPick(\'' + val + '\')">' + label + '</button>';
-  }
-
+  /* أول تشغيل بقى زي الإعدادات بالظبط: الاسم + العمر + إيميل اختياري، وخطوة
+     الأيقونة والنوع اتشالوا (تعديل خالد، ديس ٢٠٢٦). */
   function paint() {
     var el = document.getElementById('s-onboard');
     if (!el) return;
-    var p = prof();
-    var head = '<div class="hdr"><div><div class="sub">مرة واحدة · بياناتك تفضل على جهازك</div>' +
-      '<h1>' + (step === 1 ? 'أهلًا بك' : 'اسم الأيقونة') + '</h1></div></div>';
-
-    if (step === 1) {
-      el.innerHTML = head +
-        '<div class="card">' +
-          '<label class="ob-lbl">اسمك</label>' +
-          '<input class="ob-in" id="ob-name" type="text" value="' + esc(draft.name) + '" placeholder="اكتب اسمك" autocomplete="off" oninput="App.obType(\'name\', this.value)">' +
-          '<label class="ob-lbl" style="margin-top:14px">تاريخ الميلاد</label>' +
-          '<input class="ob-in" id="ob-dob" type="date" value="' + esc(draft.dob) + '" max="' + new Date().toISOString().slice(0, 10) + '" oninput="App.obType(\'dob\', this.value)">' +
-          '<label class="ob-lbl" style="margin-top:14px">النوع</label>' +
-          '<div class="ob-row">' + chip('male', 'ذكر', draft.gender) + chip('female', 'أنثى', draft.gender) + '</div>' +
-          (err ? '<div class="ob-err">' + err + '</div>' : '') +
-        '</div>' +
-        '<button class="btn-teal" style="width:calc(100% - 36px);margin:14px 18px 0" onclick="App.obNext()">التالي</button>';
-    } else {
-      el.innerHTML = head +
-        '<div class="card">' +
-          '<label class="ob-lbl">الاسم اللي تحبه تحت الأيقونة الإضافية</label>' +
-          '<input class="ob-in" id="ob-icon" type="text" value="' + esc(draft.iconName || draft.name) + '" placeholder="مثال: خالد" maxlength="24" oninput="App.obType(\'iconName\', this.value)">' +
-          '<div class="hint">ده الاسم اللي هيتكتب تحت أيقونة إضافية بنفس شكل التطبيق على شاشتك. الأيقونة الأصلية بتفضل باسمها، والتحية جوّه التطبيق بتفضل باسمك الأساسي.</div>' +
-          '<button class="btn-line" style="width:100%;margin-top:12px" onclick="App.obPin()">ثبّت الاسم على الشاشة</button>' +
-          (pinMsg ? '<div class="hint" style="color:var(--teal);font-weight:600">' + pinMsg + '</div>' : '') +
-          (err ? '<div class="ob-err">' + err + '</div>' : '') +
-        '</div>' +
-        '<button class="btn-teal" style="width:calc(100% - 36px);margin:14px 18px 0" onclick="App.obFinish()">تم</button>' +
-        '<button class="btn-line" style="width:calc(100% - 36px);margin:10px 18px 0" onclick="App.obSkip()">تخطّى — مش عايز أيقونة إضافية</button>' +
-        '<button class="btn-line" style="width:calc(100% - 36px);margin:10px 18px 0" onclick="App.obBack()">رجوع</button>';
-    }
+    el.innerHTML = '<div class="hdr"><div><div class="sub">مرة واحدة · بياناتك تفضل على جهازك</div>' +
+      '<h1>أهلًا بك</h1></div></div>' +
+      '<div class="card">' +
+        '<label class="ob-lbl">اسمك</label>' +
+        '<input class="ob-in" id="ob-name" type="text" value="' + esc(draft.name) + '" placeholder="اكتب اسمك" autocomplete="off" oninput="App.obType(\'name\', this.value)">' +
+        '<label class="ob-lbl" style="margin-top:14px">العمر</label>' +
+        '<input class="ob-in" id="ob-age" type="number" min="5" max="120" inputmode="numeric" value="' + esc(draft.age) + '" placeholder="كام سنة" oninput="App.obType(\'age\', this.value)">' +
+        '<label class="ob-lbl" style="margin-top:14px">الإيميل (اختياري)</label>' +
+        '<input class="ob-in" id="ob-email" type="email" inputmode="email" dir="ltr" autocomplete="email" value="' + esc(draft.email) + '" placeholder="name@example.com" oninput="App.obType(\'email\', this.value)">' +
+        (err ? '<div class="ob-err">' + err + '</div>' : '') +
+      '</div>' +
+      '<button class="btn-teal" style="width:calc(100% - 36px);margin:14px 18px 0" onclick="App.obNext()">تم</button>' +
+      '<div class="hint" style="margin:12px 18px 0">مش لازم إيميل — التطبيق بيشتغل ويحفظ من غيره.</div>';
   }
 
   A.obType = function (k, v) { draft[k] = v; };
-  A.obPick = function (g) { readInputs(); draft.gender = g; err = ''; paint(); };
-  A.obBack = function () { readInputs(); step = 1; err = ''; paint(); };
 
   function readInputs() {
-    var n = document.getElementById('ob-name'), d = document.getElementById('ob-dob');
+    var n = document.getElementById('ob-name'), a = document.getElementById('ob-age'), e = document.getElementById('ob-email');
     if (n) draft.name = n.value.trim();
-    if (d) draft.dob = d.value;
+    if (a) draft.age = String(a.value || '').trim();
+    if (e) draft.email = e.value.trim();
   }
 
   A.obNext = function () {
     readInputs();
     if (draft.name.length < 2) { err = 'اكتب اسمك الأول.'; paint(); return; }
-    if (!draft.dob) { err = 'اختار تاريخ الميلاد.'; paint(); return; }
-    if (!draft.gender) { err = 'اختار ذكر أو أنثى.'; paint(); return; }
+    var age = parseInt(draft.age, 10);
+    if (!draft.age || !(age >= 5 && age <= 120)) { err = 'اكتب عمر صحيح.'; paint(); return; }
+    if (draft.email && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(draft.email)) { err = 'الإيميل مش صحيح.'; paint(); return; }
     err = '';
-    if (!draft.iconName) draft.iconName = draft.name;
-    step = 2;
-    paint();
-  };
-
-  A.obPin = function () {
-    var el = document.getElementById('ob-icon');
-    var icon = ((el ? el.value : '') || '').trim() || draft.name;
-    if (!icon) { err = 'اكتب الاسم الأول.'; paint(); return; }
-    draft.iconName = icon;
-    var N = window.Android || null;
-    if (!N || !N.pinName) { pinMsg = 'التثبيت بيشتغل جوه التطبيق على الأندرويد.'; paint(); return; }
-    var r = '';
-    try { r = String(N.pinName(icon) || ''); } catch (e) { r = 'failed'; }
-    pinMsg = r === 'asked' ? 'ظهرت نافذة النظام — وافق على الإضافة وهتلاقي الأيقونة على الشاشة.'
-      : r === 'updated' ? 'الاسم اتحدّث على الأيقونة المثبتة.'
-      : r === 'unsupported' ? 'اللانشر على الجهاز ده مش بيدعم تثبيت الأيقونات.'
-      : r === 'old' ? 'الميزة دي محتاجة أندرويد ٨ أو أحدث.'
-      : 'التثبيت ما تمّش — جرّب تاني.';
-    paint();
-  };
-
-  A.obFinish = function () {
-    var el = document.getElementById('ob-icon');
-    var icon = (el ? el.value : '').trim() || draft.name;
-    if (icon.length < 1) { err = 'اكتب الاسم اللي تحبه على الأيقونة.'; paint(); return; }
     var p = prof();
     p.name = draft.name;
-    p.dob = draft.dob;
-    p.gender = draft.gender;
-    p.iconName = icon;
-    p.done = true;
-    A.save();
-    var N = window.Android || null;
-    if (N && N.pinName) { try { N.pinName(icon); } catch (e) {} }
-    A.go('home');
-  };
-
-  /* skipping the second step finishes the first-run setup without pinning
-     anything: the reader keeps the app with its original icon */
-  A.obSkip = function () {
-    readInputs();
-    if (draft.name.length < 2) { step = 1; err = 'اكتب اسمك الأول.'; paint(); return; }
-    var p = prof();
-    p.name = draft.name;
-    p.dob = draft.dob;
-    p.gender = draft.gender;
-    p.iconName = '';
+    p.age = age;
+    p.email = draft.email;
+    delete p.birthYear; delete p.dob; delete p.gender; delete p.iconName;
     p.done = true;
     A.save();
     A.go('home');
   };
+  /* أسماء قديمة بتتنادى من كود تاني: نفس زرار «تم» */
+  A.obFinish = A.obNext;
 
   A.screens.onboard = function () { paint(); };
 
@@ -135,23 +75,27 @@
   A.onboardGate = function () {
     var p = prof();
     if (p.done) return false;
-    draft = { name: p.name || '', dob: p.dob || '', gender: p.gender || '', iconName: p.iconName || '' };
-    step = 1; err = '';
+    var a = A.profileAge ? A.profileAge() : '';
+    draft = { name: p.name || '', age: a === '' ? '' : String(a), email: p.email || '' };
+    err = '';
     A.go('onboard');
     return true;
   };
 
-  /* البيانات الشخصية بقت الاسم + العمر + الإيميل بس: تاريخ الميلاد بيتخزّن
-     كسنة، والعمر بيتحسب منها، والنوع واسم الأيقونة الخارجية اتشالوا
-     (تعديل خالد، ديس ٢٠٢٦). الإيميل مش مستخدم في أي حاجة غير العرض. */
+  /* البيانات الشخصية بقت الاسم + العمر + الإيميل بس: العمر بيتخزّن كرقم زي
+     ما هو (مفيش تاريخ ميلاد خالص)، والنوع واسم الأيقونة الخارجية اتشالوا
+     (تعديل خالد، ديس ٢٠٢٦). الإيميل اختياري ومش مستخدم في أي حاجة غير العرض. */
+  /* العمر بيتخزّن كرقم زي ما هو (قرار خالد: مفيش تاريخ ميلاد خالص). اللي عنده
+     تاريخ ميلاد أو سنة محفوظة من نسخة قديمة بيتحوّل لرقم مرة واحدة. */
   A.profileAge = function () {
     var pf = (A.state() || {}).profile || {};
-    var y = pf.birthYear;
-    if (!y && pf.dob) y = parseInt(String(pf.dob).slice(0, 4), 10);
-    y = parseInt(y, 10);
+    var a = parseInt(pf.age, 10);
+    if (a > 0 && a < 130) return a;
+    var y = parseInt(pf.birthYear, 10);
+    if (!(y > 1900) && pf.dob) y = parseInt(String(pf.dob).slice(0, 4), 10);
     if (!(y > 1900)) return '';
-    var age = new Date().getFullYear() - y;
-    return age > 0 && age < 130 ? age : '';
+    a = new Date().getFullYear() - y;
+    return a > 0 && a < 130 ? a : '';
   };
 
   A.saveProfile = function () {
@@ -166,7 +110,8 @@
     if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) { A.toast('الإيميل مش صحيح'); return; }
     st.profile.name = nm;
     st.profile.email = email;
-    if (ageRaw) st.profile.birthYear = new Date().getFullYear() - age;
+    if (ageRaw) st.profile.age = age;
+    delete st.profile.birthYear;
     delete st.profile.dob;
     delete st.profile.gender;
     delete st.profile.iconName;

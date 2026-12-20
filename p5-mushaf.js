@@ -2324,7 +2324,13 @@
        فالصفحة تتكبّر كوحدة واحدة. فوق «طبيعي» السطر الطويل بيلفّ بدل ما
        يتقص، والصفحة بتطول وبتتمرّر رأسيًا — مفيش تمرير أفقي. */
     var f = sizeScale();
-    if (f !== 1) { size *= f; baseSize *= f; pitch *= f; }
+    if (f !== 1) {
+      size *= f; baseSize *= f;
+      /* a page carrying the full grid keeps the frame's own pitch, so a smaller
+         type leaves no empty band above the first line: the type shrinks inside
+         the same 15 rows. Short pages still shrink as one block. */
+      if (nRows < 15) pitch *= f;
+    }
     /* فوق «طبيعي» شبكة المصحف الطباعية مبتستوعبش نوع أكبر: السطر الطباعي
        بيبقى أعرض من العرض المتاح. فالقراءة بتتحول لنص متصل مبروز بنفس الحجم
        المختار: الكلمات بتلفّ طبيعي، مفيش كلمة بتتقص، مفيش تمرير أفقي،
@@ -2391,7 +2397,10 @@
     var rows = bodyEl.querySelectorAll('.mline');
     var pitch = res.lh.toFixed(2) + 'px';
     /* the print centres the shorter block of the two opening pages */
-    bodyEl.style.justifyContent = res.flow ? '' : ((res.rows < 15 || res.center) ? 'center' : '');
+    /* a full page always starts at the top of the frame: centring it left a band
+       of empty paper between the surah bar and the first line (Khaled's report,
+       Dec 20 2026, when the mushaf type was below normal) */
+    bodyEl.style.justifyContent = res.flow ? '' : (res.rows < 15 ? 'center' : '');
     bodyEl.style.display = res.flow ? 'block' : '';
     bodyEl.style.textAlign = res.flow ? 'center' : '';
     for (var i = 0; i < rows.length && i < res.ws.length; i++) {
@@ -2680,7 +2689,26 @@
   App._layKeys = function () { return Object.keys(layCache); };
   App._clearCache = function () { layCache = {}; lastDims = null; };
 
-  window.addEventListener('resize', function () { layCache = {}; lastDims = null; });
+  /* the address bar hiding, the app being installed or the window turning
+     changes the box the page was measured in; a cached pitch then no longer
+     fills the frame and the page showed a band of empty paper, so the open page
+     is laid out again for the new box */
+  var relayoutT = null;
+  function relayoutMushaf() {
+    layCache = {}; lastDims = null;
+    if (relayoutT) clearTimeout(relayoutT);
+    relayoutT = setTimeout(function () {
+      relayoutT = null;
+      if (view === 'page' && App.screens && App.screens.mushaf) {
+        try { App.screens.mushaf(); } catch (e) {}
+      }
+    }, 140);
+  }
+  window.addEventListener('resize', relayoutMushaf);
+  window.addEventListener('orientationchange', relayoutMushaf);
+  if (window.visualViewport) {
+    try { window.visualViewport.addEventListener('resize', relayoutMushaf); } catch (e) {}
+  }
 
 
 

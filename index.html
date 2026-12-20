@@ -85,7 +85,19 @@
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js').catch(function (e) { console.warn('SW', e); });
+    navigator.serviceWorker.register('sw.js').then(function (reg) {
+      /* a new build must land on the next load, not the one after it: when the
+         old worker is replaced while this page is already running, its scripts
+         are the old ones, so reload once the new worker takes control */
+      if (!navigator.serviceWorker.controller) return;
+      var done = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (done) return;
+        done = true;
+        location.reload();
+      });
+      try { reg.update(); } catch (e) {}
+    }).catch(function (e) { console.warn('SW', e); });
   });
 }
 </script>

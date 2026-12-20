@@ -865,6 +865,13 @@ html:not([data-theme="dark"]) #s-mushaf .mpage{
    push the first line down and leave a band of paper above it. */
 #s-mushaf .mpage .mbody{position:absolute;top:11.88%;
   height:81.48%;left:0;right:0;padding:0 2.9%;flex:0 0 auto}
+/* the bar sits inside the print's own top margin: the text frame starts 11.88%
+   down the page, so the icons are centred in that band instead of hugging the
+   very top and leaving the margin under them looking like a blank strip
+   (Khaled, Dec 20 2026: «نزل الايقونات لتحت شوية»). The safe-area inset is kept
+   as padding, so a notch never puts the icons under the status bar. */
+#s-mushaf .mpage .mtop{position:absolute;top:0;left:0;right:0;height:11.88%;
+  box-sizing:border-box;padding-top:var(--sb-h,0px);align-items:center}
 #s-mushaf .mpage .mfoot{bottom:20px}
 
 /* the card a tap on the page opens: it rides over the foot of the page while it

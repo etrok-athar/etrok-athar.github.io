@@ -1,0 +1,163 @@
+const CACHE = 'atr-athar-v1';
+const SHELL = [
+  "./",
+  "./app.js",
+  "./data/adhkar.js",
+  "./data/asbab.js",
+  "./data/audio_sizes.js",
+  "./data/duas.js",
+  "./data/hadith.js",
+  "./data/mukhtasar.js",
+  "./data/pages2.js",
+  "./data/prayer.js",
+  "./data/quran.js",
+  "./data/seerah.js",
+  "./fonts.sha256",
+  "./fonts/QuranText-Regular.ttf",
+  "./fonts/Tajawal-Bold.ttf",
+  "./fonts/Tajawal-ExtraBold.ttf",
+  "./fonts/Tajawal-Medium.ttf",
+  "./fonts/Tajawal-Regular.ttf",
+  "./fonts/surahname.ttf",
+  "./frame/dark.png",
+  "./frame/light.png",
+  "./icons/apple-touch-icon.png",
+  "./icons/icon-192.png",
+  "./icons/icon-512-maskable.png",
+  "./icons/icon-512.png",
+  "./img/launcher.png",
+  "./img/rec/ajamy.jpg",
+  "./img/rec/alafasy.jpg",
+  "./img/rec/basit.jpg",
+  "./img/rec/dussary.jpg",
+  "./img/rec/husary.jpg",
+  "./img/rec/juhaynee.jpg",
+  "./img/rec/maher.jpg",
+  "./img/rec/minshawi.jpg",
+  "./img/rec/qatami.jpg",
+  "./img/rec/sudais.jpg",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./p11-onboard.js",
+  "./p13-life.js",
+  "./p14-notes-pro.js",
+  "./p15-journal.js",
+  "./p16-tasbih.js",
+  "./p17-daily.js",
+  "./p18-fast.js",
+  "./p19-salah.js",
+  "./p20-duas.js",
+  "./p21-hadith.js",
+  "./p22-seerah.js",
+  "./p5-mushaf.js",
+  "./p6-tools.js",
+  "./p7-notes.js",
+  "./p8-wallet.js",
+  "./p9-settings.js",
+  "./qcf.css",
+  "./style.css"
+];
+const MEDIA = [
+  "./card-dhuhr.mp4",
+  "./card-fajr.mp4",
+  "./card-isha.mp4",
+  "./card-maghrib.mp4"
+];
+
+
+const FONT_CDN = 'https://static.qurancdn.com/fonts/quran/hafs/v2/woff2/p%d.woff2';
+
+async function fontFor(p) {
+  const key = FONT_CDN.replace('%d', p);
+  const cache = await caches.open(CACHE);
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  try {
+    const res = await fetch(key, { mode: 'cors' });
+    if (res && res.ok) await cache.put(key, res.clone());
+    return res;
+  } catch (e) {
+    return Response.error();
+  }
+}
+
+async function cacheFirst(req) {
+  const cache = await caches.open(CACHE);
+  const hit = await cache.match(req);
+  if (hit) return hit;
+  try {
+    const res = await fetch(req);
+    if (res && res.ok) await cache.put(req, res.clone());
+    return res;
+  } catch (e) {
+    return Response.error();
+  }
+}
+
+self.addEventListener('install', function (event) {
+  event.waitUntil((async function () {
+    const cache = await caches.open(CACHE);
+    // the app shell must cache completely, or there is no offline app
+    await cache.addAll(SHELL.map(function (u) { return new Request(u, { cache: 'reload' }); }));
+    // the four prayer-card videos are big: cache them best-effort, one at a time
+    for (const u of MEDIA) {
+      try { await cache.add(new Request(u, { cache: 'reload' })); } catch (e) {}
+    }
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', function (event) {
+  event.waitUntil((async function () {
+    const keys = await caches.keys();
+    await Promise.all(keys.map(function (k) { return k === CACHE ? null : caches.delete(k); }));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', function (event) {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+
+  // Quran page fonts. The app asks for fonts/qcf/pN.woff2 (the copy the Android app
+  // downloads to its own storage); on the web that file does not exist, so it is
+  // served from quran.com's font CDN and kept, so a page read once opens offline.
+  const m = url.pathname.match(/\/fonts\/qcf\/p(\d+)\.woff2$/);
+  if (m) { event.respondWith(fontFor(m[1])); return; }
+  if (url.hostname === 'static.qurancdn.com' && /\/p\d+\.woff2$/.test(url.pathname)) {
+    event.respondWith(cacheFirst(req));
+    return;
+  }
+
+  if (url.origin !== self.location.origin) return;   // recitation audio and links go to the network
+
+  if (req.mode === 'navigate') {
+    event.respondWith((async function () {
+      const cache = await caches.open(CACHE);
+      const hit = await cache.match('./index.html');
+      if (hit) {
+        event.waitUntil(fetch(req).then(function (r) {
+          if (r && r.ok) cache.put('./index.html', r.clone());
+        }).catch(function () {}));
+        return hit;
+      }
+      try { return await fetch(req); } catch (e) { return (await cache.match('./')) || Response.error(); }
+    })());
+    return;
+  }
+
+  event.respondWith((async function () {
+    const cache = await caches.open(CACHE);
+    const hit = await cache.match(url.pathname.endsWith('/') ? url.pathname : req, { ignoreSearch: true });
+    if (hit) return hit;
+    try {
+      const res = await fetch(req);
+      if (res && res.ok && res.status === 200) cache.put(req, res.clone());
+      return res;
+    } catch (e) {
+      const fallback = await cache.match(req, { ignoreSearch: true });
+      return fallback || Response.error();
+    }
+  })());
+});

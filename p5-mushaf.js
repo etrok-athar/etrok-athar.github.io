@@ -3,93 +3,60 @@
   'use strict';
   var A = App._, S = function () { return A.state(); };
 
+  /* القراء: خالد اختار الستة عشر دول بالترتيب ده، والباقي من الـ٤٣ اتشال
+     (خطة القراء، ديس ٢٠٢٦). الترتيب هنا هو ترتيب ظهورهم في القايمة. */
   var RECITERS = [
-    { name: '\u0645\u062d\u0645\u0648\u062f \u062e\u0644\u064a\u0644 \u0627\u0644\u062d\u0635\u0631\u064a', dir: 'Husary_128kbps', short: '\u0627\u0644\u062d\u0635\u0631\u064a', key: 'husary', br: 128 },
-    { name: '\u0639\u0628\u062f \u0627\u0644\u0628\u0627\u0633\u0637 \u0639\u0628\u062f \u0627\u0644\u0635\u0645\u062f', dir: 'Abdul_Basit_Murattal_192kbps', short: '\u0639\u0628\u062f \u0627\u0644\u0628\u0627\u0633\u0637', key: 'basit', br: 192 },
-    { name: '\u0645\u062d\u0645\u062f \u0635\u062f\u064a\u0642 \u0627\u0644\u0645\u0646\u0634\u0627\u0648\u064a', dir: 'Minshawy_Murattal_128kbps', short: '\u0627\u0644\u0645\u0646\u0634\u0627\u0648\u064a', key: 'minshawi', br: 128 },
-    { name: '\u0641\u0627\u0631\u0633 \u0639\u0628\u0627\u062f', dir: 'Fares_Abbad_64kbps', short: '\u0641\u0627\u0631\u0633 \u0639\u0628\u0627\u062f', key: 'fares', br: 64 },
-    /* \u0627\u0644\u0645\u062c\u0648\u0651\u062f \u0645\u0646 \u0627\u0644\u062a\u0644\u0627\u062b\u0629 */
-    { name: '\u0639\u0628\u062f \u0627\u0644\u0628\u0627\u0633\u0637 \u0639\u0628\u062f \u0627\u0644\u0635\u0645\u062f (\u0645\u062c\u0648\u0651\u062f)', dir: 'Abdul_Basit_Mujawwad_128kbps', short: '\u0639\u0628\u062f \u0627\u0644\u0628\u0627\u0633\u0637 \u0645\u062c\u0648\u0651\u062f', key: 'basit-mj', br: 128 },
-    { name: '\u0645\u062d\u0645\u0648\u062f \u062e\u0644\u064a\u0644 \u0627\u0644\u062d\u0635\u0631\u064a (\u0645\u062c\u0648\u0651\u062f)', dir: 'Husary_128kbps_Mujawwad', short: '\u0627\u0644\u062d\u0635\u0631\u064a \u0645\u062c\u0648\u0651\u062f', key: 'husary-mj', br: 128 },
-    { name: '\u0645\u062d\u0645\u062f \u0635\u062f\u064a\u0642 \u0627\u0644\u0645\u0646\u0634\u0627\u0648\u064a (\u0645\u062c\u0648\u0651\u062f)', dir: 'Minshawy_Mujawwad_192kbps', short: '\u0627\u0644\u0645\u0646\u0634\u0627\u0648\u064a \u0645\u062c\u0648\u0651\u062f', key: 'minshawi-mj', br: 128 },
-    /* \u0642\u0631\u0651\u0627\u0621 \u0622\u062e\u0631\u0648\u0646\u060c \u0623\u0639\u0644\u0649 \u062c\u0648\u062f\u0629 \u0645\u062a\u0627\u062d\u0629 \u0644\u0643\u0644 \u0648\u0627\u062d\u062f */
-    { name: '\u0639\u0628\u062f \u0627\u0644\u0631\u062d\u0645\u0646 \u0627\u0644\u0633\u062f\u064a\u0633', dir: 'Abdurrahmaan_As-Sudais_192kbps', short: '\u0627\u0644\u0633\u062f\u064a\u0633', key: 'sudais', br: 192 },
-    { name: '\u0645\u0627\u0647\u0631 \u0627\u0644\u0645\u0639\u064a\u0642\u0644\u064a', dir: 'MaherAlMuaiqly128kbps', short: '\u0627\u0644\u0645\u0639\u064a\u0642\u0644\u064a', key: 'maher', br: 128 },
-    { name: '\u0633\u0639\u0648\u062f \u0627\u0644\u0634\u0631\u064a\u0645', dir: 'Saood_ash-Shuraym_128kbps', short: '\u0627\u0644\u0634\u0631\u064a\u0645', key: 'shuraym', br: 128 },
-    { name: '\u0623\u0628\u0648 \u0628\u0643\u0631 \u0627\u0644\u0634\u0627\u0637\u0631\u064a', dir: 'Abu_Bakr_Ash-Shaatree_128kbps', short: '\u0627\u0644\u0634\u0627\u0637\u0631\u064a', key: 'shatri', br: 128 },
-    { name: '\u0645\u062d\u0645\u062f \u0627\u0644\u0637\u0628\u0644\u0627\u0648\u064a', dir: 'Mohammad_al_Tablaway_128kbps', short: '\u0627\u0644\u0637\u0628\u0644\u0627\u0648\u064a', key: 'tablawi', br: 128 },
-    { name: '\u064a\u0627\u0633\u0631 \u0627\u0644\u062f\u0648\u0633\u0631\u064a', dir: 'Yasser_Ad-Dussary_128kbps', short: '\u0627\u0644\u062f\u0648\u0633\u0631\u064a', key: 'dussary', br: 128 },
-    { name: '\u0639\u0644\u064a \u0627\u0644\u062d\u0630\u064a\u0641\u064a', dir: 'Hudhaify_128kbps', short: '\u0627\u0644\u062d\u0630\u064a\u0641\u064a', key: 'hudhaify', br: 128 },
-    { name: '\u0645\u062d\u0645\u062f \u0623\u064a\u0648\u0628', dir: 'Muhammad_Ayyoub_128kbps', short: '\u0623\u064a\u0648\u0628', key: 'ayyoub', br: 128 },
-    { name: '\u0639\u0628\u062f \u0627\u0644\u0644\u0647 \u0628\u0635\u0641\u0631', dir: 'Abdullah_Basfar_192kbps', short: '\u0628\u0635\u0641\u0631', key: 'basfar', br: 192 },
-    { name: '\u0647\u0627\u0646\u064a \u0627\u0644\u0631\u0641\u0627\u0639\u064a', dir: 'Hani_Rifai_192kbps', short: '\u0627\u0644\u0631\u0641\u0627\u0639\u064a', key: 'rifai', br: 192 }
+    { name: 'محمود خليل الحصري', dir: 'Husary_128kbps', short: 'الحصري', key: 'husary', br: 128 },
+    { name: 'محمود خليل الحصري (مجوّد)', dir: 'Husary_128kbps_Mujawwad', short: 'الحصري مجوّد', key: 'husary-mj', br: 128 },
+    { name: 'محمود خليل الحصري (المعلّم)', dir: 'Husary_Muallim_128kbps', short: 'الحصري المعلّم', key: 'husary-ml', br: 128 },
+    { name: 'عبد الباسط عبد الصمد', dir: 'Abdul_Basit_Murattal_192kbps', short: 'عبد الباسط', key: 'basit', br: 192 },
+    { name: 'عبد الباسط عبد الصمد (مجوّد)', dir: 'Abdul_Basit_Mujawwad_128kbps', short: 'عبد الباسط مجوّد', key: 'basit-mj', br: 128 },
+    { name: 'محمد صديق المنشاوي', dir: 'Minshawy_Murattal_128kbps', short: 'المنشاوي', key: 'minshawi', br: 128 },
+    { name: 'محمد صديق المنشاوي (مجوّد)', dir: 'Minshawy_Mujawwad_192kbps', short: 'المنشاوي مجوّد', key: 'minshawi-mj', br: 128 },
+    { name: 'فارس عباد', dir: 'Fares_Abbad_64kbps', short: 'فارس عباد', key: 'fares', br: 64 },
+    { name: 'خالد الجليل', dir: 'khalid-jalil', src: 'mp3quran', short: 'خالد الجليل', key: 'khalid-jalil', br: 128 },
+    { name: 'ياسر الدوسري', dir: 'Yasser_Ad-Dussary_128kbps', short: 'الدوسري', key: 'dussary', br: 128 },
+    { name: 'إسلام صبحي', dir: 'islam-sobhi', src: 'mp3quran', short: 'إسلام صبحي', key: 'islam-sobhi', br: 128 },
+    { name: 'محمد الطبلاوي', dir: 'Mohammad_al_Tablaway_128kbps', short: 'الطبلاوي', key: 'tablawi', br: 128 },
+    { name: 'محمد أيوب', dir: 'Muhammad_Ayyoub_128kbps', short: 'أيوب', key: 'ayyoub', br: 128 },
+    { name: 'ماهر المعيقلي', dir: 'MaherAlMuaiqly128kbps', short: 'المعيقلي', key: 'maher', br: 128 },
+    { name: 'مصطفى إسماعيل', dir: 'Mustafa_Ismail_48kbps', short: 'مصطفى إسماعيل', key: 'mustafa-ismail', br: 48 },
+    { name: 'أحمد بن علي العجمي', dir: 'Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net', short: 'العجمي', key: 'ajamy', br: 128 }
   ];
-  /* \u0627\u0644\u062f\u0641\u0639\u0629 \u0627\u0644\u062a\u0627\u0646\u064a\u0629: \u0639\u0634\u0631\u0648\u0646 \u0642\u0627\u0631\u0626\u064b\u0627 \u0622\u062e\u0631\u060c \u0643\u0644 \u0645\u0644\u0641\u0627\u062a\u0647\u0645 \u0627\u062a\u0623\u0643\u062f \u0645\u0646\u0647\u0627 \u0639\u0644\u0649 everyayah (1:1 \u0648 114:6 \u0648 2:255) */
-  var MORE = [
-    ['\u0645\u0634\u0627\u0631\u064a \u0631\u0627\u0634\u062f \u0627\u0644\u0639\u0641\u0627\u0633\u064a', 'Alafasy_128kbps', 128],
-    ['\u0639\u0628\u062f \u0627\u0644\u0644\u0647 \u0639\u0648\u0651\u0627\u062f \u0627\u0644\u062c\u0647\u0646\u0651\u064a', 'Abdullaah_3awwaad_Al-Juhaynee_128kbps', 128],
-    ['\u0639\u0628\u062f \u0627\u0644\u0644\u0647 \u0645\u0637\u0631\u0648\u062f', 'Abdullah_Matroud_128kbps', 128],
-    ['\u0623\u062d\u0645\u062f \u0646\u0639\u064a\u0646\u0639', 'Ahmed_Neana_128kbps', 128],
-    ['\u0623\u062d\u0645\u062f \u0628\u0646 \u0639\u0644\u064a \u0627\u0644\u0639\u062c\u0645\u064a', 'Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net', 128],
-    ['\u0623\u0643\u0631\u0645 \u0627\u0644\u0639\u0644\u0627\u0642\u0645\u064a', 'Akram_AlAlaqimy_128kbps', 128],
-    ['\u0639\u0644\u064a \u062d\u062c\u0627\u062c \u0627\u0644\u0633\u0648\u064a\u0633\u064a', 'Ali_Hajjaj_AlSuesy_128kbps', 128],
-    ['\u0623\u064a\u0645\u0646 \u0633\u0648\u064a\u062f', 'Ayman_Sowaid_64kbps', 64],
-    ['\u0633\u0639\u062f \u0627\u0644\u063a\u0627\u0645\u062f\u064a', 'Ghamadi_40kbps', 40],
-    ['\u0645\u062d\u0645\u0648\u062f \u062e\u0644\u064a\u0644 \u0627\u0644\u062d\u0635\u0631\u064a (\u0627\u0644\u0645\u0639\u0644\u0651\u0645)', 'Husary_Muallim_128kbps', 128],
-    ['\u062e\u0627\u0644\u062f \u0639\u0628\u062f \u0627\u0644\u0644\u0647 \u0627\u0644\u0642\u062d\u0637\u0627\u0646\u064a', 'Khaalid_Abdullaah_al-Qahtaanee_192kbps', 192],
-    ['\u0645\u062d\u0645\u062f \u0639\u0628\u062f \u0627\u0644\u0643\u0631\u064a\u0645', 'Muhammad_AbdulKareem_128kbps', 128],
-    ['\u0645\u062d\u0645\u062f \u062c\u0628\u0631\u064a\u0644', 'Muhammad_Jibreel_128kbps', 128],
-    ['\u0645\u062d\u0633\u0646 \u0627\u0644\u0642\u0627\u0633\u0645', 'Muhsin_Al_Qasim_192kbps', 192],
-    ['\u0645\u0635\u0637\u0641\u0649 \u0625\u0633\u0645\u0627\u0639\u064a\u0644', 'Mustafa_Ismail_48kbps', 48],
-    ['\u0646\u0627\u0635\u0631 \u0627\u0644\u0642\u0637\u0627\u0645\u064a', 'Nasser_Alqatami_128kbps', 128],
-    ['\u0633\u0647\u0644 \u064a\u0627\u0633\u064a\u0646', 'Sahl_Yassin_128kbps', 128],
-    ['\u0635\u0644\u0627\u062d \u0639\u0628\u062f \u0627\u0644\u0631\u062d\u0645\u0646 \u0628\u062e\u0627\u0637\u0631', 'Salaah_AbdulRahman_Bukhatir_128kbps', 128],
-    ['\u0635\u0644\u0627\u062d \u0627\u0644\u0628\u062f\u064a\u0631', 'Salah_Al_Budair_128kbps', 128],
-    ['\u0639\u0628\u062f \u0627\u0644\u0628\u0627\u0633\u0637 \u0639\u0628\u062f \u0627\u0644\u0635\u0645\u062f (\u0645\u0631\u062a\u0644 64)', 'Abdul_Basit_Murattal_64kbps', 64]
+  /* ترتيب القايمة القديم (٤٣ قارئًا) — ما يتمسحش أبدًا: الإعداد المحفوظ عند
+     الناس بيخزّن رقم القارئ في القايمة مش اسمه، والترحيل في app.js بيلاقي
+     القارئ القديم بالترتيب ده ويحوّله للقايمة الجديدة، فاختيار القارئ ما يقلبش. */
+  App.LEGACY_RECITER_DIRS = [
+    'Husary_128kbps', 'Abdul_Basit_Murattal_192kbps', 'Minshawy_Murattal_128kbps',
+    'Fares_Abbad_64kbps', 'Abdul_Basit_Mujawwad_128kbps', 'Husary_128kbps_Mujawwad',
+    'Minshawy_Mujawwad_192kbps', 'Abdurrahmaan_As-Sudais_192kbps', 'MaherAlMuaiqly128kbps',
+    'Saood_ash-Shuraym_128kbps', 'Abu_Bakr_Ash-Shaatree_128kbps', 'Mohammad_al_Tablaway_128kbps',
+    'Yasser_Ad-Dussary_128kbps', 'Hudhaify_128kbps', 'Muhammad_Ayyoub_128kbps',
+    'Abdullah_Basfar_192kbps', 'Hani_Rifai_192kbps', 'Alafasy_128kbps',
+    'Abdullaah_3awwaad_Al-Juhaynee_128kbps', 'Abdullah_Matroud_128kbps', 'Ahmed_Neana_128kbps',
+    'Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net', 'Akram_AlAlaqimy_128kbps',
+    'Ali_Hajjaj_AlSuesy_128kbps', 'Ayman_Sowaid_64kbps', 'Ghamadi_40kbps',
+    'Husary_Muallim_128kbps', 'Khaalid_Abdullaah_al-Qahtaanee_192kbps',
+    'Muhammad_AbdulKareem_128kbps', 'Muhammad_Jibreel_128kbps', 'Muhsin_Al_Qasim_192kbps',
+    'Mustafa_Ismail_48kbps', 'Nasser_Alqatami_128kbps', 'Sahl_Yassin_128kbps',
+    'Salaah_AbdulRahman_Bukhatir_128kbps', 'Salah_Al_Budair_128kbps',
+    'Abdul_Basit_Murattal_64kbps', 'khalid-jalil', 'islam-sobhi', 'ahmad-nufais',
+    'saad-ezzaouit', 'omar-diaa-al-din', 'abdul-rahman-musaad'
   ];
-  for (var _m = 0; _m < MORE.length; _m++) {
-    RECITERS.push({ name: MORE[_m][0], dir: MORE[_m][1], short: MORE[_m][0], key: 'r' + (RECITERS.length + 1), br: MORE[_m][2] });
-  }
   /* صور موثقة من ويكيميديا كومنز (المصدر والرخصة في التقرير) — اللي ملوش صورة موثقة بيفضل على علامة المصحف */
   var REC_IMG = {
     'Husary_128kbps': 'img/rec/husary.jpg',
     'Husary_128kbps_Mujawwad': 'img/rec/husary.jpg',
     'Abdul_Basit_Murattal_192kbps': 'img/rec/basit.jpg',
     'Abdul_Basit_Mujawwad_128kbps': 'img/rec/basit.jpg',
-    'Abdul_Basit_Murattal_64kbps': 'img/rec/basit.jpg',
     'Minshawy_Murattal_128kbps': 'img/rec/minshawi.jpg',
     'Minshawy_Mujawwad_192kbps': 'img/rec/minshawi.jpg',
-    'Abdurrahmaan_As-Sudais_192kbps': 'img/rec/sudais.jpg',
     'MaherAlMuaiqly128kbps': 'img/rec/maher.jpg',
     'Yasser_Ad-Dussary_128kbps': 'img/rec/dussary.jpg',
-    'Abdullaah_3awwaad_Al-Juhaynee_128kbps': 'img/rec/juhaynee.jpg',
-    'Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net': 'img/rec/ajamy.jpg',
-    'Alafasy_128kbps': 'img/rec/alafasy.jpg',
-    'Nasser_Alqatami_128kbps': 'img/rec/qatami.jpg'
+    'Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net': 'img/rec/ajamy.jpg'
   };
   for (var _ri = 0; _ri < RECITERS.length; _ri++) {
     if (REC_IMG[RECITERS[_ri].dir]) RECITERS[_ri].img = REC_IMG[RECITERS[_ri].dir];
-  }
-  App.RECITERS = RECITERS;
-
-  /* Six more reciters whose audio is one file per surah (mp3quran.net and
-     way2quran.com). They play a surah at a time: the ayah-level mark and the
-     ayah repeat belong to the ayah-by-ayah source and do not apply to them. */
-  var SU = [
-    { name: '\u062e\u0627\u0644\u062f \u0627\u0644\u062c\u0644\u064a\u0644', dir: 'khalid-jalil', src: 'mp3quran' },
-    { name: '\u0625\u0633\u0644\u0627\u0645 \u0635\u0628\u062d\u064a', dir: 'islam-sobhi', src: 'mp3quran' },
-    { name: '\u0623\u062d\u0645\u062f \u0627\u0644\u0646\u0641\u064a\u0633', dir: 'ahmad-nufais', src: 'mp3quran' },
-    { name: '\u0633\u0639\u062f \u0623\u0632\u0648\u064a\u062a', dir: 'saad-ezzaouit', src: 'w2q',
-      have: [1,2,3,12,18,19,20,21,30,31,32,35,36,37,38,40,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,61,62,63,64,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,85,89,90,97,104,109] },
-    { name: '\u0639\u0645\u0631 \u0636\u064a\u0627\u0621 \u0627\u0644\u062f\u064a\u0646', dir: 'omar-diaa-al-din', src: 'w2q',
-      have: [2,3,4,5,6,8,9,10,12,14,15,17,18,19,20,23,24,25,29,31,32,33,34,35,36,37,38,40,41,44,46,47,49,50,53,55,56,57,58,59,60,61,62,63,64,66,67,68,69,70,71,72,73,74,75,76,77,78] },
-    { name: '\u0639\u0628\u062f \u0627\u0644\u0631\u062d\u0645\u0646 \u0645\u0633\u0639\u062f', dir: 'abdul-rahman-musaad', src: 'w2q',
-      have: [11,15,17,25,32,49,67,73,78,87,88,93,94,95,100,101,107,112,113,114] }
-  ];
-  for (var _s2 = 0; _s2 < SU.length; _s2++) {
-    var _r2 = SU[_s2];
-    RECITERS.push({ name: _r2.name, dir: _r2.dir, src: _r2.src, have: _r2.have || null,
-      short: _r2.name, key: 's' + (RECITERS.length + 1), br: 128 });
   }
   App.RECITERS = RECITERS;
 

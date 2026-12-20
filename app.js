@@ -169,6 +169,13 @@
   }
 
   function save() {
+    /* القارئ بيتحفظ بالرقم في القايمة، والمجلد هو اللي بيثبت الاختيار لو
+       القايمة اتغيّرت (اتقصّت من ٤٣ لـ١٦ في ديس ٢٠٢٦) */
+    try {
+      var _L = (window.App && App.RECITERS) || [];
+      var _r = _L[state.settings.reciter | 0];
+      if (_r && _r.dir) state.settings.reciterDir = _r.dir;
+    } catch (e) {}
     var raw;
     try { raw = JSON.stringify(state); } catch (e) { return; }
     try {
@@ -1914,12 +1921,40 @@
     }
   }
 
+  /* القايمة اتقصّت من ٤٣ قارئًا لـ١٦، والإعداد المحفوظ بيخزّن رقم القارئ في
+     القايمة مش اسمه — فمن غير الترحيل ده اختيار القارئ كان هيتحوّل لقارئ تاني.
+     بنحوّل الرقم القديم لاسم المجلد مرة واحدة، وبنحفظ المجلد معاه، وبعد كده
+     المجلد هو اللي بيثبت الاختيار حتى لو ترتيب القايمة اتغيّر تاني. */
+  function migrateReciter(st) {
+    try {
+      if (!st || !st.settings) return;
+      var list = (window.App && App.RECITERS) || [];
+      if (!list.length) return;
+      var dir = st.settings.reciterDir, i;
+      if (!dir) {
+        var legacy = ((window.App && App.LEGACY_RECITER_DIRS) || [])[st.settings.reciter | 0];
+        var idx = -1;
+        for (i = 0; i < list.length; i++) if (list[i].dir === legacy) { idx = i; break; }
+        /* قارئ اتشال من القايمة: يرجع لأول قارئ بدل ما يقلب على واحد غلط */
+        st.settings.reciter = idx < 0 ? 0 : idx;
+        st.settings.reciterDir = list[st.settings.reciter].dir;
+        A.save();
+        return;
+      }
+      var j = -1;
+      for (i = 0; i < list.length; i++) if (list[i].dir === dir) { j = i; break; }
+      if (j >= 0 && j !== (st.settings.reciter | 0)) { st.settings.reciter = j; A.save(); }
+      else if (j < 0) { st.settings.reciter = 0; st.settings.reciterDir = list[0].dir; A.save(); }
+    } catch (e) {}
+  }
+
   var SP0 = Date.now();
   function boot() {
     try { splashOff(); } catch (e) {}
     try { fixNames(); } catch (e) {}
     try { measureInsets(); } catch (e) {}
     try { App.rollover(); } catch (e) {}
+    try { migrateReciter(A.state()); } catch (e) {}
     A.go('home');
     try { if (App.onboardGate) App.onboardGate(); } catch (e) {}
 

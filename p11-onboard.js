@@ -12,7 +12,57 @@
     return st.profile;
   }
 
-  var draft = { name: '', age: '' };
+  /* الدول بأسماء عربية وكود ISO — مصر أول واحدة وهي الافتراضي (تعديل خالد،
+     ديس ٢٠٢٦). الاختيار بيتحفظ ككود + اسم، فالاسم العربي لو اتغيّر بعدين
+     ما يلخبطش المحفوظ. */
+  var COUNTRIES = [
+    ['EG','مصر'],['SA','السعودية'],['AE','الإمارات'],['KW','الكويت'],['QA','قطر'],['BH','البحرين'],
+    ['OM','عُمان'],['JO','الأردن'],['LB','لبنان'],['SY','سوريا'],['IQ','العراق'],['PS','فلسطين'],
+    ['YE','اليمن'],['LY','ليبيا'],['TN','تونس'],['DZ','الجزائر'],['MA','المغرب'],['MR','موريتانيا'],
+    ['SD','السودان'],['SO','الصومال'],['DJ','جيبوتي'],['KM','جزر القمر'],
+    ['TR','تركيا'],['GB','المملكة المتحدة'],['FR','فرنسا'],['DE','ألمانيا'],['IT','إيطاليا'],
+    ['ES','إسبانيا'],['NL','هولندا'],['BE','بلجيكا'],['CH','سويسرا'],['SE','السويد'],['NO','النرويج'],
+    ['DK','الدنمارك'],['FI','فنلندا'],['AT','النمسا'],['IE','أيرلندا'],['PT','البرتغال'],['GR','اليونان'],
+    ['PL','بولندا'],['RO','رومانيا'],['RU','روسيا'],['UA','أوكرانيا'],['CZ','التشيك'],['HU','المجر'],
+    ['BG','بلغاريا'],['RS','صربيا'],['HR','كرواتيا'],['SK','سلوفاكيا'],['SI','سلوفينيا'],['LT','ليتوانيا'],
+    ['LV','لاتفيا'],['EE','إستونيا'],['IS','أيسلندا'],['LU','لوكسمبورغ'],['MT','مالطا'],['CY','قبرص'],
+    ['AL','ألبانيا'],['BA','البوسنة والهرسك'],['MK','مقدونيا الشمالية'],['ME','الجبل الأسود'],
+    ['MD','مولدوفا'],['BY','بيلاروسيا'],
+    ['US','الولايات المتحدة'],['CA','كندا'],['MX','المكسيك'],['BR','البرازيل'],['AR','الأرجنتين'],
+    ['CL','تشيلي'],['CO','كولومبيا'],['PE','بيرو'],['VE','فنزويلا'],['EC','الإكوادور'],['BO','بوليفيا'],
+    ['UY','أوروغواي'],['PY','باراغواي'],['CU','كوبا'],['JM','جامايكا'],['PA','بنما'],['CR','كوستاريكا'],
+    ['GT','غواتيمالا'],['HN','هندوراس'],['SV','السلفادور'],['NI','نيكاراغوا'],['DO','جمهورية الدومينيكان'],
+    ['HT','هايتي'],['TT','ترينيداد وتوباغو'],
+    ['IN','الهند'],['PK','باكستان'],['BD','بنغلاديش'],['ID','إندونيسيا'],['MY','ماليزيا'],['SG','سنغافورة'],
+    ['TH','تايلاند'],['VN','فيتنام'],['PH','الفلبين'],['CN','الصين'],['JP','اليابان'],['KR','كوريا الجنوبية'],
+    ['HK','هونغ كونغ'],['TW','تايوان'],['LK','سريلانكا'],['NP','نيبال'],['AF','أفغانستان'],['IR','إيران'],
+    ['AZ','أذربيجان'],['KZ','كازاخستان'],['UZ','أوزبكستان'],['KG','قرغيزستان'],['TJ','طاجيكستان'],
+    ['TM','تركمانستان'],['MN','منغوليا'],['MM','ميانمار'],['KH','كمبوديا'],['LA','لاوس'],['BN','بروناي'],
+    ['MV','المالديف'],['BT','بوتان'],['AM','أرمينيا'],['GE','جورجيا'],
+    ['NG','نيجيريا'],['KE','كينيا'],['ET','إثيوبيا'],['ZA','جنوب أفريقيا'],['GH','غانا'],['SN','السنغال'],
+    ['TZ','تنزانيا'],['UG','أوغندا'],['CM','الكاميرون'],['CI','ساحل العاج'],['TD','تشاد'],['NE','النيجر'],
+    ['ML','مالي'],['GN','غينيا'],['RW','رواندا'],['ZM','زامبيا'],['ZW','زيمبابوي'],['MZ','موزمبيق'],
+    ['AO','أنغولا'],['MG','مدغشقر'],['BF','بوركينا فاسو'],['BJ','بنين'],['TG','توغو'],['SL','سيراليون'],
+    ['LR','ليبيريا'],['GM','غامبيا'],['MW','مالاوي'],['NA','ناميبيا'],['BW','بوتسوانا'],['GA','الغابون'],
+    ['CG','الكونغو'],['ER','إريتريا'],['MU','موريشيوس'],['CV','الرأس الأخضر'],
+    ['AU','أستراليا'],['NZ','نيوزيلندا'],['FJ','فيجي'],['PG','بابوا غينيا الجديدة']
+  ];
+  A.COUNTRIES = COUNTRIES;
+  A.countryName = function (code) {
+    for (var i = 0; i < COUNTRIES.length; i++) if (COUNTRIES[i][0] === code) return COUNTRIES[i][1];
+    return '';
+  };
+  /* قايمة الاختيار جاهزة للشاشتين (الإعدادات وأول تشغيل) */
+  A.countrySelect = function (id, cur) {
+    var code = cur && cur.code ? cur.code : 'EG';
+    var out = '<select class="ob-in" id="' + id + '">';
+    for (var i = 0; i < COUNTRIES.length; i++) {
+      out += '<option value="' + COUNTRIES[i][0] + '"' + (COUNTRIES[i][0] === code ? ' selected' : '') + '>' + COUNTRIES[i][1] + '</option>';
+    }
+    return out + '</select>';
+  };
+
+  var draft = { name: '', age: '', country: 'EG' };
   var err = '';
 
   function esc(s) {
@@ -33,6 +83,8 @@
         '<input class="ob-in" id="ob-name" type="text" value="' + esc(draft.name) + '" placeholder="اكتب اسمك" autocomplete="off" oninput="App.obType(\'name\', this.value)">' +
         '<label class="ob-lbl" style="margin-top:14px">العمر</label>' +
         '<input class="ob-in" id="ob-age" type="number" min="5" max="120" inputmode="numeric" value="' + esc(draft.age) + '" placeholder="كام سنة" oninput="App.obType(\'age\', this.value)">' +
+        '<label class="ob-lbl" style="margin-top:14px">البلد</label>' +
+        A.countrySelect('ob-country', prof().country) +
         (err ? '<div class="ob-err">' + err + '</div>' : '') +
       '</div>' +
       '<button class="btn-teal" style="width:calc(100% - 36px);margin:14px 18px 0" onclick="App.obNext()">تم</button>' +
@@ -42,9 +94,10 @@
   A.obType = function (k, v) { draft[k] = v; };
 
   function readInputs() {
-    var n = document.getElementById('ob-name'), a = document.getElementById('ob-age');
+    var n = document.getElementById('ob-name'), a = document.getElementById('ob-age'), c = document.getElementById('ob-country');
     if (n) draft.name = n.value.trim();
     if (a) draft.age = String(a.value || '').trim();
+    if (c) draft.country = c.value;
   }
 
   A.obNext = function () {
@@ -56,6 +109,7 @@
     var p = prof();
     p.name = draft.name;
     p.age = age;
+    p.country = { code: draft.country || 'EG', name: A.countryName(draft.country || 'EG') || 'مصر' };
     delete p.birthYear; delete p.dob; delete p.gender; delete p.iconName;
     p.done = true;
     A.save();
@@ -71,7 +125,7 @@
     var p = prof();
     if (p.done) return false;
     var a = A.profileAge ? A.profileAge() : '';
-    draft = { name: p.name || '', age: a === '' ? '' : String(a) };
+    draft = { name: p.name || '', age: a === '' ? '' : String(a), country: (p.country && p.country.code) || 'EG' };
     err = '';
     A.go('onboard');
     return true;
@@ -103,6 +157,8 @@
     if (ageRaw && !(age >= 5 && age <= 120)) { A.toast('اكتب عمر صحيح'); return; }
     st.profile.name = nm;
     if (ageRaw) st.profile.age = age;
+    var ctry = ((document.getElementById('pf-country') || {}).value || '').trim();
+    if (ctry) st.profile.country = { code: ctry, name: A.countryName(ctry) || ctry };
     delete st.profile.birthYear;
     delete st.profile.dob;
     delete st.profile.gender;

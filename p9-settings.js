@@ -97,19 +97,12 @@
       '<div class="card">' +
         '<label class="ob-lbl">الاسم</label>' +
         '<input class="ob-in" id="pf-name" type="text" value="' + A.esc((A.state().profile && A.state().profile.name) || '') + '" placeholder="اسمك">' +
-        '<label class="ob-lbl" style="margin-top:12px">تاريخ الميلاد</label>' +
-        '<input class="ob-in" id="pf-dob" type="date" value="' + A.esc((A.state().profile && A.state().profile.dob) || '') + '">' +
-        '<label class="ob-lbl" style="margin-top:12px">النوع</label>' +
-        '<div class="ob-row">' +
-          '<button class="ob-chip' + (((A.state().profile || {}).gender === 'male') ? ' on' : '') + '" data-pf="male" onclick="App.pfPick(\'male\')">ذكر</button>' +
-          '<button class="ob-chip' + (((A.state().profile || {}).gender === 'female') ? ' on' : '') + '" data-pf="female" onclick="App.pfPick(\'female\')">أنثى</button>' +
-        '</div>' +
-        '<label class="ob-lbl" style="margin-top:12px">اسم الأيقونة الخارجية</label>' +
-        '<input class="ob-in" id="pf-icon" type="text" maxlength="24" value="' + A.esc((A.state().profile && A.state().profile.iconName) || '') + '" placeholder="الاسم اللي تحت الأيقونة">' +
-        '<button class="btn-line" style="width:100%;margin-top:10px" onclick="App.pinFromSettings()">ثبّت الاسم على الشاشة</button>' +
-        '<div class="hint" id="pf-pin" style="display:none;color:var(--teal);font-weight:600"></div>' +
-        '<button class="btn-teal" style="width:100%;margin-top:12px" onclick="App.saveProfile()">حفظ وتحديث الأيقونة والتحية</button>' +
-        '<div class="hint">الاسم الأساسي هو اللي بيظهر في التحية وفي الحرف اللي جنبها. واسم الأيقونة بيتكتب تحت الأيقونة الإضافية بس، والأيقونة الأصلية بيفضل اسمها زي ما هو.</div>' +
+        '<label class="ob-lbl" style="margin-top:12px">العمر</label>' +
+        '<input class="ob-in" id="pf-age" type="number" min="5" max="120" inputmode="numeric" value="' + A.esc(String(window.App.profileAge ? window.App.profileAge() : '')) + '" placeholder="كام سنة">' +
+        '<label class="ob-lbl" style="margin-top:12px">الإيميل (اختياري)</label>' +
+        '<input class="ob-in" id="pf-email" type="email" inputmode="email" dir="ltr" autocomplete="email" value="' + A.esc((A.state().profile && A.state().profile.email) || '') + '" placeholder="name@example.com">' +
+        '<button class="btn-teal" style="width:100%;margin-top:12px" onclick="App.saveProfile()">حفظ</button>' +
+        '<div class="hint">بنخزّن سنة الميلاد بس ونحسب العمر منها. الاسم هو اللي بيظهر في التحية.</div>' +
       '</div>' +
 
 '<div class="grp">المظهر</div>' +

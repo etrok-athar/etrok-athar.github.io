@@ -141,63 +141,38 @@
     return true;
   };
 
-  /* everything personal is editable from the settings at any time: the name,
-     the birth date, the kind and the name under the home-screen icon, and one
-     save updates the greeting and the icon together */
-  var pfGender = null;
-  A.pfPick = function (g) {
-    pfGender = g;
-    var btns = document.querySelectorAll('[data-pf]');
-    for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', btns[i].getAttribute('data-pf') === g);
-  };
-  /* the pin is available from the settings at any time, not only in the first
-     run: it takes the name in the field and pins it right away */
-  A.pinFromSettings = function () {
-    var st = A.state();
-    if (!st.profile) st.profile = { name: '', dob: '', gender: '', iconName: '', done: true };
-    var el = document.getElementById('pf-icon');
-    var icon = ((el ? el.value : '') || '').trim();
-    var out = document.getElementById('pf-pin');
-    if (!icon) {
-      if (out) { out.textContent = 'اكتب الاسم اللي تحبه تحت الأيقونة الأول.'; out.style.display = 'block'; }
-      return;
-    }
-    st.profile.iconName = icon;
-    A.save();
-    var N = window.Android || null, r = '';
-    if (!N || !N.pinName) r = 'noweb';
-    else { try { r = String(N.pinName(icon) || ''); } catch (e) { r = 'failed'; } }
-    var msg = r === 'asked' ? 'ظهرت نافذة النظام — وافق على الإضافة وهتلاقي الأيقونة على الشاشة.'
-      : r === 'updated' ? 'الاسم اتحدّث على الأيقونة المثبتة.'
-      : r === 'unsupported' ? 'اللانشر على الجهاز ده مش بيدعم تثبيت الأيقونات.'
-      : r === 'old' ? 'الميزة دي محتاجة أندرويد ٨ أو أحدث.'
-      : r === 'noweb' ? 'التثبيت بيشتغل جوه التطبيق على الأندرويد.'
-      : 'التثبيت ما تمّش — جرّب تاني.';
-    if (out) { out.textContent = msg; out.style.display = 'block'; }
+  /* البيانات الشخصية بقت الاسم + العمر + الإيميل بس: تاريخ الميلاد بيتخزّن
+     كسنة، والعمر بيتحسب منها، والنوع واسم الأيقونة الخارجية اتشالوا
+     (تعديل خالد، ديس ٢٠٢٦). الإيميل مش مستخدم في أي حاجة غير العرض. */
+  A.profileAge = function () {
+    var pf = (A.state() || {}).profile || {};
+    var y = pf.birthYear;
+    if (!y && pf.dob) y = parseInt(String(pf.dob).slice(0, 4), 10);
+    y = parseInt(y, 10);
+    if (!(y > 1900)) return '';
+    var age = new Date().getFullYear() - y;
+    return age > 0 && age < 130 ? age : '';
   };
 
   A.saveProfile = function () {
     var st = A.state();
-    if (!st.profile) st.profile = { name: '', dob: '', gender: '', iconName: '', done: true };
+    if (!st.profile) st.profile = { name: '', done: true };
     var nm = ((document.getElementById('pf-name') || {}).value || '').trim();
-    var dob = ((document.getElementById('pf-dob') || {}).value || '').trim();
-    var icon = ((document.getElementById('pf-icon') || {}).value || '').trim();
-    var g = pfGender || st.profile.gender || '';
+    var ageRaw = String(((document.getElementById('pf-age') || {}).value || '')).trim();
+    var email = ((document.getElementById('pf-email') || {}).value || '').trim();
     if (nm.length < 2) { A.toast('اكتب اسمك الأول'); return; }
-    if (!icon) { icon = nm; }
+    var age = parseInt(ageRaw, 10);
+    if (ageRaw && !(age >= 5 && age <= 120)) { A.toast('اكتب عمر صحيح'); return; }
+    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) { A.toast('الإيميل مش صحيح'); return; }
     st.profile.name = nm;
-    st.profile.dob = dob;
-    st.profile.gender = g;
-    st.profile.iconName = icon;
+    st.profile.email = email;
+    if (ageRaw) st.profile.birthYear = new Date().getFullYear() - age;
+    delete st.profile.dob;
+    delete st.profile.gender;
+    delete st.profile.iconName;
     st.profile.done = true;
     A.save();
-    var N = window.Android || null;
-    var r = '';
-    if (N && N.pinName) { try { r = String(N.pinName(icon) || ''); } catch (e) { r = 'failed'; } }
     A.render();
-    A.toast(r === 'asked' ? 'اتحفظ — وافق على نافذة التثبيت اللي ظهرت'
-      : r === 'updated' ? 'اتحفظ والاسم اتحدّث على الأيقونة'
-      : r === 'unsupported' || r === 'old' ? 'اتحفظ — اللانشر مش بيدعم تثبيت الأيقونات هنا'
-      : 'اتحفظ');
+    A.toast('اتحفظ');
   };
 })();

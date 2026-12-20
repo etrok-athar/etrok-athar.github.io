@@ -100,7 +100,7 @@
         '<label class="ob-lbl" style="margin-top:12px">العمر</label>' +
         '<input class="ob-in" id="pf-age" type="number" min="5" max="120" inputmode="numeric" value="' + A.esc(String(window.App.profileAge ? window.App.profileAge() : '')) + '" placeholder="كام سنة">' +
         '<label class="ob-lbl" style="margin-top:12px">البلد</label>' +
-        window.App.countrySelect('pf-country', (A.state().profile || {}).country) +
+        window.App.countryField('pf-country', (A.state().profile || {}).country) +
         '<button class="btn-teal" style="width:100%;margin-top:12px" onclick="App.saveProfile()">حفظ</button>' +
       '</div>' +
 

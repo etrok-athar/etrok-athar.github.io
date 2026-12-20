@@ -16,7 +16,7 @@
      ديس ٢٠٢٦). الاختيار بيتحفظ ككود + اسم، فالاسم العربي لو اتغيّر بعدين
      ما يلخبطش المحفوظ. */
   var COUNTRIES = [
-    ['EG','مصر'], ['SA','السعودية'], ['AE','الإمارات'], ['KW','الكويت'], ['QA','قطر'], ['BH','البحرين'],
+    ['EG','مصر'], ['SA','المملكة العربية السعودية'], ['AE','الإمارات العربية المتحدة'], ['KW','الكويت'], ['QA','قطر'], ['BH','البحرين'],
     ['OM','عُمان'], ['JO','الأردن'], ['LB','لبنان'], ['SY','سوريا'], ['IQ','العراق'], ['PS','فلسطين'],
     ['YE','اليمن'], ['LY','ليبيا'], ['TN','تونس'], ['DZ','الجزائر'], ['MA','المغرب'], ['MR','موريتانيا'],
     ['SD','السودان'], ['SO','الصومال'], ['DJ','جيبوتي'], ['KM','جزر القمر'], ['IS','آيسلندا'], ['ET','إثيوبيا'],
@@ -64,27 +64,48 @@
     for (var i = 0; i < COUNTRIES.length; i++) if (COUNTRIES[i][0] === code) return COUNTRIES[i][1];
     return '';
   };
-  /* العلم من كود ISO نفسه (حرفين لاتينيين → إيموجي العلم)، فمفيش صور ولا
-     ملف بيانات تاني، والعلم بيفضل صح مهما اتغيّر الاسم العربي. */
-  A.flagOf = function (code) {
-    if (!code || String(code).length !== 2) return '';
-    var c = String(code).toUpperCase(), out = '';
-    for (var i = 0; i < 2; i++) out += String.fromCodePoint(0x1F1E6 + c.charCodeAt(i) - 65);
-    return out;
+  /* العلم صورة PNG مدمجة في الموقع (img/flags/<code>.png) — مش إيموجي، لأن
+     إيموجي العلم مش بيترسم على أندرويد وبيطلع مربعات فاضية (خطة القراء،
+     نسخة التطبيق 1.10.105). والاختيار بقى زي التطبيق: خانة بتفتح قايمة. */
+  A.flagImg = function (code, cls) {
+    var c = String(code || 'EG').toLowerCase().replace(/[^a-z]/g, '');
+    return '<img class="cflag' + (cls ? ' ' + cls : '') + '" src="img/flags/' + c + '.png" alt="" loading="lazy">';
   };
   A.countryLabel = function (code) {
-    var n = A.countryName(code);
-    var f = A.flagOf(code);
-    return f ? f + ' ' + n : n;
+    return A.countryName(code) || '';
   };
-  /* قايمة الاختيار جاهزة للشاشتين (الإعدادات وأول تشغيل) */
-  A.countrySelect = function (id, cur) {
+  /* خانة البلد: صورة العلم + الاسم، والقيمة الحقيقية في input مخفي علشان
+     الحفظ يفضل زي ما هو */
+  A.countryField = function (id, cur) {
     var code = cur && cur.code ? cur.code : 'EG';
-    var out = '<select class="ob-in" id="' + id + '">';
+    return '<input type="hidden" id="' + id + '" value="' + code + '">' +
+      '<button type="button" class="ob-in ctry-field" onclick="App.countryOpen(\'' + id + '\')">' +
+        '<span class="ctry-val" id="' + id + '-val">' + A.flagImg(code) + '<span>' + esc(A.countryLabel(code)) + '</span></span>' +
+        '<span class="ctry-chev">⌄</span>' +
+      '</button>';
+  };
+  var ctryTarget = null;
+  A.countryOpen = function (id) {
+    ctryTarget = id;
+    var inp = document.getElementById(id);
+    var cur = inp ? inp.value : 'EG';
+    var rows = '';
     for (var i = 0; i < COUNTRIES.length; i++) {
-      out += '<option value="' + COUNTRIES[i][0] + '"' + (COUNTRIES[i][0] === code ? ' selected' : '') + '>' + A.countryLabel(COUNTRIES[i][0]) + '</option>';
+      var c = COUNTRIES[i][0];
+      rows += '<button type="button" class="ctry-row' + (c === cur ? ' on' : '') + '" onclick="App.countryPick(\'' + c + '\')">' +
+        A.flagImg(c) + '<span class="ctry-nm">' + esc(COUNTRIES[i][1]) + '</span>' +
+        (c === cur ? '<span class="ctry-tick">✓</span>' : '') + '</button>';
     }
-    return out + '</select>';
+    A.openSheet('<h3>البلد</h3><div class="ctry-list">' + rows + '</div>' +
+      '<button class="btn-line" style="width:100%;margin-top:10px" onclick="App.closeSheet()">إغلاق</button>');
+  };
+  A.countryPick = function (code) {
+    var id = ctryTarget;
+    var inp = document.getElementById(id);
+    if (inp) inp.value = code;
+    var val = document.getElementById(id + '-val');
+    if (val) val.innerHTML = A.flagImg(code) + '<span>' + esc(A.countryLabel(code)) + '</span>';
+    A.closeSheet();
   };
 
   var draft = { name: '', age: '', country: 'EG' };
@@ -109,7 +130,7 @@
         '<label class="ob-lbl" style="margin-top:14px">العمر</label>' +
         '<input class="ob-in" id="ob-age" type="number" min="5" max="120" inputmode="numeric" value="' + esc(draft.age) + '" placeholder="كام سنة" oninput="App.obType(\'age\', this.value)">' +
         '<label class="ob-lbl" style="margin-top:14px">البلد</label>' +
-        A.countrySelect('ob-country', prof().country) +
+        A.countryField('ob-country', prof().country) +
         (err ? '<div class="ob-err">' + err + '</div>' : '') +
       '</div>' +
       '<button class="btn-teal" style="width:calc(100% - 36px);margin:14px 18px 0" onclick="App.obNext()">تم</button>' +

@@ -871,7 +871,7 @@ html:not([data-theme="dark"]) #s-mushaf .mpage{
    (Khaled, Dec 20 2026: «نزل الايقونات لتحت شوية»). The safe-area inset is kept
    as padding, so a notch never puts the icons under the status bar. */
 #s-mushaf .mpage .mtop{position:absolute;top:0;left:0;right:0;height:11.88%;
-  box-sizing:border-box;padding-top:var(--sb-h,0px);align-items:center}
+  box-sizing:border-box;padding-bottom:10px;align-items:flex-end}
 #s-mushaf .mpage .mfoot{bottom:20px}
 
 /* the card a tap on the page opens: it rides over the foot of the page while it

@@ -33,7 +33,7 @@
         '<input class="ob-in" id="ob-name" type="text" value="' + esc(draft.name) + '" placeholder="اكتب اسمك" autocomplete="off" oninput="App.obType(\'name\', this.value)">' +
         '<label class="ob-lbl" style="margin-top:14px">العمر</label>' +
         '<input class="ob-in" id="ob-age" type="number" min="5" max="120" inputmode="numeric" value="' + esc(draft.age) + '" placeholder="كام سنة" oninput="App.obType(\'age\', this.value)">' +
-        '<label class="ob-lbl" style="margin-top:14px">الإيميل (اختياري)</label>' +
+        '<label class="ob-lbl" style="margin-top:14px">اكتب البريد الإلكتروني لحفظ نسختك الاحتياطية</label>' +
         '<input class="ob-in" id="ob-email" type="email" inputmode="email" dir="ltr" autocomplete="email" value="' + esc(draft.email) + '" placeholder="name@example.com" oninput="App.obType(\'email\', this.value)">' +
         (err ? '<div class="ob-err">' + err + '</div>' : '') +
       '</div>' +

@@ -16,16 +16,16 @@
      ديس ٢٠٢٦). الاختيار بيتحفظ ككود + اسم، فالاسم العربي لو اتغيّر بعدين
      ما يلخبطش المحفوظ. */
   var COUNTRIES = [
-    ['PS','فلسطين'], ['EG','مصر'], ['JO','الأردن'], ['AE','الإمارات العربية المتحدة'],
-    ['BH','البحرين'], ['DZ','الجزائر'], ['SD','السودان'], ['SO','الصومال'],
-    ['IQ','العراق'], ['KW','الكويت'], ['MA','المغرب'], ['SA','المملكة العربية السعودية'],
-    ['YE','اليمن'], ['TN','تونس'], ['KM','جزر القمر'], ['DJ','جيبوتي'],
+    ['PS','فلسطين'], ['EG','مصر'], ['SA','المملكة العربية السعودية'],
+    ['JO','الأردن'], ['AE','الإمارات العربية المتحدة'], ['BH','البحرين'], ['DZ','الجزائر'],
+    ['SD','السودان'], ['SO','الصومال'], ['IQ','العراق'], ['KW','الكويت'],
+    ['MA','المغرب'], ['YE','اليمن'], ['TN','تونس'], ['KM','جزر القمر'], ['DJ','جيبوتي'],
     ['SY','سوريا'], ['OM','عُمان'], ['QA','قطر'], ['LB','لبنان'],
-    ['LY','ليبيا'], ['MR','موريتانيا'], ['AZ','أذربيجان'], ['AF','أفغانستان'],
-    ['AL','ألبانيا'], ['SN','السنغال'], ['GA','الغابون'], ['CM','الكاميرون'],
-    ['NE','النيجر'], ['ID','إندونيسيا'], ['UZ','أوزبكستان'], ['UG','أوغندا'],
-    ['IR','إيران'], ['PK','باكستان'], ['BN','بروناي'], ['BD','بنغلاديش'],
-    ['BJ','بنين'], ['BF','بوركينا فاسو'], ['TM','تركمانستان'], ['TR','تركيا'],
+    ['LY','ليبيا'], ['MR','موريتانيا'], ['ID','إندونيسيا'], ['TR','تركيا'],
+    ['AZ','أذربيجان'], ['AF','أفغانستان'], ['AL','ألبانيا'], ['SN','السنغال'],
+    ['GA','الغابون'], ['CM','الكاميرون'], ['NE','النيجر'], ['UZ','أوزبكستان'],
+    ['UG','أوغندا'], ['IR','إيران'], ['PK','باكستان'], ['BN','بروناي'],
+    ['BD','بنغلاديش'], ['BJ','بنين'], ['BF','بوركينا فاسو'], ['TM','تركمانستان'],
     ['TD','تشاد'], ['TG','توغو'], ['MV','جزر المالديف'], ['CI','ساحل العاج'],
     ['SR','سورينام'], ['SL','سيراليون'], ['TJ','طاجيكستان'], ['GM','غامبيا'],
     ['GY','غيانا'], ['GN','غينيا'], ['GW','غينيا بيساو'], ['KG','قيرغيزستان'],
@@ -107,6 +107,14 @@
       '</button>';
   };
   var ctryTarget = null;
+  /* تطبيع عربي للبحث: نشيل التشكيل والتطويل، ونوحّد الألف والياء والهاء
+     علشان «عمان» تلاقي «عُمان» و«السعوديه» تلاقي «السعودية» */
+  function normAr(s) {
+    return String(s == null ? '' : s).toLowerCase()
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/\s+/g, ' ').trim();
+  }
   A.countryOpen = function (id) {
     ctryTarget = id;
     var inp = document.getElementById(id);
@@ -114,12 +122,44 @@
     var rows = '';
     for (var i = 0; i < COUNTRIES.length; i++) {
       var c = COUNTRIES[i][0];
-      rows += '<button type="button" class="ctry-row' + (c === cur ? ' on' : '') + '" onclick="App.countryPick(\'' + c + '\')">' +
+      rows += '<button type="button" class="ctry-row' + (c === cur ? ' on' : '') + '" data-c="' + c + '" data-n="' + esc(COUNTRIES[i][1]) + '"' +
+        ' onclick="App.countryPick(\'' + c + '\')">' +
         A.flagImg(c) + '<span class="ctry-nm">' + esc(COUNTRIES[i][1]) + '</span>' +
         (c === cur ? '<span class="ctry-tick">✓</span>' : '') + '</button>';
     }
-    A.openSheet('<h3>البلد</h3><div class="ctry-list">' + rows + '</div>' +
+    /* بحث فوق القايمة (تعديل خالد، ديس ٢٠٢٦): بالاسم العربي أو بكود الدولة */
+    A.openSheet('<h3>البلد</h3>' +
+      '<div class="ctry-search">' +
+        '<input class="ob-in ctry-q" id="ctry-q" type="text" inputmode="search" autocomplete="off" spellcheck="false"' +
+        ' placeholder="ابحث باسم الدولة أو الكود" oninput="App.countryFilter(this.value)">' +
+        '<button type="button" class="ctry-clr" id="ctry-clr" hidden aria-label="مسح البحث" onclick="App.countryClear()">×</button>' +
+      '</div>' +
+      '<div class="ctry-list" id="ctry-list">' + rows + '</div>' +
+      '<div class="ctry-empty" id="ctry-empty" hidden>مفيش دولة بالاسم ده</div>' +
       '<button class="btn-line" style="width:100%;margin-top:10px" onclick="App.closeSheet()">إغلاق</button>');
+  };
+  A.countryFilter = function (q) {
+    var list = document.getElementById('ctry-list');
+    if (!list) return;
+    var nq = normAr(q), code = String(q == null ? '' : q).trim().toUpperCase();
+    var rows = list.querySelectorAll('.ctry-row'), shown = 0;
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var ok = !nq || normAr(r.getAttribute('data-n')).indexOf(nq) >= 0 ||
+        (code && String(r.getAttribute('data-c')).indexOf(code) === 0);
+      if (ok) { r.removeAttribute('hidden'); shown++; } else { r.setAttribute('hidden', ''); }
+    }
+    var em = document.getElementById('ctry-empty');
+    if (em) { if (shown) em.setAttribute('hidden', ''); else em.removeAttribute('hidden'); }
+    var clr = document.getElementById('ctry-clr');
+    if (clr) { if (String(q || '').trim()) clr.removeAttribute('hidden'); else clr.setAttribute('hidden', ''); }
+    list.scrollTop = 0;
+  };
+  A.countryClear = function () {
+    var q = document.getElementById('ctry-q');
+    if (q) q.value = '';
+    A.countryFilter('');
+    if (q) { try { q.focus(); } catch (e) {} }
   };
   A.countryPick = function (code) {
     var id = ctryTarget;

@@ -175,9 +175,9 @@
 
       '<div class="grp">البيانات</div>' +
       '<div class="card">' +
-        '<div class="rowlink" onclick="App.backupNow()"><span>إنشاء نسخة احتياطية</span><span class="val">ملف على جهازك</span></div>' +
-        '<div class="rowlink" onclick="App.shareBackup()"><span>شارك النسخة</span>' + A.IC.chev + '</div>' +
-        '<div class="rowlink" onclick="App.restoreSheet()"><span>استرجاع نسخة</span>' + A.IC.chev + '</div>' +
+        /* كارت النسخة الاحتياطية بالنص بيتملّى من p24-backup.js، عشان الصيغة
+           تفضل نفس اللي التطبيق بيصدرها (JSON للحالة كلها) */
+        '<div id="bk-card"></div>' +
         '<div class="rowlink" onclick="App.resetAll()"><span class="danger">حذف كل البيانات</span>' + A.IC.chev + '</div>' +
         '<div class="hint">تشمل النسخة جميع المهام والأهداف والأذكار والمكتبة والمصروفات والإعدادات.</div>' +
       '</div>' +

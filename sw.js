@@ -1,4 +1,4 @@
-const CACHE = 'atr-athar-v26';
+const CACHE = 'atr-athar-v28';
 const SHELL = [
   "./",
   "./app.js",
@@ -15,7 +15,6 @@ const SHELL = [
   "./data/prayer.js",
   "./data/quran.js",
   "./data/seerah.js",
-  "./data/seerah-extra.js",
   "./fonts.sha256",
   "./fonts/QuranText-Regular.ttf",
   "./fonts/Tajawal-Bold.ttf",

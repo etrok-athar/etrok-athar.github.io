@@ -57,16 +57,6 @@
       return '<p style="font-size:14.5px;line-height:2;margin:0 0 10px">' + A.esc(String(p)) + '</p>';
     }).join('');
 
-    /* تفاصيل إضافية لكل مرحلة — ملخصات توضيحية من عندنا، منفصلة عن النصوص المنقولة */
-    var extra = (window.SEERAH_EXTRA || {})[c.id] || [];
-    var extraHtml = extra.length
-      ? '<div style="margin:14px 0 4px;font-size:12.5px;font-weight:800;color:var(--teal)">' + A.t('تفاصيل إضافية') + '</div>' +
-        '<div class="muted" style="font-size:10.5px;line-height:1.7;margin-bottom:8px">' + A.t('ملخصات توضيحية مكتوبة بأسلوبنا، مش منقولة حرفيًا من المصادر تحت.') + '</div>' +
-        extra.map(function (p) {
-          return '<p style="font-size:14px;line-height:2;margin:0 0 10px;background:var(--field);border-radius:14px;padding:10px 12px">' +
-            A.esc(String(p)) + '</p>';
-        }).join('')
-      : '';
 
     /* الآيات: النص العثماني كما وصلنا بالحرف، والجزئية بملاحظتها */
     var verses = (c.v || []).map(function (v) {
@@ -87,7 +77,7 @@
         })() + '</div>'
       : '';
 
-    A.openSheet(head + paras + extraHtml + verses + srcs +
+    A.openSheet(head + paras + verses + srcs +
       '<button class="go" style="margin-top:12px" onclick="App.closeSheet()">تم</button>');
   };
 })();

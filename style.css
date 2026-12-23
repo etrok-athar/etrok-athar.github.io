@@ -1642,3 +1642,7 @@ html[dir="ltr"] .fab{left:auto;right:18px}
 
 /* LTR: الزرار العايم على اليمين — بنسيب مساحة في خانة البحث عشان ما يغطيهاش */
 html[dir="ltr"] .search{padding-right:78px}
+
+/* LTR: مساحة زيادة تحت آخر كارت عشان الزرار العايم يعدّي جنب المحتوى مش فوقه */
+html[dir="ltr"] #app{padding-bottom:110px}
+html[dir="ltr"] .screen{padding-bottom:120px}

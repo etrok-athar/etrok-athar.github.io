@@ -53,7 +53,7 @@
   function defaults() {
     return {
       settings: {
-        city: '', method: 'egypt', madhab: 'shafii', h24: false, tasbeehTarget: 33,
+        city: '', method: 'egypt', lang: 'ar', madhab: 'shafii', h24: false, tasbeehTarget: 33,
         reciter: 4, adhanSound: 1, adhanOn: true, audioMode: 'quran', lastPlay: null,
         adhanPer: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
         reminderMin: 0, theme: 'auto', palette: 'classic', mushafSize: 1, vibrate: true, budget: 0,
@@ -210,8 +210,26 @@
   function addDays(d, n) { var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
   var AR_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
   var AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
-  function dateLabel(d) { d = d || new Date(); return AR_DAYS[d.getDay()] + ' ' + arNum(d.getDate()) + ' ' + AR_MONTHS[d.getMonth()]; }
-  function arNum(n) { return String(n).replace(/[0-9]/g, function (x) { return '٠١٢٣٤٥٦٧٨٩'[+x]; }); }
+  var EN_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var EN_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function dateLabel(d) {
+    d = d || new Date();
+    if (!isRtl()) return EN_DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + EN_MONTHS[d.getMonth()];
+    return AR_DAYS[d.getDay()] + ' ' + arNum(d.getDate()) + ' ' + AR_MONTHS[d.getMonth()];
+  }
+  /* اللغة: العربية هي الأصل، وأي لغة تانية بتحوّل الواجهة بس (المحتوى الديني
+     بيفضل عربي) وبتقلب اتجاه الصفحة لـLTR */
+  function lang() { return (state.settings && state.settings.lang) || 'ar'; }
+  function isRtl() { return lang() === 'ar'; }
+  function t(str) {
+    if (isRtl()) return str;
+    var d = (window.I18N || {})[lang()];
+    return (d && d[str]) || str;
+  }
+  function arNum(n) {
+    if (!isRtl()) return String(n);
+    return String(n).replace(/[0-9]/g, function (x) { return '٠١٢٣٤٥٦٧٨٩'[+x]; });
+  }
 
   /* ---------- cities ---------- */
   var CITIES = {
@@ -785,7 +803,7 @@
     var mins = Math.round(h * 60) % 1440;
     var hh = Math.floor(mins / 60), mm = mins % 60;
     if (state.settings.h24) return pad(hh) + ':' + pad(mm);
-    var ap = hh < 12 ? 'ص' : 'م';
+    var ap = isRtl() ? (hh < 12 ? 'ص' : 'م') : (hh < 12 ? 'AM' : 'PM');
     var h12 = hh % 12; if (h12 === 0) h12 = 12;
     return h12 + ':' + pad(mm) + ' ' + ap;
   }
@@ -796,7 +814,7 @@
     if (!m) return str;
     var hh = +m[1], mm = m[2];
     if (state.settings.h24) return pad(hh) + ':' + mm;
-    var ap = hh < 12 ? 'ص' : 'م';
+    var ap = isRtl() ? (hh < 12 ? 'ص' : 'م') : (hh < 12 ? 'AM' : 'PM');
     var h12 = hh % 12; if (h12 === 0) h12 = 12;
     return h12 + ':' + mm + ' ' + ap;
   }
@@ -958,6 +976,7 @@
     }
     document.getElementById('fab').style.display = (name === 'tasks' || name === 'goals' || name === 'habits' || name === 'board' || name === 'library' || name === 'expenses') ? 'flex' : 'none';
     renderNav();
+    try { translateDom(); } catch (e) {}
     window.scrollTo(0, 0);
     /* a toast belongs to the screen that raised it: never let it float over the
        next screen (it sat on top of the ترتيل note when the home hint was still up) */
@@ -1064,6 +1083,7 @@
     cardSound.attach();
     startCountdown();
     fitLoc();
+    try { translateDom(); } catch (e) {}
   }
 
   window.appBack = function () {
@@ -1077,6 +1097,67 @@
   App.backdropClose = backdropClose;
   App.state = function () { return state; };
   App.save = save; App.render = render; App.fab = function () {};
+
+  /* ---------- اللغة ---------- */
+  function applyLang() {
+    var L = lang();
+    try {
+      document.documentElement.lang = L;
+      document.documentElement.dir = isRtl() ? 'rtl' : 'ltr';
+      document.body.classList.toggle('lang-ltr', !isRtl());
+    } catch (e) {}
+  }
+  /* أنماط للنصوص المركّبة اللي بتتبني بالجمع (عدد + كلمة) */
+  var LTR_PATTERNS = {
+    en: [[/^باقي (\d+) من (\d+)$/, '$1 of $2 left'], [/^فاضل صفحتين من (\d+)$/, '$1 pages left'], [/^المتبقي: (\d+)$/, '$1 left'], [/^(\d+) من (\d+)$/, '$1 of $2']],
+    tr: [[/^باقي (\d+) من (\d+)$/, '$1 / $2 kaldı'], [/^فاضل صفحتين من (\d+)$/, '$1 sayfa kaldı'], [/^المتبقي: (\d+)$/, '$1 kaldı'], [/^(\d+) من (\d+)$/, '$1 / $2']],
+    it: [[/^باقي (\d+) من (\d+)$/, '$1 di $2 rimasti'], [/^فاضل صفحتين من (\d+)$/, '$1 pagine rimaste'], [/^المتبقي: (\d+)$/, '$1 rimasti'], [/^(\d+) من (\d+)$/, '$1 di $2']],
+    es: [[/^باقي (\d+) من (\d+)$/, 'Quedan $1 de $2'], [/^فاضل صفحتين من (\d+)$/, '$1 páginas restantes'], [/^المتبقي: (\d+)$/, 'Quedan $1'], [/^(\d+) من (\d+)$/, '$1 de $2']]
+  };
+  /* بيترجم النصوص الظاهرة اللي في القاموس بالظبط، ويسيب أي حاجة تانية
+     (خصوصًا النصوص الدينية) زي ما هي */
+  function translateDom() {
+    if (isRtl()) return;
+    var dict = (window.I18N || {})[lang()];
+    if (!dict) return;
+    var roots = ['app', 'nav', 'sheet', 'toast', 'mushafBar', 'splash'];
+    for (var r = 0; r < roots.length; r++) {
+      var root = document.getElementById(roots[r]);
+      if (!root) continue;
+      var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+      var n;
+      while ((n = w.nextNode())) {
+        var raw = n.nodeValue;
+        if (!raw) continue;
+        var key = raw.trim();
+        if (!key) continue;
+        var tr = dict[key];
+        if (tr) { n.nodeValue = raw.replace(key, tr); continue; }
+        /* نصوص مركّبة (عدد + كلمة): بنترجمها بنمط، زي «باقي ٣٠ من ٣٠» */
+        var pats = LTR_PATTERNS[lang()] || [];
+        for (var q = 0; q < pats.length; q++) {
+          if (pats[q][0].test(key)) { n.nodeValue = raw.replace(key, key.replace(pats[q][0], pats[q][1])); break; }
+        }
+      }
+      var els = root.querySelectorAll('[placeholder],[aria-label],[title]');
+      for (var i = 0; i < els.length; i++) {
+        var e = els[i], a;
+        a = e.getAttribute('placeholder'); if (a && dict[a.trim()]) e.setAttribute('placeholder', dict[a.trim()]);
+        a = e.getAttribute('aria-label'); if (a && dict[a.trim()]) e.setAttribute('aria-label', dict[a.trim()]);
+        a = e.getAttribute('title'); if (a && dict[a.trim()]) e.setAttribute('title', dict[a.trim()]);
+      }
+    }
+  }
+  App.lang = lang; App.isRtl = isRtl; App.t = t;
+  App.translateDom = translateDom; App.applyLang = applyLang;
+  App.setLang = function (code) {
+    state.settings.lang = code || 'ar';
+    save();
+    applyLang();
+    try { renderNav(); } catch (e) {}
+    render();
+    toast(code === 'ar' ? 'اللغة: العربية' : (window.I18N_LANGS || []).filter(function (x) { return x[0] === code; }).map(function (x) { return x[1]; })[0] || '');
+  };
 
   /* ---------- الاهتزاز ----------
      في المتصفح الاهتزاز بيمشي بـnavigator.vibrate، ولازم يتنادى جوه نفس لمسة
@@ -1108,6 +1189,7 @@
     save: save, id: id, ymd: ymd, today: today, addDays: addDays, dateLabel: dateLabel, arNum: arNum,
     esc: esc, IC: IC, ring: ring, fmtClock: fmtClock, city: city, capitalCity: capitalCity, profileCountry: profileCountry, CITIES: CITIES, timesFor: timesFor, fmtT: fmtT, duhaWindow: duhaWindow,
     prayerInfo: prayerInfo, qiblaDeg: qiblaDeg, FARD: FARD, PNAMES: PNAMES, pad: pad, go: go,
+    t: t, lang: lang, isRtl: isRtl,
     toast: toast, openSheet: openSheet, closeSheet: closeSheet, render: render, current: function () { return current; },
     validState: validShape,
     prayerHero: prayerHero, cdText: cdText, startCountdown: startCountdown, nearestPlace: nearestPlace
@@ -1184,9 +1266,9 @@
   function greeting() {
     var h = new Date().getHours();
     var nm = firstName();
-    if (h >= 4 && h < 12) return 'صباح الخير يا ' + nm;
-    if (h >= 12 && h < 17) return 'نهارك سعيد يا ' + nm;
-    return 'مساء الخير يا ' + nm;
+    if (h >= 4 && h < 12) return A.t('صباح الخير') + (A.isRtl() ? ' يا ' : ', ') + nm;
+    if (h >= 12 && h < 17) return A.t('نهارك سعيد') + (A.isRtl() ? ' يا ' : ', ') + nm;
+    return A.t('مساء الخير') + (A.isRtl() ? ' يا ' : ', ') + nm;
   }
 
   function heroHTML() {
@@ -1986,6 +2068,7 @@
 
   var SP0 = Date.now();
   function boot() {
+    try { App.applyLang(); } catch (e) {}
     try { splashOff(); } catch (e) {}
     try { fixNames(); } catch (e) {}
     try { measureInsets(); } catch (e) {}

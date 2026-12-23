@@ -111,6 +111,17 @@
         '<button class="btn-teal" style="width:100%;margin-top:12px" onclick="App.saveProfile()">حفظ</button>' +
       '</div>' +
 
+'<div class="grp">اللغة</div>' +
+      '<div class="card">' +
+        '<div class="chips" style="margin:0">' +
+          (window.I18N_LANGS || [['ar', 'العربية']]).map(function (L) {
+            return '<button class="chip' + ((A.state().settings.lang || 'ar') === L[0] ? ' on' : '') +
+              '" onclick="App.setLang(\'' + L[0] + '\')">' + L[1] + '</button>';
+          }).join('') +
+        '</div>' +
+        '<div class="hint">الترجمة للواجهة فقط — القرآن والأذكار والأدعية تفضل عربي.</div>' +
+      '</div>' +
+
 '<div class="grp">المظهر</div>' +
       '<div class="card">' +
         '<div class="srow" style="border:0;padding-bottom:6px"><span>وضع الشاشة</span></div>' +

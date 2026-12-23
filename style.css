@@ -1625,3 +1625,14 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:20}
 .ctry-row[hidden]{display:none}
 .ctry-empty{padding:18px 6px;text-align:center;color:var(--muted);font-size:14px}
 .ctry-empty[hidden]{display:none}
+
+
+/* ---------- غير العربية: اتجاه LTR ----------
+   الترجمة بتغيّر النصوص بس، والاتجاه بيتقلب من <html dir>. السطور اللي فيها
+   عنوان + محتوى محتاجة محاذاة لليسار بدل اليمين. */
+html[dir="ltr"] body { direction: ltr; }
+html[dir="ltr"] .hdr, html[dir="ltr"] .hdr > div { text-align: left; }
+html[dir="ltr"] .hdr .sub { direction: ltr; }
+html[dir="ltr"] .srow { text-align: left; }
+html[dir="ltr"] .msb-hint, html[dir="ltr"] .hint { text-align: left; }
+html[dir="ltr"] .loc { direction: ltr; }

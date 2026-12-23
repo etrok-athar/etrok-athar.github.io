@@ -111,20 +111,17 @@
         '<button class="btn-teal" style="width:100%;margin-top:12px" onclick="App.saveProfile()">حفظ</button>' +
       '</div>' +
 
-'<div class="grp">اللغة</div>' +
+'<div class="grp">المظهر</div>' +
       '<div class="card">' +
-        '<div class="chips" style="margin:0">' +
+        '<div class="srow" style="border:0;padding-bottom:6px"><span>' + A.t('اللغة') + '</span></div>' +
+        '<div class="chips" style="margin:0;padding:0;flex-wrap:wrap;overflow:visible 0 4px">' +
           (window.I18N_LANGS || [['ar', 'العربية']]).map(function (L) {
             return '<button class="chip' + ((A.state().settings.lang || 'ar') === L[0] ? ' on' : '') +
               '" onclick="App.setLang(\'' + L[0] + '\')">' + L[1] + '</button>';
           }).join('') +
         '</div>' +
-        '<div class="hint">' + A.t('الترجمة للواجهة فقط — القرآن والأذكار والأدعية تفضل عربي.') + '</div>' +
-      '</div>' +
-
-'<div class="grp">المظهر</div>' +
-      '<div class="card">' +
-        '<div class="srow" style="border:0;padding-bottom:6px"><span>وضع الشاشة</span></div>' +
+        '<div class="hint" style="margin-top:0">' + A.t('الترجمة للواجهة فقط — القرآن والأذكار والأدعية تفضل عربي.') + '</div>' +
+        '<div class="srow" style="border:0;padding-bottom:6px;margin-top:10px"><span>وضع الشاشة</span></div>' +
         seg([['auto', 'حسب النظام'], ['light', 'فاتح'], ['dark', 'داكن']], st.theme || 'auto', 'App.setTheme') +
         '<div class="hint">«حسب النظام» يتبع التطبيق مظهر النظام تلقائيًا.</div>' +
         '<div class="srow palette-heading"><span>ألوان الواجهة</span></div>' + paletteChoices() +

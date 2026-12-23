@@ -192,6 +192,27 @@
 
   /* أول تشغيل بقى زي الإعدادات بالظبط: الاسم + العمر + إيميل اختياري، وخطوة
      الأيقونة والنوع اتشالوا (تعديل خالد، ديس ٢٠٢٦). */
+  /* اختيار اللغة من أول تشغيل (طلب خالد، ديس ٢٠٢٦): أسماء اللغات بأصلها،
+     وباقي شاشة الترحيب بتترجم فورًا لأن translateDom بيراقب الـDOM. */
+  function langCard() {
+    var st = A.state().settings;
+    var cur = (st.lang || 'ar');
+    var th = (st.theme || 'auto');
+    return '<div class="card" style="padding:12px 14px 14px">' +
+      '<div style="font-size:13px;font-weight:800;margin-bottom:9px">' + A.t('اللغة') + '</div>' +
+      '<div class="chips" style="margin:0;padding:0;flex-wrap:wrap;overflow:visible">' +
+      (window.I18N_LANGS || [['ar', 'العربية']]).map(function (L) {
+        return '<button class="chip' + (cur === L[0] ? ' on' : '') +
+          '" onclick="App.setLang(\'' + L[0] + '\')">' + L[1] + '</button>';
+      }).join('') + '</div>' +
+      '<div style="font-size:13px;font-weight:800;margin:14px 0 9px">' + A.t('وضع الشاشة') + '</div>' +
+      '<div class="chips" style="margin:0;padding:0;flex-wrap:wrap;overflow:visible">' +
+      [['auto', A.t('حسب النظام')], ['light', A.t('فاتح')], ['dark', A.t('داكن')]].map(function (T) {
+        return '<button class="chip' + (th === T[0] ? ' on' : '') +
+          '" onclick="App.setTheme(\'' + T[0] + '\')">' + T[1] + '</button>';
+      }).join('') + '</div></div>';
+  }
+
   function paint() {
     var el = document.getElementById('s-onboard');
     if (!el) return;
@@ -208,6 +229,7 @@
     }
     el.innerHTML = '<div class="hdr"><div><div class="sub">مرة واحدة · بياناتك تفضل على جهازك</div>' +
       '<h1>أهلًا بك</h1></div></div>' +
+      langCard() +
       '<div class="card">' +
         '<label class="ob-lbl">اسمك</label>' +
         '<input class="ob-in" id="ob-name" type="text" value="' + esc(draft.name) + '" placeholder="اكتب اسمك" autocomplete="off" oninput="App.obType(\'name\', this.value)">' +

@@ -1639,3 +1639,6 @@ html[dir="ltr"] .loc { direction: ltr; }
 
 /* LTR: الزرار العايم يقف على اليمين عشان ما يغطّيش خانة البحث والشيبس */
 html[dir="ltr"] .fab{left:auto;right:18px}
+
+/* LTR: الزرار العايم على اليمين — بنسيب مساحة في خانة البحث عشان ما يغطيهاش */
+html[dir="ltr"] .search{padding-right:78px}

@@ -356,10 +356,11 @@
   }
 
   function timesFor(d) {
-    d = zoneNow(d || new Date());
+    var real = d || new Date();
+    var d = zoneNow(real);   /* تاريخ البلد المختار */
     var c = city();
     return Prayer.compute({
-      lat: c.lat, lng: c.lng, tz: tzOffsetHours(d),
+      lat: c.lat, lng: c.lng, tz: zoneOffsetHours(real),   /* إزاحة البلد نفسه */
       year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate(),
       method: state.settings.method,
       asr: 1

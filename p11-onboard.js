@@ -218,11 +218,7 @@
     var el = document.getElementById('s-onboard');
     if (!el) return;
     if (step === 2) {
-      el.innerHTML = '<div class="hdr"><div><div class="sub">خطوة أخيرة · بياناتك تفضل على جهازك</div>' +
-        '<h1>موقعك</h1></div></div>' +
-        '<div class="card">' +
-          '<div style="font-size:15px;line-height:1.95;font-weight:600">حدد موقعك لضبط مواقيت الصلاة بدقة</div>' +
-        '</div>' +
+      el.innerHTML = '<div class="hdr"><div><h1>موقعك</h1></div></div>' +
         '<button class="btn-teal" id="ob-loc-btn" style="width:calc(100% - 36px);margin:14px 18px 0" onclick="App.obLocate()">اسمح بالموقع</button>' +
         '<button class="btn-line" style="width:calc(100% - 36px);margin:10px 18px 0" onclick="App.obSkip()">تخطي الآن</button>';
       return;

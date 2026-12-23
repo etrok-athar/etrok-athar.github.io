@@ -201,7 +201,7 @@
     card.innerHTML = '<div class="card-h"><h3>إنجاز الشهر</h3>' +
       '<span class="muted" style="font-size:12px">' + A.arNum(maxN) + ' في أفضل يوم</span></div>' +
       '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center">' +
-      ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'].map(function (w) {
+      [0,1,2,3,4,5,6].map(function (wi) { var w = A.dayLetter(wi);
         return '<div class="muted" style="font-size:10.5px;font-weight:700">' + w + '</div>';
       }).join('') + cells + '</div>';
     var anchor = el.querySelector('.card');

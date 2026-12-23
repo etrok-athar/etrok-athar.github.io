@@ -48,7 +48,7 @@
     if (t.rem) extra += '<span class="pill p-tag">' + (t.rem === -1 ? 'تنبيه عند البدء' : 'قبل ' + A.arNum(t.rem) + ' د') + '</span>';
     if (t.note) extra += '<span class="pill p-tag">ملاحظة</span>';
     if (t.nid) extra += '<span class="pill p-tag">صفحة</span>';
-    if (t.wd && t.wd.length && t.rep === 'weekly') extra += '<span class="pill p-tag">' + t.wd.map(function (d) { return WD[d]; }).join(' ') + '</span>';
+    if (t.wd && t.wd.length && t.rep === 'weekly') extra += '<span class="pill p-tag">' + t.wd.map(function (d) { return A.dayLetter(d); }).join(' ') + '</span>';
     if (t.rep === 'monthly') extra += '<span class="pill p-tag">شهري</span>';
     if (extra) html = html.replace('</div></div>', '</div><div class="task-meta" style="margin-top:4px">' + extra + '</div></div>');
     if (bar) html = html.replace('<div class="task', '<div style="position:relative" class="task-wrap"><div class="task');

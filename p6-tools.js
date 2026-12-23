@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var A = App._, S = function () { return A.state(); };
-  var DAYL = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'];
+  var DAYL_AR = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'];
 
   /* ================= العادات ================= */
   function lastN(n) {
@@ -83,7 +83,7 @@
         var on = hbDone(hb, days[j]);
         var isToday = days[j] === A.today();
         cells += '<button class="hcell' + (on ? ' on' : '') + (isToday ? ' today' : '') + '" onclick="App.habitToggle(' + i + ',\'' + days[j] + '\')">' +
-          '<span class="hd">' + DAYL[(new Date(days[j] + 'T12:00:00')).getDay()] + '</span>' +
+          '<span class="hd">' + A.dayLetter((new Date(days[j] + 'T12:00:00')).getDay()) + '</span>' +
           '<span class="hdot">' + (on ? '✓' : '') + '</span></button>';
       }
       /* 30-day strip */

@@ -233,6 +233,15 @@
     var d = (window.I18N || {})[lang()];
     return (d && d[str]) || str;
   }
+  /* حرف يوم الأسبوع بلغة الواجهة (التقويمات الصغيرة) */
+  function dayLetter(i) {
+    if (isRtl()) return ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'][i];
+    var L = lang();
+    if (L === 'tr') return ['P', 'P', 'S', 'Ç', 'P', 'C', 'C'][i];
+    if (L === 'it') return ['D', 'L', 'M', 'M', 'G', 'V', 'S'][i];
+    if (L === 'es') return ['D', 'L', 'M', 'X', 'J', 'V', 'S'][i];
+    return ['S', 'M', 'T', 'W', 'T', 'F', 'S'][i];
+  }
   function arNum(n) {
     if (!isRtl()) return String(n);
     return String(n).replace(/[0-9]/g, function (x) { return '٠١٢٣٤٥٦٧٨٩'[+x]; });
@@ -287,10 +296,48 @@
     }
     /* مدينة مختارة بنفسه بتغلب، وبعدها عاصمة بلده، وبعدها القاهرة */
     if (st.city && CITIES[st.city]) return CITIES[st.city];
-    return capitalCity(profileCountry()) || CITIES.cairo;
+    var cap = capitalCity(profileCountry());
+    /* غير العربي: بدل اسم العاصمة العربي نكتب اسم البلد بلغته (نفس البلد اللي التوقيت منه) */
+    if (cap && !isRtl()) {
+      var pc = profileCountry();
+      var cn = '';
+      try {
+        cn = new Intl.DisplayNames([lang()], { type: 'region' }).of(String(pc || '').toUpperCase());
+      } catch (e) {}
+      if (cn && cn !== String(pc)) return { n: cn + ' · ' + t('العاصمة'), lat: cap.lat, lng: cap.lng };
+    }
+    return cap || CITIES.cairo;
   }
 
   function tzOffsetHours(d) { return -d.getTimezoneOffset() / 60; }
+  /* توقيت البلد المختار: المواقيت تتحسب وتتعرض بمنطقة البلد نفسه،
+     ولو المنطقة مش معروفة نرجع لتوقيت الجهاز. */
+  function countryTz() {
+    var p = (state.profile || {}).country;
+    var code = p && p.code ? String(p.code).toUpperCase() : '';
+    return (window.TZ_BY_COUNTRY || {})[code] || null;
+  }
+  function zoneOffsetHours(d) {
+    var tz = countryTz();
+    if (!tz) return tzOffsetHours(d);
+    try {
+      var parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: tz, hour12: false, year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+      }).formatToParts(d);
+      var o = {};
+      for (var i = 0; i < parts.length; i++) o[parts[i].type] = parts[i].value;
+      var asUTC = Date.UTC(+o.year, +o.month - 1, +o.day, (+o.hour) % 24, +o.minute, +o.second);
+      return (asUTC - d.getTime()) / 3600000;
+    } catch (e) { return tzOffsetHours(d); }
+  }
+  /* ساعة الحائط في البلد المختار، في صورة Date عشان كل الحسابات القديمة تشتغل زي ما هي */
+  function zoneNow(d) {
+    d = d || new Date();
+    var diff = zoneOffsetHours(d) - tzOffsetHours(d);
+    if (!diff) return d;
+    return new Date(d.getTime() + diff * 3600000);
+  }
 
   /* The card names the place the times come from. With no network the nearest
      city in the app's own table still gives a name, so the line never falls back
@@ -309,7 +356,7 @@
   }
 
   function timesFor(d) {
-    d = d || new Date();
+    d = zoneNow(d || new Date());
     var c = city();
     return Prayer.compute({
       lat: c.lat, lng: c.lng, tz: tzOffsetHours(d),
@@ -325,7 +372,7 @@
   }
 
   function prayerInfo() {
-    var now = new Date();
+    var now = zoneNow();
     var t = timesFor(now);
     var list = [];
     for (var i = 0; i < PNAMES.length; i++) {
@@ -1091,6 +1138,10 @@
     startCountdown();
     fitLoc();
     try { translateDom(); } catch (e) {}
+    /* شاشات بتبني محتواها بعد الرسم بميكروتاسك — بنترجم تاني بعد لحظة */
+    if (!isRtl()) {
+      setTimeout(function () { try { translateDom(); } catch (e) {} }, 150);
+    }
   }
 
   window.appBack = function () {
@@ -1106,6 +1157,21 @@
   App.save = save; App.render = render; App.fab = function () {};
 
   /* ---------- اللغة ---------- */
+  var langObs = null;
+  /* بعض الشاشات بتبني محتواها بعد الرسم، فالمراقب ده بيترجم أي نص جديد */
+  function watchLang() {
+    if (langObs) { langObs.disconnect(); langObs = null; }
+    if (isRtl() || !window.MutationObserver) return;
+    var tmr = null;
+    langObs = new MutationObserver(function () {
+      if (tmr) return;
+      tmr = setTimeout(function () { tmr = null; try { translateDom(); } catch (e) {} }, 60);
+    });
+    langObs.observe(document.body, { childList: true, subtree: true });
+    /* شبكة أمان: الشاشات اللي بتتحدّث لوحدها (عدّادات، قوائم) بتترجم كل شوية */
+    if (window.__langTimer) clearInterval(window.__langTimer);
+    window.__langTimer = setInterval(function () { try { translateDom(); } catch (e) {} }, 900);
+  }
   function applyLang() {
     var L = lang();
     try {
@@ -1113,12 +1179,15 @@
       document.documentElement.dir = isRtl() ? 'rtl' : 'ltr';
       document.body.classList.toggle('lang-ltr', !isRtl());
     } catch (e) {}
+    try { watchLang(); } catch (e) {}
   }
   /* تراكيب فيها أرقام جوه الجملة (عدد من عدد، تقدير، إلخ) */
   var N = '[\\d\\u0660-\\u0669]+';
   function numSkeletons(L) {
+    var D = (window.I18N || {})[L] || {};
+    function tr(x) { return D[x] || x; }
     var T = {
-      en: { adh: function (m, t) { return t(m[1]) + ' adhkar · ' + m[2] + ' of ' + m[3] + ' done'; },
+    en: { adh: function (m, t) { return t(m[1]) + ' adhkar · ' + m[2] + ' of ' + m[3] + ' done'; },
             dhikr: function (m) { return 'Dhikr ' + m[1] + ' of ' + m[2]; },
             steps: function (m) { return 'Steps (' + m[1] + ' of ' + m[2] + ')'; },
             of: function (m) { return 'of ' + m[1]; },
@@ -1129,9 +1198,9 @@
             doneWeek: function (m) { return m[1] + ' tasks done in the last 7 days'; },
             streak: function (m) { return m[1] + '-day streak'; },
             est: function (m) { return 'roughly ' + m[1] + ' to ' + m[2]; },
-            monthOps: function (m) { return m[1] + ' entries · ' + m[2]; },
-            saved: function (m, t) { return m[1] + ' saved ' + t(m[2]); } },
-      tr: { adh: function (m, t) { return t(m[1]) + ' zikirleri · ' + m[2] + ' / ' + m[3]; },
+            monthOps: function (m) { return m[1] + ' entries · ' + ((LTR_WORDS.en || {})[String(m[2]).replace(/\s*\d+$/, '').trim()] || m[2]); },
+            saved: function (m, tr) { return m[1] + ' saved ' + tr(m[2]); } },
+    tr: { adh: function (m, t) { return t(m[1]) + ' zikirleri · ' + m[2] + ' / ' + m[3]; },
             dhikr: function (m) { return 'Zikir ' + m[1] + ' / ' + m[2]; },
             steps: function (m) { return 'Adımlar (' + m[1] + ' / ' + m[2] + ')'; },
             of: function (m) { return '/ ' + m[1]; },
@@ -1142,9 +1211,9 @@
             doneWeek: function (m) { return 'Son 7 günde ' + m[1] + ' görev tamamlandı'; },
             streak: function (m) { return m[1] + ' günlük seri'; },
             est: function (m) { return 'yaklaşık ' + m[1] + ' – ' + m[2]; },
-            monthOps: function (m) { return m[1] + ' kayıt · ' + m[2]; },
-            saved: function (m, t) { return m[1] + ' kayıtlı ' + t(m[2]); } },
-      it: { adh: function (m, t) { return 'adhkar ' + t(m[1]) + ' · ' + m[2] + ' di ' + m[3]; },
+            monthOps: function (m) { return m[1] + ' kayıt · ' + ((LTR_WORDS.tr || {})[String(m[2]).replace(/\s*\d+$/, '').trim()] || m[2]); },
+            saved: function (m, tr) { return m[1] + ' kayıtlı ' + tr(m[2]); } },
+    it: { adh: function (m, t) { return 'adhkar ' + t(m[1]) + ' · ' + m[2] + ' di ' + m[3]; },
             dhikr: function (m) { return 'Dhikr ' + m[1] + ' di ' + m[2]; },
             steps: function (m) { return 'Passi (' + m[1] + ' di ' + m[2] + ')'; },
             of: function (m) { return 'di ' + m[1]; },
@@ -1155,9 +1224,9 @@
             doneWeek: function (m) { return m[1] + ' attività fatte negli ultimi 7 giorni'; },
             streak: function (m) { return m[1] + ' giorni di fila'; },
             est: function (m) { return 'circa dalle ' + m[1] + ' alle ' + m[2]; },
-            monthOps: function (m) { return m[1] + ' voci · ' + m[2]; },
-            saved: function (m, t) { return m[1] + ' ' + t(m[2]) + ' salvati'; } },
-      es: { adh: function (m, t) { return 'adhkar ' + t(m[1]) + ' · ' + m[2] + ' de ' + m[3]; },
+            monthOps: function (m) { return m[1] + ' voci · ' + ((LTR_WORDS.it || {})[String(m[2]).replace(/\s*\d+$/, '').trim()] || m[2]); },
+            saved: function (m, tr) { return m[1] + ' ' + tr(m[2]) + ' salvati'; } },
+    es: { adh: function (m, t) { return 'adhkar ' + t(m[1]) + ' · ' + m[2] + ' de ' + m[3]; },
             dhikr: function (m) { return 'Dhikr ' + m[1] + ' de ' + m[2]; },
             steps: function (m) { return 'Pasos (' + m[1] + ' de ' + m[2] + ')'; },
             of: function (m) { return 'de ' + m[1]; },
@@ -1168,12 +1237,14 @@
             doneWeek: function (m) { return m[1] + ' tareas hechas en los últimos 7 días'; },
             streak: function (m) { return 'racha de ' + m[1] + ' días'; },
             est: function (m) { return 'aprox. de ' + m[1] + ' a ' + m[2]; },
-            monthOps: function (m) { return m[1] + ' movimientos · ' + m[2]; },
-            saved: function (m, t) { return m[1] + ' ' + t(m[2]) + ' guardados'; } }
+            monthOps: function (m) { return m[1] + ' movimientos · ' + ((LTR_WORDS.es || {})[String(m[2]).replace(/\s*\d+$/, '').trim()] || m[2]); },
+            saved: function (m, tr) { return m[1] + ' ' + tr(m[2]) + ' guardados'; } }
     }[L] || null;
     if (!T) return [];
     return [
-      [new RegExp('^أذكار (\\S+) · أُنجز (' + N + ') من (' + N + ')$'), function (m) { return T.adh(m, t); }],
+      [new RegExp('^أذكار (\\S+) · أُنجز (' + N + ') من (' + N + ')$'), function (m) { return T.adh(m, tr); }],
+      [new RegExp('^(\\S+) (' + N + ')\\/(\\d+)$'), function (m) { return (tr(m[1])) + ' ' + m[2] + '/' + m[3]; }],
+      [new RegExp('^(\\S+) (' + N + ')$'), function (m) { var w = tr(m[1]); return w !== m[1] ? w + ' ' + m[2] : null; }],
       [new RegExp('^الذكر (' + N + ') من (' + N + ')$'), T.dhikr],
       [new RegExp('^الخطوات \\(' + '(' + N + ')' + ' من (' + N + ')\\)$'), T.steps],
       [new RegExp('^من (' + N + ')$'), T.of],
@@ -1183,7 +1254,7 @@
       [new RegExp('^(' + N + ') مهام اليوم · أُنجز (' + N + ')$'), T.todayTasks],
       [new RegExp('^أُنجز (' + N + ') مهمة في آخر (' + N + ') أيام$'), T.doneWeek],
       [new RegExp('^(' + N + ') يوم متتابع$'), T.streak],
-      [new RegExp('^تقديريًا من (' + N + ':[\\d\\u0660-\\u0669]+ [صم]) إلى (' + N + ':[\\d\\u0660-\\u0669]+ [صم])$'), T.est],
+      [new RegExp('^تقديريًا من (' + N + ':[\\d\\u0660-\\u0669]+(?: [صم]| ?[AP]M)) إلى (' + N + ':[\\d\\u0660-\\u0669]+(?: [صم]| ?[AP]M))$'), T.est],
       [new RegExp('^(' + N + ') عملية · (.*)$'), T.monthOps],
       [new RegExp('^(' + N + ') (اقتباس|كلمة|دعاء|ملاحظة) محفوظ.*$'), T.saved]
     ];
@@ -1229,10 +1300,10 @@
   };
   /* أنماط للنصوص المركّبة اللي بتتبني بالجمع (عدد + كلمة) */
   var LTR_PATTERNS = {
-    en: [[/^باقي (\d+) من (\d+)$/, '$1 of $2 left'], [/^فاضل صفحتين من (\d+)$/, '$1 pages left'], [/^المتبقّ?ي: (\d+)$/, '$1 left'], [/^(\d+) من (\d+)$/, '$1 of $2'], [/^أذكار (\S+) · أُنجز (\d+) من (\d+)$/, '$1 adhkar · $2 of $3 done'], [/^الجزء (\d+)$/, 'Part $1']],
-    tr: [[/^باقي (\d+) من (\d+)$/, '$1 / $2 kaldı'], [/^فاضل صفحتين من (\d+)$/, '$1 sayfa kaldı'], [/^المتبقّ?ي: (\d+)$/, '$1 kaldı'], [/^(\d+) من (\d+)$/, '$1 / $2'], [/^أذكار (\S+) · أُنجز (\d+) من (\d+)$/, '$1 zikirleri · $2 / $3'], [/^الجزء (\d+)$/, 'Cüz $1']],
-    it: [[/^باقي (\d+) من (\d+)$/, '$1 di $2 rimasti'], [/^فاضل صفحتين من (\d+)$/, '$1 pagine rimaste'], [/^المتبقّ?ي: (\d+)$/, '$1 rimasti'], [/^(\d+) من (\d+)$/, '$1 di $2'], [/^أذكار (\S+) · أُنجز (\d+) من (\d+)$/, 'adhkar $1 · $2 di $3'], [/^الجزء (\d+)$/, 'Juz $1']],
-    es: [[/^باقي (\d+) من (\d+)$/, 'Quedan $1 de $2'], [/^فاضل صفحتين من (\d+)$/, '$1 páginas restantes'], [/^المتبقّ?ي: (\d+)$/, 'Quedan $1'], [/^(\d+) من (\d+)$/, '$1 de $2'], [/^أذكار (\S+) · أُنجز (\d+) من (\d+)$/, 'adhkar $1 · $2 de $3'], [/^الجزء (\d+)$/, 'Yuz $1']]
+    en: [[/^باقي (\d+) من (\d+)$/, '$1 of $2 left'], [/^فاضل صفحتين من (\d+)$/, '$1 pages left'], [/^المتبقّ?ي: (\d+)$/, '$1 left'], [/^(\d+) من (\d+)$/, '$1 of $2'], [/^الجزء (\d+)$/, 'Part $1']],
+    tr: [[/^باقي (\d+) من (\d+)$/, '$1 / $2 kaldı'], [/^فاضل صفحتين من (\d+)$/, '$1 sayfa kaldı'], [/^المتبقّ?ي: (\d+)$/, '$1 kaldı'], [/^(\d+) من (\d+)$/, '$1 / $2'], [/^الجزء (\d+)$/, 'Cüz $1']],
+    it: [[/^باقي (\d+) من (\d+)$/, '$1 di $2 rimasti'], [/^فاضل صفحتين من (\d+)$/, '$1 pagine rimaste'], [/^المتبقّ?ي: (\d+)$/, '$1 rimasti'], [/^(\d+) من (\d+)$/, '$1 di $2'], [/^الجزء (\d+)$/, 'Juz $1']],
+    es: [[/^باقي (\d+) من (\d+)$/, 'Quedan $1 de $2'], [/^فاضل صفحتين من (\d+)$/, '$1 páginas restantes'], [/^المتبقّ?ي: (\d+)$/, 'Quedan $1'], [/^(\d+) من (\d+)$/, '$1 de $2'], [/^الجزء (\d+)$/, 'Yuz $1']]
   };
   /* بيترجم النصوص الظاهرة اللي في القاموس بالظبط، ويسيب أي حاجة تانية
      (خصوصًا النصوص الدينية) زي ما هي */
@@ -1240,7 +1311,10 @@
     if (isRtl()) return;
     var dict = (window.I18N || {})[lang()];
     if (!dict) return;
+    /* كل الشاشات، حتى اللي بتترسم برّه #app (شاشات الملفات المستقلة) */
     var roots = ['app', 'nav', 'sheet', 'toast', 'mushafBar', 'splash'];
+    var all = document.querySelectorAll('.screen');
+    for (var si = 0; si < all.length; si++) if (all[si].id) roots.push(all[si].id);
     for (var r = 0; r < roots.length; r++) {
       var root = document.getElementById(roots[r]);
       if (!root) continue;
@@ -1249,6 +1323,11 @@
       while ((n = w.nextNode())) {
         var raw = n.nodeValue;
         if (!raw) continue;
+        /* الأرقام العربية-الهندية بتتحول لأرقام لاتينية في الواجهات غير العربية */
+        if (!isRtl()) {
+          var conv = raw.replace(/[\u0660-\u0669]/g, function (ch) { return String(ch.charCodeAt(0) - 1632); });
+          if (conv !== raw) { n.nodeValue = conv; raw = conv; }
+        }
         var key = raw.trim();
         if (!key) continue;
         var tr = dict[key];
@@ -1260,6 +1339,7 @@
           var mm = key.match(pats[q][0]);
           if (mm) {
             var rep = (typeof pats[q][1] === 'function') ? pats[q][1](mm) : key.replace(pats[q][0], pats[q][1]);
+            if (rep === null) continue;
             n.nodeValue = raw.replace(key, rep); done = true; break;
           }
         }
@@ -1269,6 +1349,26 @@
         var m2 = key.match(/^([\d\u0660-\u0669]+)\s+(\S.*)$/);
         if (m2 && W[m2[2]]) { n.nodeValue = raw.replace(key, m2[1] + ' ' + W[m2[2]]); continue; }
         if (W[key]) { n.nodeValue = raw.replace(key, W[key]); continue; }
+        /* «ديسمبر 2026» و«اليوم: 65 جنيه» */
+        var m3 = key.match(/^([\u0600-\u06FF]+)\s+(\d{4})$/);
+        if (m3 && W[m3[1]]) { n.nodeValue = raw.replace(key, W[m3[1]] + ' ' + m3[2]); continue; }
+        var m4 = key.match(/^اليوم: (\d+) جنيه$/);
+        if (m4) { n.nodeValue = raw.replace(key, (lang() === 'en' ? 'Today: ' : lang() === 'tr' ? 'Bugün: ' : lang() === 'it' ? 'Oggi: ' : 'Hoy: ') + m4[1] + ' ' + (dict['جنيه'] || 'EGP')); continue; }
+        var m5 = key.match(/^متوسط اليوم: (\d+) جنيه$/);
+        if (m5) { n.nodeValue = raw.replace(key, (lang() === 'en' ? 'Daily average: ' : lang() === 'tr' ? 'Günlük ortalama: ' : lang() === 'it' ? 'Media giornaliera: ' : 'Promedio diario: ') + m5[1] + ' ' + (dict['جنيه'] || 'EGP')); continue; }
+        var m7 = key.match(/^([\u0600-\u06FF][\u0600-\u06FF ]*) (\d+)\/(\d+)$/);
+        if (m7) {
+          var w7 = W[m7[1]] || dict[m7[1]];
+          if (w7) { n.nodeValue = raw.replace(key, w7 + ' ' + m7[2] + '/' + m7[3]); continue; }
+        }
+        var m9 = key.match(/^\((\d+) ركعات\)$/);
+        if (m9) { n.nodeValue = raw.replace(key, '(' + m9[1] + ' ' + (lang() === 'en' ? "rak'ahs" : lang() === 'tr' ? 'rekât' : lang() === 'it' ? 'rakah' : 'rakas') + ')'); continue; }
+        var m10 = key.match(/^\(ركعتين\)$/);
+        if (m10) { n.nodeValue = raw.replace(key, lang() === 'en' ? "(2 rak'ahs)" : lang() === 'tr' ? '(2 rekât)' : lang() === 'it' ? '(2 rakah)' : '(2 rakas)'); continue; }
+        var m8 = key.match(/^(\d+) ج$/);
+        if (m8) { n.nodeValue = raw.replace(key, m8[1] + ' ' + (dict['جنيه'] || 'EGP')); continue; }
+        var m6 = key.match(/^(\d+) عملية$/);
+        if (m6) { n.nodeValue = raw.replace(key, m6[1] + ' ' + (dict['عملية'] || '')); continue; }
       }
       var els = root.querySelectorAll('[placeholder],[aria-label],[title]');
       for (var i = 0; i < els.length; i++) {
@@ -1320,7 +1420,7 @@
     save: save, id: id, ymd: ymd, today: today, addDays: addDays, dateLabel: dateLabel, arNum: arNum,
     esc: esc, IC: IC, ring: ring, fmtClock: fmtClock, city: city, capitalCity: capitalCity, profileCountry: profileCountry, CITIES: CITIES, timesFor: timesFor, fmtT: fmtT, duhaWindow: duhaWindow,
     prayerInfo: prayerInfo, qiblaDeg: qiblaDeg, FARD: FARD, PNAMES: PNAMES, pad: pad, go: go,
-    t: t, lang: lang, isRtl: isRtl,
+    t: t, lang: lang, isRtl: isRtl, dayLetter: dayLetter, zoneNow: zoneNow, countryTz: countryTz,
     toast: toast, openSheet: openSheet, closeSheet: closeSheet, render: render, current: function () { return current; },
     validState: validShape,
     prayerHero: prayerHero, cdText: cdText, startCountdown: startCountdown, nearestPlace: nearestPlace
@@ -1618,7 +1718,7 @@
       bars += '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">' +
         '<div style="width:100%;height:34px;display:flex;align-items:flex-end"><i style="display:block;width:100%;height:' + hgt +
         'px;border-radius:5px;background:' + (n ? 'var(--teal)' : 'var(--line)') + '"></i></div>' +
-        '<span style="font-size:10px;color:var(--muted);font-weight:700">' + ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'][(new Date(day + 'T12:00:00')).getDay()] + '</span></div>';
+        '<span style="font-size:10px;color:var(--muted);font-weight:700">' + A.dayLetter((new Date(day + 'T12:00:00')).getDay()) + '</span></div>';
     }
     var weekTotal = 0;
     for (var w = 0; w < 7; w++) weekTotal += hist[A.ymd(A.addDays(new Date(), -w))] || 0;
@@ -1958,6 +2058,7 @@
   'use strict';
   var A = App._, S = function () { return A.state(); };
   var CATS = [['morning', 'الصباح'], ['evening', 'المساء'], ['night', 'النوم'], ['after', 'بعد الصلاة']];
+  function catLabel(id) { return A.t(id === 'morning' ? 'الصباح' : id === 'evening' ? 'المساء' : id === 'night' ? 'النوم' : 'بعد الصلاة'); }
   var cat = null, idx = 0;
 
   function catNow() {
@@ -1990,16 +2091,16 @@
     var catName = CATS.filter(function (x) { return x[0] === c; })[0][1];
 
     var chipH = '<div class="chips">' + CATS.map(function (x) {
-      return '<button class="chip' + (c === x[0] ? ' on' : '') + '" onclick="App.adhkarCat(\'' + x[0] + '\')">' + x[1] + '</button>';
+      return '<button class="chip' + (c === x[0] ? ' on' : '') + '" onclick="App.adhkarCat(\'' + x[0] + '\')">' + catLabel(x[0]) + '</button>';
     }).join('') + '</div>';
 
     var inner = '<div style="font-size:13px;font-weight:800;color:var(--alt-accent,#2A8C70)">' + A.arNum(reps) + '/' + A.arNum(it.c) + '</div>';
     var acts = isDone
-      ? '<div class="dhikr-act"><button class="btn-teal" onclick="App.adhkarNext()">التالي</button>' +
-        '<span class="muted" style="font-size:13px">تم بحمد الله</span></div>'
+      ? '<div class="dhikr-act"><button class="btn-teal" onclick="App.adhkarNext()">' + A.t('التالي') + '</button>' +
+        '<span class="muted" style="font-size:13px">' + A.t('تم بحمد الله') + '</span></div>'
       : '<div class="dhikr-act">' +
-        '<button class="btn-teal" onclick="App.adhkarRep()">تسبيح / تم</button>' +
-        '<button class="btn-line" onclick="App.adhkarNext()">لاحقًا</button>' +
+        '<button class="btn-teal" onclick="App.adhkarRep()">' + A.t('تسبيح / تم') + '</button>' +
+        '<button class="btn-line" onclick="App.adhkarNext()">' + A.t('لاحقًا') + '</button>' +
         A.ring(it.c ? reps / it.c : 0, 52, 5, 'var(--alt-accent,#2A8C70)', 'var(--alt-soft,#E7F2EC)', inner).replace('class="ring"', 'class="mini-ring"') +
         '</div>';
 
@@ -2095,10 +2196,10 @@
       var icon = p.k === 'fajr' || p.k === 'isha' ? A.IC.moon : (p.k === 'sunrise' ? A.IC.sun : A.IC.sun);
       rows += '<div class="prow' + (isNext ? ' next' : '') + '">' +
         '<span class="n">' + icon + (isNext ? '<span class="dot"></span>' : '') + p.n + '</span>' +
-        '<span class="v">' + (isNext ? '<span class="badge-now">التالية</span>' : '') + A.fmtT(p.h) + '</span></div>';
+        '<span class="v">' + (isNext ? '<span class="badge-now">' + t('التالية') + '</span>' : '') + A.fmtT(p.h) + '</span></div>';
     }
     var q = A.qiblaDeg();
-    var dirs = ['شمال', 'شمال شرقي', 'شرق', 'جنوب شرقي', 'جنوب', 'جنوب غربي', 'غرب', 'شمال غربي'];
+    var dirs = [t('شمال'), t('شمال شرقي'), t('شرق'), t('جنوب شرقي'), t('جنوب'), t('جنوب غربي'), t('غرب'), t('شمال غربي')];
     var dir = dirs[Math.round(q / 45) % 8];
 
     document.getElementById('s-prayer').innerHTML =

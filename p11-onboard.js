@@ -82,6 +82,14 @@
   ];
   A.COUNTRIES = COUNTRIES;
   A.countryName = function (code) {
+    /* اسم البلد بلغة الواجهة من المتصفح؛ لو مش متاح نرجع للاسم العربي */
+    if (A.lang && !A.isRtl()) {
+      try {
+        var dn = new Intl.DisplayNames([A.lang()], { type: 'region' });
+        var ln = dn.of(code);
+        if (ln && ln !== code) return ln;
+      } catch (e) {}
+    }
     for (var i = 0; i < COUNTRIES.length; i++) if (COUNTRIES[i][0] === code) return COUNTRIES[i][1];
     return '';
   };
@@ -124,7 +132,7 @@
       var c = COUNTRIES[i][0];
       rows += '<button type="button" class="ctry-row' + (c === cur ? ' on' : '') + '" data-c="' + c + '" data-n="' + esc(COUNTRIES[i][1]) + '"' +
         ' onclick="App.countryPick(\'' + c + '\')">' +
-        A.flagImg(c) + '<span class="ctry-nm">' + esc(COUNTRIES[i][1]) + '</span>' +
+        A.flagImg(c) + '<span class="ctry-nm">' + esc(A.countryName(c)) + '</span>' +
         (c === cur ? '<span class="ctry-tick">✓</span>' : '') + '</button>';
     }
     /* بحث فوق القايمة (تعديل خالد، ديس ٢٠٢٦): بالاسم العربي أو بكود الدولة */

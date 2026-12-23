@@ -97,7 +97,7 @@
       '<div class="hint">لو تعذّر تحديد الموقع تفضل المواقيت محسوبة من المدينة المختارة تحت.</div>';
 
     document.getElementById('s-more').innerHTML =
-      '<div class="hdr"><div><div class="sub">جميع أقسام التطبيق · الإصدار ' + A.arNum(VERSION) + '</div><h1>الإعدادات</h1></div>' +
+      '<div class="hdr"><div><div class="sub">' + A.t('جميع أقسام التطبيق') + ' · ' + A.t('الإصدار') + ' ' + A.arNum(VERSION) + '</div><h1>' + A.t('الإعدادات') + '</h1></div>' +
       '<div class="round-btn">' + A.IC.gear + '</div></div>' +
 
             '<div class="grp">تعديل البيانات الشخصية</div>' +
@@ -119,7 +119,7 @@
               '" onclick="App.setLang(\'' + L[0] + '\')">' + L[1] + '</button>';
           }).join('') +
         '</div>' +
-        '<div class="hint">الترجمة للواجهة فقط — القرآن والأذكار والأدعية تفضل عربي.</div>' +
+        '<div class="hint">' + A.t('الترجمة للواجهة فقط — القرآن والأذكار والأدعية تفضل عربي.') + '</div>' +
       '</div>' +
 
 '<div class="grp">المظهر</div>' +

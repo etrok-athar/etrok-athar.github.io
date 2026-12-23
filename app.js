@@ -214,7 +214,14 @@
   var EN_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   function dateLabel(d) {
     d = d || new Date();
-    if (!isRtl()) return EN_DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + EN_MONTHS[d.getMonth()];
+    if (!isRtl()) {
+      /* كل لغة بتجيب اسم اليوم والشهر بتاعها من المتصفح نفسه */
+      try {
+        return new Intl.DateTimeFormat(lang(), { weekday: 'long', day: 'numeric', month: 'long' }).format(d);
+      } catch (e) {
+        return EN_DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + EN_MONTHS[d.getMonth()];
+      }
+    }
     return AR_DAYS[d.getDay()] + ' ' + arNum(d.getDate()) + ' ' + AR_MONTHS[d.getMonth()];
   }
   /* اللغة: العربية هي الأصل، وأي لغة تانية بتحوّل الواجهة بس (المحتوى الديني
@@ -1107,12 +1114,125 @@
       document.body.classList.toggle('lang-ltr', !isRtl());
     } catch (e) {}
   }
+  /* تراكيب فيها أرقام جوه الجملة (عدد من عدد، تقدير، إلخ) */
+  var N = '[\\d\\u0660-\\u0669]+';
+  function numSkeletons(L) {
+    var T = {
+      en: { adh: function (m, t) { return t(m[1]) + ' adhkar · ' + m[2] + ' of ' + m[3] + ' done'; },
+            dhikr: function (m) { return 'Dhikr ' + m[1] + ' of ' + m[2]; },
+            steps: function (m) { return 'Steps (' + m[1] + ' of ' + m[2] + ')'; },
+            of: function (m) { return 'of ' + m[1]; },
+            pagesOf: function (m) { return m[1] + ' of ' + m[2] + ' pages'; },
+            goalsWip: function (m) { return m[1] + ' goals in progress'; },
+            bestDay: function (m) { return m[1] + ' on your best day'; },
+            todayTasks: function (m) { return 'Today’s tasks · ' + m[1] + ' done'; },
+            doneWeek: function (m) { return m[1] + ' tasks done in the last 7 days'; },
+            streak: function (m) { return m[1] + '-day streak'; },
+            est: function (m) { return 'roughly ' + m[1] + ' to ' + m[2]; },
+            monthOps: function (m) { return m[1] + ' entries · ' + m[2]; },
+            saved: function (m, t) { return m[1] + ' saved ' + t(m[2]); } },
+      tr: { adh: function (m, t) { return t(m[1]) + ' zikirleri · ' + m[2] + ' / ' + m[3]; },
+            dhikr: function (m) { return 'Zikir ' + m[1] + ' / ' + m[2]; },
+            steps: function (m) { return 'Adımlar (' + m[1] + ' / ' + m[2] + ')'; },
+            of: function (m) { return '/ ' + m[1]; },
+            pagesOf: function (m) { return m[1] + ' / ' + m[2] + ' sayfa'; },
+            goalsWip: function (m) { return m[1] + ' hedef sürüyor'; },
+            bestDay: function (m) { return 'En iyi gün ' + m[1]; },
+            todayTasks: function (m) { return 'Bugünün görevleri · ' + m[1] + ' tamam'; },
+            doneWeek: function (m) { return 'Son 7 günde ' + m[1] + ' görev tamamlandı'; },
+            streak: function (m) { return m[1] + ' günlük seri'; },
+            est: function (m) { return 'yaklaşık ' + m[1] + ' – ' + m[2]; },
+            monthOps: function (m) { return m[1] + ' kayıt · ' + m[2]; },
+            saved: function (m, t) { return m[1] + ' kayıtlı ' + t(m[2]); } },
+      it: { adh: function (m, t) { return 'adhkar ' + t(m[1]) + ' · ' + m[2] + ' di ' + m[3]; },
+            dhikr: function (m) { return 'Dhikr ' + m[1] + ' di ' + m[2]; },
+            steps: function (m) { return 'Passi (' + m[1] + ' di ' + m[2] + ')'; },
+            of: function (m) { return 'di ' + m[1]; },
+            pagesOf: function (m) { return m[1] + ' di ' + m[2] + ' pagine'; },
+            goalsWip: function (m) { return m[1] + ' obiettivi in corso'; },
+            bestDay: function (m) { return m[1] + ' nel giorno migliore'; },
+            todayTasks: function (m) { return 'Attività di oggi · ' + m[1] + ' fatte'; },
+            doneWeek: function (m) { return m[1] + ' attività fatte negli ultimi 7 giorni'; },
+            streak: function (m) { return m[1] + ' giorni di fila'; },
+            est: function (m) { return 'circa dalle ' + m[1] + ' alle ' + m[2]; },
+            monthOps: function (m) { return m[1] + ' voci · ' + m[2]; },
+            saved: function (m, t) { return m[1] + ' ' + t(m[2]) + ' salvati'; } },
+      es: { adh: function (m, t) { return 'adhkar ' + t(m[1]) + ' · ' + m[2] + ' de ' + m[3]; },
+            dhikr: function (m) { return 'Dhikr ' + m[1] + ' de ' + m[2]; },
+            steps: function (m) { return 'Pasos (' + m[1] + ' de ' + m[2] + ')'; },
+            of: function (m) { return 'de ' + m[1]; },
+            pagesOf: function (m) { return m[1] + ' de ' + m[2] + ' páginas'; },
+            goalsWip: function (m) { return m[1] + ' metas en marcha'; },
+            bestDay: function (m) { return m[1] + ' en tu mejor día'; },
+            todayTasks: function (m) { return 'Tareas de hoy · ' + m[1] + ' hechas'; },
+            doneWeek: function (m) { return m[1] + ' tareas hechas en los últimos 7 días'; },
+            streak: function (m) { return 'racha de ' + m[1] + ' días'; },
+            est: function (m) { return 'aprox. de ' + m[1] + ' a ' + m[2]; },
+            monthOps: function (m) { return m[1] + ' movimientos · ' + m[2]; },
+            saved: function (m, t) { return m[1] + ' ' + t(m[2]) + ' guardados'; } }
+    }[L] || null;
+    if (!T) return [];
+    return [
+      [new RegExp('^أذكار (\\S+) · أُنجز (' + N + ') من (' + N + ')$'), function (m) { return T.adh(m, t); }],
+      [new RegExp('^الذكر (' + N + ') من (' + N + ')$'), T.dhikr],
+      [new RegExp('^الخطوات \\(' + '(' + N + ')' + ' من (' + N + ')\\)$'), T.steps],
+      [new RegExp('^من (' + N + ')$'), T.of],
+      [new RegExp('^(' + N + ') من (' + N + ') صفحات$'), T.pagesOf],
+      [new RegExp('^(' + N + ') أهداف قيد الإنجاز$'), T.goalsWip],
+      [new RegExp('^(' + N + ') في أفضل يوم$'), T.bestDay],
+      [new RegExp('^(' + N + ') مهام اليوم · أُنجز (' + N + ')$'), T.todayTasks],
+      [new RegExp('^أُنجز (' + N + ') مهمة في آخر (' + N + ') أيام$'), T.doneWeek],
+      [new RegExp('^(' + N + ') يوم متتابع$'), T.streak],
+      [new RegExp('^تقديريًا من (' + N + ':[\\d\\u0660-\\u0669]+ [صم]) إلى (' + N + ':[\\d\\u0660-\\u0669]+ [صم])$'), T.est],
+      [new RegExp('^(' + N + ') عملية · (.*)$'), T.monthOps],
+      [new RegExp('^(' + N + ') (اقتباس|كلمة|دعاء|ملاحظة) محفوظ.*$'), T.saved]
+    ];
+  }
+  /* كلمات بتتكرر ورا الأرقام (وحدات وأيام وشهور) — بتترجم لوحدها */
+  var LTR_WORDS = {
+    en: { 'تسجيلات': 'recordings', 'فصل': 'chapters', 'أفكار': 'ideas', 'عادات': 'habits', 'عملية': 'entries',
+      'كتب': 'books', 'كتاب': 'book', 'صفحة': 'pages', 'صفحتان': 'pages', 'يوم': 'days', 'أيام': 'days',
+      'كلمة': 'words', 'ذكر': 'dhikr', 'دعاء': 'duas', 'ملاحظة': 'notes', 'اقتباس': 'quotes', 'فكرة': 'ideas',
+      'مهمة': 'tasks', 'مهام': 'tasks', 'آية': 'verses', 'هدف': 'goals', 'هدفًا': 'goals', 'جلسة': 'sessions',
+      'الأحد': 'Sunday', 'الاثنين': 'Monday', 'الثلاثاء': 'Tuesday', 'الأربعاء': 'Wednesday',
+      'الخميس': 'Thursday', 'الجمعة': 'Friday', 'السبت': 'Saturday',
+      'يناير': 'January', 'فبراير': 'February', 'مارس': 'March', 'أبريل': 'April', 'مايو': 'May', 'يونيو': 'June',
+      'يوليو': 'July', 'أغسطس': 'August', 'سبتمبر': 'September', 'أكتوبر': 'October', 'نوفمبر': 'November', 'ديسمبر': 'December',
+      'أكل': 'Food', 'طعام': 'Food', 'تنقّل': 'Transport', 'مشوار': 'Trip', 'فطار': 'Breakfast' },
+    tr: { 'تسجيلات': 'kayıt', 'فصل': 'bölüm', 'أفكار': 'fikir', 'عادات': 'alışkanlık', 'عملية': 'işlem',
+      'كتب': 'kitap', 'كتاب': 'kitap', 'صفحة': 'sayfa', 'صفحتان': 'sayfa', 'يوم': 'gün', 'أيام': 'gün',
+      'كلمة': 'kelime', 'ذكر': 'zikir', 'دعاء': 'dua', 'ملاحظة': 'not', 'اقتباس': 'alıntı', 'فكرة': 'fikir',
+      'مهمة': 'görev', 'مهام': 'görev', 'آية': 'ayet', 'هدف': 'hedef', 'هدفًا': 'hedef', 'جلسة': 'oturum',
+      'الأحد': 'Pazar', 'الاثنين': 'Pazartesi', 'الثلاثاء': 'Salı', 'الأربعاء': 'Çarşamba',
+      'الخميس': 'Perşembe', 'الجمعة': 'Cuma', 'السبت': 'Cumartesi',
+      'يناير': 'Ocak', 'فبراير': 'Şubat', 'مارس': 'Mart', 'أبريل': 'Nisan', 'مايو': 'Mayıs', 'يونيو': 'Haziran',
+      'يوليو': 'Temmuz', 'أغسطس': 'Ağustos', 'سبتمبر': 'Eylül', 'أكتوبر': 'Ekim', 'نوفمبر': 'Kasım', 'ديسمبر': 'Aralık',
+      'أكل': 'Yemek', 'طعام': 'Yemek', 'تنقّل': 'Ulaşım', 'مشوار': 'Yol', 'فطار': 'Kahvaltı' },
+    it: { 'تسجيلات': 'registrazioni', 'فصل': 'capitoli', 'أفكار': 'idee', 'عادات': 'abitudini', 'عملية': 'voci',
+      'كتب': 'libri', 'كتاب': 'libro', 'صفحة': 'pagine', 'صفحتان': 'pagine', 'يوم': 'giorni', 'أيام': 'giorni',
+      'كلمة': 'parole', 'ذكر': 'dhikr', 'دعاء': 'duʿāʾ', 'ملاحظة': 'note', 'اقتباس': 'citazioni', 'فكرة': 'idee',
+      'مهمة': 'attività', 'مهام': 'attività', 'آية': 'versetti', 'هدف': 'obiettivi', 'هدفًا': 'obiettivi', 'جلسة': 'sessioni',
+      'الأحد': 'Domenica', 'الاثنين': 'Lunedì', 'الثلاثاء': 'Martedì', 'الأربعاء': 'Mercoledì',
+      'الخميس': 'Giovedì', 'الجمعة': 'Venerdì', 'السبت': 'Sabato',
+      'يناير': 'gennaio', 'فبراير': 'febbraio', 'مارس': 'marzo', 'أبريل': 'aprile', 'مايو': 'maggio', 'يونيو': 'giugno',
+      'يوليو': 'luglio', 'أغسطس': 'agosto', 'سبتمبر': 'settembre', 'أكتوبر': 'ottobre', 'نوفمبر': 'novembre', 'ديسمبر': 'dicembre',
+      'أكل': 'Cibo', 'طعام': 'Cibo', 'تنقّل': 'Trasporti', 'مشوار': 'Spostamento', 'فطار': 'Colazione' },
+    es: { 'تسجيلات': 'grabaciones', 'فصل': 'capítulos', 'أفكار': 'ideas', 'عادات': 'hábitos', 'عملية': 'movimientos',
+      'كتب': 'libros', 'كتاب': 'libro', 'صفحة': 'páginas', 'صفحتان': 'páginas', 'يوم': 'días', 'أيام': 'días',
+      'كلمة': 'palabras', 'ذكر': 'dhikr', 'دعاء': 'duas', 'ملاحظة': 'notas', 'اقتباس': 'citas', 'فكرة': 'ideas',
+      'مهمة': 'tareas', 'مهام': 'tareas', 'آية': 'versos', 'هدف': 'metas', 'هدفًا': 'metas', 'جلسة': 'sesiones',
+      'الأحد': 'Domingo', 'الاثنين': 'Lunes', 'الثلاثاء': 'Martes', 'الأربعاء': 'Miércoles',
+      'الخميس': 'Jueves', 'الجمعة': 'Viernes', 'السبت': 'Sábado',
+      'يناير': 'enero', 'فبراير': 'febrero', 'مارس': 'marzo', 'أبريل': 'abril', 'مايو': 'mayo', 'يونيو': 'junio',
+      'يوليو': 'julio', 'أغسطس': 'agosto', 'سبتمبر': 'septiembre', 'أكتوبر': 'octubre', 'نوفمبر': 'noviembre', 'ديسمبر': 'diciembre',
+      'أكل': 'Comida', 'طعام': 'Comida', 'تنقّل': 'Transporte', 'مشوار': 'Trayecto', 'فطار': 'Desayuno' }
+  };
   /* أنماط للنصوص المركّبة اللي بتتبني بالجمع (عدد + كلمة) */
   var LTR_PATTERNS = {
-    en: [[/^باقي (\d+) من (\d+)$/, '$1 of $2 left'], [/^فاضل صفحتين من (\d+)$/, '$1 pages left'], [/^المتبقي: (\d+)$/, '$1 left'], [/^(\d+) من (\d+)$/, '$1 of $2']],
-    tr: [[/^باقي (\d+) من (\d+)$/, '$1 / $2 kaldı'], [/^فاضل صفحتين من (\d+)$/, '$1 sayfa kaldı'], [/^المتبقي: (\d+)$/, '$1 kaldı'], [/^(\d+) من (\d+)$/, '$1 / $2']],
-    it: [[/^باقي (\d+) من (\d+)$/, '$1 di $2 rimasti'], [/^فاضل صفحتين من (\d+)$/, '$1 pagine rimaste'], [/^المتبقي: (\d+)$/, '$1 rimasti'], [/^(\d+) من (\d+)$/, '$1 di $2']],
-    es: [[/^باقي (\d+) من (\d+)$/, 'Quedan $1 de $2'], [/^فاضل صفحتين من (\d+)$/, '$1 páginas restantes'], [/^المتبقي: (\d+)$/, 'Quedan $1'], [/^(\d+) من (\d+)$/, '$1 de $2']]
+    en: [[/^باقي (\d+) من (\d+)$/, '$1 of $2 left'], [/^فاضل صفحتين من (\d+)$/, '$1 pages left'], [/^المتبقّ?ي: (\d+)$/, '$1 left'], [/^(\d+) من (\d+)$/, '$1 of $2'], [/^أذكار (\S+) · أُنجز (\d+) من (\d+)$/, '$1 adhkar · $2 of $3 done'], [/^الجزء (\d+)$/, 'Part $1']],
+    tr: [[/^باقي (\d+) من (\d+)$/, '$1 / $2 kaldı'], [/^فاضل صفحتين من (\d+)$/, '$1 sayfa kaldı'], [/^المتبقّ?ي: (\d+)$/, '$1 kaldı'], [/^(\d+) من (\d+)$/, '$1 / $2'], [/^أذكار (\S+) · أُنجز (\d+) من (\d+)$/, '$1 zikirleri · $2 / $3'], [/^الجزء (\d+)$/, 'Cüz $1']],
+    it: [[/^باقي (\d+) من (\d+)$/, '$1 di $2 rimasti'], [/^فاضل صفحتين من (\d+)$/, '$1 pagine rimaste'], [/^المتبقّ?ي: (\d+)$/, '$1 rimasti'], [/^(\d+) من (\d+)$/, '$1 di $2'], [/^أذكار (\S+) · أُنجز (\d+) من (\d+)$/, 'adhkar $1 · $2 di $3'], [/^الجزء (\d+)$/, 'Juz $1']],
+    es: [[/^باقي (\d+) من (\d+)$/, 'Quedan $1 de $2'], [/^فاضل صفحتين من (\d+)$/, '$1 páginas restantes'], [/^المتبقّ?ي: (\d+)$/, 'Quedan $1'], [/^(\d+) من (\d+)$/, '$1 de $2'], [/^أذكار (\S+) · أُنجز (\d+) من (\d+)$/, 'adhkar $1 · $2 de $3'], [/^الجزء (\d+)$/, 'Yuz $1']]
   };
   /* بيترجم النصوص الظاهرة اللي في القاموس بالظبط، ويسيب أي حاجة تانية
      (خصوصًا النصوص الدينية) زي ما هي */
@@ -1134,10 +1254,21 @@
         var tr = dict[key];
         if (tr) { n.nodeValue = raw.replace(key, tr); continue; }
         /* نصوص مركّبة (عدد + كلمة): بنترجمها بنمط، زي «باقي ٣٠ من ٣٠» */
-        var pats = LTR_PATTERNS[lang()] || [];
+        var pats = (LTR_PATTERNS[lang()] || []).concat(numSkeletons(lang()));
+        var done = false;
         for (var q = 0; q < pats.length; q++) {
-          if (pats[q][0].test(key)) { n.nodeValue = raw.replace(key, key.replace(pats[q][0], pats[q][1])); break; }
+          var mm = key.match(pats[q][0]);
+          if (mm) {
+            var rep = (typeof pats[q][1] === 'function') ? pats[q][1](mm) : key.replace(pats[q][0], pats[q][1]);
+            n.nodeValue = raw.replace(key, rep); done = true; break;
+          }
         }
+        if (done) continue;
+        /* «١٢ صفحة» أو «الأربعاء» أو «ديسمبر» لوحدها: كلمة معروفة جنب رقم */
+        var W = LTR_WORDS[lang()] || {};
+        var m2 = key.match(/^([\d\u0660-\u0669]+)\s+(\S.*)$/);
+        if (m2 && W[m2[2]]) { n.nodeValue = raw.replace(key, m2[1] + ' ' + W[m2[2]]); continue; }
+        if (W[key]) { n.nodeValue = raw.replace(key, W[key]); continue; }
       }
       var els = root.querySelectorAll('[placeholder],[aria-label],[title]');
       for (var i = 0; i < els.length; i++) {

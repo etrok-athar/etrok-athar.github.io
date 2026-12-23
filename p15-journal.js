@@ -35,9 +35,24 @@
     return { d: hd, m: hm, y: hy };
   }
   A.hijri = hijri;
+  /* أسماء الشهور الهجرية بلغة الواجهة — الترتيب واحد، الأسماء بس بتتغير */
+  var HM_I18N = {
+    en: ['Muharram', 'Safar', 'Rabi al-Awwal', 'Rabi al-Thani', 'Jumada al-Ula', 'Jumada al-Akhira',
+         'Rajab', 'Shaban', 'Ramadan', 'Shawwal', 'Dhu al-Qada', 'Dhu al-Hijja'],
+    tr: ['Muharrem', 'Safer', 'Rebiülevvel', 'Rebiülahir', 'Cemaziyelevvel', 'Cemaziyelahir',
+         'Recep', 'Şaban', 'Ramazan', 'Şevval', 'Zilkade', 'Zilhicce'],
+    it: ['Muharram', 'Safar', 'Rabi al-Awwal', 'Rabi al-Thani', 'Jumada al-Ula', 'Jumada al-Akhira',
+         'Rajab', 'Shaban', 'Ramadan', 'Shawwal', 'Dhu al-Qada', 'Dhu al-Hijja'],
+    es: ['Muharram', 'Safar', 'Rabi al-Awwal', 'Rabi al-Thani', 'Jumada al-Ula', 'Jumada al-Akhira',
+         'Rayab', 'Shaabán', 'Ramadán', 'Shawwal', 'Dhu al-Qada', 'Dhu al-Hijja']
+  };
   A.hijriLabel = function (date) {
     var h = hijri(date);
-    return A.arNum(h.d) + ' ' + HMONTHS[h.m - 1] + ' ' + A.arNum(h.y) + 'هـ';
+    var L = A.lang ? A.lang() : 'ar';
+    if (L === 'ar') return A.arNum(h.d) + ' ' + HMONTHS[h.m - 1] + ' ' + A.arNum(h.y) + 'هـ';
+    var names = HM_I18N[L] || HM_I18N.en;
+    var suffix = (L === 'tr') ? '' : ' AH';
+    return h.d + ' ' + names[h.m - 1] + ' ' + h.y + suffix;
   };
 
   /* ---------- الرئيسية: التاريخ الميلادي والهجري مع بعض ---------- */

@@ -16,7 +16,17 @@
   var FILES = {
     1: 'audio/adhan1.mp3',
     2: 'audio/adhan2.mp3',
-    3: 'audio/adhan3.mp3'
+    3: 'audio/adhan3.mp3',
+    4: 'audio/adhan4.mp3',
+    5: 'audio/adhan5.mp3',
+    6: 'audio/adhan6.mp3',
+    7: 'audio/adhan7.mp3',
+    8: 'audio/adhan8.mp3',
+    9: 'audio/adhan9.mp3',
+    10: 'audio/adhan10.mp3',
+    11: 'audio/adhan11.mp3',
+    12: 'audio/adhan12.mp3',
+    13: 'audio/adhan13.mp3'
   };
 
   var el = null;           /* عنصر <audio> واحد بيتعاد استخدامه */

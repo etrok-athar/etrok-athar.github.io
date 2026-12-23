@@ -54,7 +54,7 @@
     return {
       settings: {
         city: '', method: 'egypt', lang: 'ar', madhab: 'shafii', h24: false, tasbeehTarget: 33,
-        reciter: 4, adhanSound: 1, adhanOn: true, audioMode: 'quran', lastPlay: null,
+        reciter: 4, adhanSound: 5, adhanOn: true, audioMode: 'quran', lastPlay: null,
         adhanPer: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
         reminderMin: 0, theme: 'auto', palette: 'classic', mushafSize: 1, vibrate: true, budget: 0,
         gps: false, lat: null, lng: null, place: '',
@@ -117,6 +117,11 @@
       /* العصر ثابت على رأي الجمهور (طلب خالد، ديس ٢٠٢٦): أي اختيار حنفي محفوظ
          من نسخة قديمة بيترجع للجمهور */
       s.settings.madhab = 'shafii';
+      /* أذان المدينة بقى الافتراضي (طلب خالد): اللي لسه على الافتراضي القديم
+         (١) بيترحّل مرة واحدة، واللي اختار صوت تاني بإيده بيفضل زي ما هو */
+      if (s.settings.adhanSound === 1 && !s.settings.adhanDef5) {
+        s.settings.adhanSound = 5; s.settings.adhanDef5 = true;
+      }
       /* the old build wrote «موقعك الحالي» here: name the nearest known place */
       if (s.settings.gps && s.settings.lat != null && (!s.settings.place || s.settings.place === 'موقعك الحالي')) {
         s.settings.place = nearestPlace(s.settings.lat, s.settings.lng) || s.settings.place;

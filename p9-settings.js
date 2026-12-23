@@ -10,7 +10,7 @@
   function autoCityLabel() {
     var cap = window.App && window.App._ && window.App._.capitalCity
       ? window.App._.capitalCity(window.App._.profileCountry()) : null;
-    return 'عاصمة بلدي (تلقائي)' + (cap ? ' — ' + cap.n : ' — القاهرة');
+    return 'عاصمة بلدي (تلقائي)' + (cap ? ' — ' + cap.n : '');
   }
   var PRAYERS = [['fajr', 'الفجر'], ['dhuhr', 'الظهر'], ['asr', 'العصر'], ['maghrib', 'المغرب'], ['isha', 'العشاء']];
   /* خمس درجات و«طبيعي» في النص: هو اللي الصفحة بتترسم عليه أصلًا، والباقي

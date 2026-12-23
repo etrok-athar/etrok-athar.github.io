@@ -181,7 +181,8 @@
   var draft = { name: '', age: '', country: 'EG' };
   var err = '';
   /* خطوتين: البيانات، وبعدها الموقع. الخطوة التانية بتسأل إذن الموقع وفيها
-     «تخطي الآن» — التطبيق بيفضل شغال على القاهرة لو اتخطت (طلب خالد، ديس ٢٠٢٦) */
+     «تخطي الآن» — المواقيت بتتحسب على عاصمة البلد المختار، مفيش مدينة
+     ثابتة في الرسالة (طلب خالد، ديس ٢٠٢٦) */
   var step = 1;
 
   function esc(s) {
@@ -221,7 +222,6 @@
         '<h1>موقعك</h1></div></div>' +
         '<div class="card">' +
           '<div style="font-size:15px;line-height:1.95;font-weight:600">حدد موقعك لضبط مواقيت الصلاة بدقة</div>' +
-          '<div class="hint" style="margin-top:8px">لو تخطيت، المواقيت هتتحسب على القاهرة.</div>' +
         '</div>' +
         '<button class="btn-teal" id="ob-loc-btn" style="width:calc(100% - 36px);margin:14px 18px 0" onclick="App.obLocate()">اسمح بالموقع</button>' +
         '<button class="btn-line" style="width:calc(100% - 36px);margin:10px 18px 0" onclick="App.obSkip()">تخطي الآن</button>';

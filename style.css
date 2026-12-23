@@ -1636,3 +1636,6 @@ html[dir="ltr"] .hdr .sub { direction: ltr; }
 html[dir="ltr"] .srow { text-align: left; }
 html[dir="ltr"] .msb-hint, html[dir="ltr"] .hint { text-align: left; }
 html[dir="ltr"] .loc { direction: ltr; }
+
+/* LTR: الزرار العايم يقف على اليمين عشان ما يغطّيش خانة البحث والشيبس */
+html[dir="ltr"] .fab{left:auto;right:18px}

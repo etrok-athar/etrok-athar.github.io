@@ -1201,7 +1201,10 @@
             est: function (m) { return 'roughly ' + m[1] + ' to ' + m[2]; },
             monthOps: function (m) { return m[1] + ' entries · ' + ((LTR_WORDS.en || {})[String(m[2]).replace(/\s*\d+$/, '').trim()] || m[2]); },
             saved: function (m, tr) { return m[1] + ' saved ' + tr(m[2]); },
-            adhSummary: function (m) { return m[1] + ' of ' + m[2] + ' adhkar across four times of day'; } },
+            adhSummary: function (m) { return m[1] + ' of ' + m[2] + ' adhkar across four times of day'; },
+            budgetLeft: function (m) { return m[1] + ' EGP left of the budget'; },
+            budgetOver: function (m) { return 'Over budget by ' + m[1] + ' EGP'; },
+            perDay: function (m) { return 'You can spend ' + m[1] + ' EGP a day for the rest of the month'; } },
     tr: { adh: function (m, t) { return t(m[1]) + ' zikirleri · ' + m[2] + ' / ' + m[3]; },
             dhikr: function (m) { return 'Zikir ' + m[1] + ' / ' + m[2]; },
             steps: function (m) { return 'Adımlar (' + m[1] + ' / ' + m[2] + ')'; },
@@ -1215,7 +1218,10 @@
             est: function (m) { return 'yaklaşık ' + m[1] + ' – ' + m[2]; },
             monthOps: function (m) { return m[1] + ' kayıt · ' + ((LTR_WORDS.tr || {})[String(m[2]).replace(/\s*\d+$/, '').trim()] || m[2]); },
             saved: function (m, tr) { return m[1] + ' kayıtlı ' + tr(m[2]); },
-            adhSummary: function (m) { return m[1] + ' / ' + m[2] + ' zikir, günün dört vaktine dağılmış'; } },
+            adhSummary: function (m) { return m[1] + ' / ' + m[2] + ' zikir, günün dört vaktine dağılmış'; },
+            budgetLeft: function (m) { return 'Bütçeden ' + m[1] + ' EGP kaldı'; },
+            budgetOver: function (m) { return 'Bütçe ' + m[1] + ' EGP aşıldı'; },
+            perDay: function (m) { return 'Ayın kalanında günde ' + m[1] + ' EGP harcayabilirsin'; } },
     it: { adh: function (m, t) { return 'adhkar ' + t(m[1]) + ' · ' + m[2] + ' di ' + m[3]; },
             dhikr: function (m) { return 'Dhikr ' + m[1] + ' di ' + m[2]; },
             steps: function (m) { return 'Passi (' + m[1] + ' di ' + m[2] + ')'; },
@@ -1229,7 +1235,10 @@
             est: function (m) { return 'circa dalle ' + m[1] + ' alle ' + m[2]; },
             monthOps: function (m) { return m[1] + ' voci · ' + ((LTR_WORDS.it || {})[String(m[2]).replace(/\s*\d+$/, '').trim()] || m[2]); },
             saved: function (m, tr) { return m[1] + ' ' + tr(m[2]) + ' salvati'; },
-            adhSummary: function (m) { return m[1] + ' di ' + m[2] + ' adhkar nei quattro momenti del giorno'; } },
+            adhSummary: function (m) { return m[1] + ' di ' + m[2] + ' adhkar nei quattro momenti del giorno'; },
+            budgetLeft: function (m) { return m[1] + ' EGP rimasti nel budget'; },
+            budgetOver: function (m) { return 'Budget superato di ' + m[1] + ' EGP'; },
+            perDay: function (m) { return 'Puoi spendere ' + m[1] + ' EGP al giorno per il resto del mese'; } },
     es: { adh: function (m, t) { return 'adhkar ' + t(m[1]) + ' · ' + m[2] + ' de ' + m[3]; },
             dhikr: function (m) { return 'Dhikr ' + m[1] + ' de ' + m[2]; },
             steps: function (m) { return 'Pasos (' + m[1] + ' de ' + m[2] + ')'; },
@@ -1243,7 +1252,10 @@
             est: function (m) { return 'aprox. de ' + m[1] + ' a ' + m[2]; },
             monthOps: function (m) { return m[1] + ' movimientos · ' + ((LTR_WORDS.es || {})[String(m[2]).replace(/\s*\d+$/, '').trim()] || m[2]); },
             saved: function (m, tr) { return m[1] + ' ' + tr(m[2]) + ' guardados'; },
-            adhSummary: function (m) { return m[1] + ' de ' + m[2] + ' adhkar en cuatro momentos del día'; } }
+            adhSummary: function (m) { return m[1] + ' de ' + m[2] + ' adhkar en cuatro momentos del día'; },
+            budgetLeft: function (m) { return 'Quedan ' + m[1] + ' EGP del presupuesto'; },
+            budgetOver: function (m) { return 'Presupuesto superado en ' + m[1] + ' EGP'; },
+            perDay: function (m) { return 'Puedes gastar ' + m[1] + ' EGP al día el resto del mes'; } }
     }[L] || null;
     if (!T) return [];
     return [
@@ -1262,7 +1274,10 @@
       [new RegExp('^تقديريًا من (' + N + ':[\\d\\u0660-\\u0669]+(?: [صم]| ?[AP]M)) إلى (' + N + ':[\\d\\u0660-\\u0669]+(?: [صم]| ?[AP]M))$'), T.est],
       [new RegExp('^(' + N + ') عملية · (.*)$'), T.monthOps],
       [new RegExp('^(' + N + ') (اقتباس|كلمة|دعاء|ملاحظة) محفوظ.*$'), T.saved],
-      [new RegExp('^أُنجز (' + N + ') من (' + N + ') ذكرًا موزّعة على أربعة أوقات$'), function (m) { return T.adhSummary(m); }]
+      [new RegExp('^أُنجز (' + N + ') من (' + N + ') ذكرًا موزّعة على أربعة أوقات$'), function (m) { return T.adhSummary(m); }],
+      [new RegExp('^متبقٍّ من الميزانية (' + N + ') ج$'), T.budgetLeft],
+      [new RegExp('^تجاوزت الميزانية بـ (' + N + ') ج$'), T.budgetOver],
+      [new RegExp('^يمكنك إنفاق (' + N + ') جنيه يوميًا لبقية الشهر$'), T.perDay]
     ];
   }
   /* كلمات بتتكرر ورا الأرقام (وحدات وأيام وشهور) — بتترجم لوحدها */
@@ -1717,8 +1732,11 @@
     /* week bars */
     var hist = s.taskHistory || {};
     var bars = '';
-    for (var d = 6; d >= 0; d--) {
-      var day = A.ymd(A.addDays(new Date(), -d));
+    /* أسبوع التقويم نفسه: من الأحد للسبت، زي شبكة الشهر اللي تحت */
+    var wkNow = new Date();
+    var wkStart = A.addDays(wkNow, -wkNow.getDay());
+    for (var d = 0; d < 7; d++) {
+      var day = A.ymd(A.addDays(wkStart, d));
       var n = hist[day] || 0;
       var hgt = n ? Math.min(34, 10 + n * 7) : 4;
       bars += '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">' +

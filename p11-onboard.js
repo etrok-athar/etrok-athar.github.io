@@ -243,6 +243,9 @@
   function finish() {
     var p = prof();
     p.done = true;
+    /* المواقيت على عاصمة البلد المختار لحد ما المستخدم يختار مدينة بنفسه */
+    var stt = A.state().settings;
+    if (stt && !stt.city) stt.city = '';
     step = 1;
     A.save();
     A.go('home');

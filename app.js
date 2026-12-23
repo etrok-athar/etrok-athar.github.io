@@ -53,7 +53,7 @@
   function defaults() {
     return {
       settings: {
-        city: 'cairo', method: 'egypt', madhab: 'shafii', h24: false, tasbeehTarget: 33,
+        city: '', method: 'egypt', madhab: 'shafii', h24: false, tasbeehTarget: 33,
         reciter: 4, adhanSound: 1, adhanOn: true, audioMode: 'quran', lastPlay: null,
         adhanPer: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
         reminderMin: 0, theme: 'auto', palette: 'classic', mushafSize: 1, vibrate: true, budget: 0,
@@ -244,12 +244,25 @@
   var PNAMES = [['fajr', 'الفجر'], ['sunrise', 'الشروق'], ['dhuhr', 'الظهر'], ['asr', 'العصر'], ['maghrib', 'المغرب'], ['isha', 'العشاء']];
   var FARD = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 
+  /* عاصمة البلد اللي المستخدم اختاره في بياناته — بتُستخدم لما يختارش مدينة
+     ولا يسمح بموقعه (طلب خالد، ديس ٢٠٢٦) */
+  function profileCountry() {
+    var pf = (state && state.profile) || {};
+    return String((pf.country && pf.country.code) || 'EG').toUpperCase();
+  }
+  function capitalCity(code) {
+    var t = (window.CAPITALS || {})[String(code || '').toUpperCase()];
+    if (!t) return null;
+    return { n: t[0], lat: t[1], lng: t[2] };
+  }
   function city() {
     var st = state.settings;
     if (st.gps && st.lat != null && st.lng != null) {
       return { n: st.place || 'موقعك المحدد', lat: st.lat, lng: st.lng };
     }
-    return CITIES[st.city] || CITIES.cairo;
+    /* مدينة مختارة بنفسه بتغلب، وبعدها عاصمة بلده، وبعدها القاهرة */
+    if (st.city && CITIES[st.city]) return CITIES[st.city];
+    return capitalCity(profileCountry()) || CITIES.cairo;
   }
 
   function tzOffsetHours(d) { return -d.getTimezoneOffset() / 60; }
@@ -1093,7 +1106,7 @@
     state: function () { return state; }, setState: function (s) { state = s; },
     defaults: defaults, applyState: function (n) { state = n; save(); },
     save: save, id: id, ymd: ymd, today: today, addDays: addDays, dateLabel: dateLabel, arNum: arNum,
-    esc: esc, IC: IC, ring: ring, fmtClock: fmtClock, city: city, CITIES: CITIES, timesFor: timesFor, fmtT: fmtT, duhaWindow: duhaWindow,
+    esc: esc, IC: IC, ring: ring, fmtClock: fmtClock, city: city, capitalCity: capitalCity, profileCountry: profileCountry, CITIES: CITIES, timesFor: timesFor, fmtT: fmtT, duhaWindow: duhaWindow,
     prayerInfo: prayerInfo, qiblaDeg: qiblaDeg, FARD: FARD, PNAMES: PNAMES, pad: pad, go: go,
     toast: toast, openSheet: openSheet, closeSheet: closeSheet, render: render, current: function () { return current; },
     validState: validShape,
@@ -1901,6 +1914,8 @@
         '<div class="qibla-hint">ضع الهاتف على سطح مستوٍ وحرّكه حتى يشير السهم إلى الكعبة. استعن باتجاه الشمال لضبط وضع الهاتف.</div></div>' +
       '<div class="card"><div class="card-h"><h3>حساب المواقيت</h3></div>' +
         '<div class="srow"><span>المدينة</span><select onchange="App.setCity(this.value)">' +
+        '<option value=""' + ((!S().settings.city || !A.CITIES[S().settings.city]) ? ' selected' : '') + '>' +
+          'عاصمة بلدي (تلقائي) — ' + city().n + '</option>' +
         Object.keys(A.CITIES).map(function (k) {
           return '<option value="' + k + '"' + (S().settings.city === k ? ' selected' : '') + '>' + A.CITIES[k].n + '</option>';
         }).join('') + '</select></div>' +

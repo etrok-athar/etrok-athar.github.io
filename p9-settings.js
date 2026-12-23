@@ -5,6 +5,13 @@
   var N = window.Android || null;
 
   var VERSION = '1.10.92';
+
+  /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
+  function autoCityLabel() {
+    var cap = window.App && window.App._ && window.App._.capitalCity
+      ? window.App._.capitalCity(window.App._.profileCountry()) : null;
+    return 'عاصمة بلدي (تلقائي)' + (cap ? ' — ' + cap.n : ' — القاهرة');
+  }
   var PRAYERS = [['fajr', 'الفجر'], ['dhuhr', 'الظهر'], ['asr', 'العصر'], ['maghrib', 'المغرب'], ['isha', 'العشاء']];
   /* خمس درجات و«طبيعي» في النص: هو اللي الصفحة بتترسم عليه أصلًا، والباقي
      معامل تكبير/تصغير على نوع الحرف والمسافة بين السطور مع بعض */
@@ -118,6 +125,7 @@
       '<div class="grp">الصلاة والمواقيت</div>' +
       '<div class="card">' +
         '<div class="srow"><span>المدينة (تُستخدم لو تعذّر تحديد الموقع)</span><select onchange="App.setCity(this.value)">' +
+        '<option value=""' + ((!st.city || !A.CITIES[st.city]) ? ' selected' : '') + '>' + autoCityLabel() + '</option>' +
         Object.keys(A.CITIES).map(function (k) {
           return '<option value="' + k + '"' + (st.city === k && !st.gps ? ' selected' : '') + '>' + A.CITIES[k].n + '</option>';
         }).join('') + '</select></div>' +

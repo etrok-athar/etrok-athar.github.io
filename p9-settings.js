@@ -17,17 +17,17 @@
      معامل تكبير/تصغير على نوع الحرف والمسافة بين السطور مع بعض */
   var SIZES = [{ n: 'صغير', px: 18 }, { n: 'طبيعي', px: 20 }, { n: 'متوسط', px: 21.5 }, { n: 'كبير', px: 23 }, { n: 'كبير جدًا', px: 24.5 }];
   var PALETTES = [
-    ['classic', 'الأخضر الأصلي', '#2A8C70', '#F2C96D'],
+    ['classic', 'أخضر وذهبي', '#2A8C70', '#F2C96D'],
     ['navy', 'كحلي وذهبي', '#254D99', '#F4CA7D'],
     ['plum', 'بنفسجي ووردي', '#833C80', '#EAB1E4'],
     ['copper', 'فحمي ونحاسي', '#29221E', '#E9AE8C'],
-    ['rose', 'وردي هادئ وكريمي', '#A6415A', '#A8814F'],
-    ['lavender', 'لافندر ووردي فاتح', '#6B4E9E', '#E3A9C4'],
+    ['rose', 'وردي وكريمي', '#A6415A', '#A8814F'],
+    ['lavender', 'لافندر ووردي', '#6B4E9E', '#E3A9C4'],
     ['midnight', 'أزرق ليلي وفضي', '#2A3E6E', '#C3CFE4'],
     ['olive', 'زيتوني ورملي', '#5C5921', '#D8B47A'],
-    ['slate', 'رمادي فحمي وأزرق سماوي', '#33424E', '#8CC6E6'],
-    ['teal', 'تيل داكن ونحاسي', '#1F5F5A', '#A9653A'],
-    ['kanaf', 'كنف', '#C0715B', '#C08A3E']
+    ['slate', 'رمادي وأزرق سماوي', '#33424E', '#8CC6E6'],
+    ['teal', 'أخضر مزرق ونحاسي', '#1F5F5A', '#A9653A'],
+    ['kanaf', 'طيني وذهبي', '#C0715B', '#C08A3E']
   ];
   function paletteChoices() {
     var selected = App.paletteId();
@@ -114,7 +114,7 @@
 '<div class="grp">المظهر</div>' +
       '<div class="card">' +
         '<div class="srow" style="border:0;padding-bottom:6px"><span>' + A.t('اللغة') + '</span></div>' +
-        '<div class="chips" style="margin:0;padding:0;flex-wrap:wrap;overflow:visible 0 4px">' +
+        '<div class="chips" style="margin:0;padding:0 0 4px;flex-wrap:wrap;overflow:visible">' +
           (window.I18N_LANGS || [['ar', 'العربية']]).map(function (L) {
             return '<button class="chip' + ((A.state().settings.lang || 'ar') === L[0] ? ' on' : '') +
               '" onclick="App.setLang(\'' + L[0] + '\')">' + L[1] + '</button>';

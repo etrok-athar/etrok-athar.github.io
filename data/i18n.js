@@ -5,6 +5,17 @@ window.I18N_LANGS = [
 ];
 window.I18N = {};
 window.I18N['en'] = {
+  "أخضر وذهبي": "Green and gold",
+  "كحلي وذهبي": "Navy and gold",
+  "بنفسجي ووردي": "Purple and rose",
+  "فحمي ونحاسي": "Charcoal and copper",
+  "وردي وكريمي": "Rose and cream",
+  "لافندر ووردي": "Lavender and rose",
+  "أزرق ليلي وفضي": "Night blue and silver",
+  "زيتوني ورملي": "Olive and sand",
+  "رمادي وأزرق سماوي": "Slate and sky",
+  "أخضر مزرق ونحاسي": "Blue-green and copper",
+  "طيني وذهبي": "Terracotta and gold",
   "التالية": "Next",
   "الرئيسية": "Home",
   "المصحف": "Quran",
@@ -306,6 +317,17 @@ window.I18N['en'] = {
   "ملخصات توضيحية مكتوبة بأسلوبنا، مش منقولة حرفيًا من المصادر تحت.": "Explanatory summaries in our own words, not quoted verbatim from the sources below."
 };
 window.I18N['tr'] = {
+  "أخضر وذهبي": "Yeşil ve altın",
+  "كحلي وذهبي": "Lacivert ve altın",
+  "بنفسجي ووردي": "Mor ve gül",
+  "فحمي ونحاسي": "Kömür ve bakır",
+  "وردي وكريمي": "Gül ve krem",
+  "لافندر ووردي": "Lavanta ve gül",
+  "أزرق ليلي وفضي": "Gece mavisi ve gümüş",
+  "زيتوني ورملي": "Zeytin ve kum",
+  "رمادي وأزرق سماوي": "Füme ve gök mavisi",
+  "أخضر مزرق ونحاسي": "Turkuaz ve bakır",
+  "طيني وذهبي": "Kiremit ve altın",
   "التالية": "Sıradaki",
   "الرئيسية": "Ana Sayfa",
   "المصحف": "Mushaf",
@@ -607,6 +629,17 @@ window.I18N['tr'] = {
   "ملخصات توضيحية مكتوبة بأسلوبنا، مش منقولة حرفيًا من المصادر تحت.": "Aşağıdaki kaynaklardan birebir alınmamış, kendi ifademizle açıklayıcı özetler."
 };
 window.I18N['it'] = {
+  "أخضر وذهبي": "Verde e oro",
+  "كحلي وذهبي": "Blu e oro",
+  "بنفسجي ووردي": "Viola e rosa",
+  "فحمي ونحاسي": "Carbone e rame",
+  "وردي وكريمي": "Rosa e crema",
+  "لافندر ووردي": "Lavanda e rosa",
+  "أزرق ليلي وفضي": "Blu notte e argento",
+  "زيتوني ورملي": "Oliva e sabbia",
+  "رمادي وأزرق سماوي": "Ardesia e cielo",
+  "أخضر مزرق ونحاسي": "Verde acqua e rame",
+  "طيني وذهبي": "Terracotta e oro",
   "التالية": "Prossima",
   "الرئيسية": "Home",
   "المصحف": "Corano",
@@ -908,6 +941,17 @@ window.I18N['it'] = {
   "ملخصات توضيحية مكتوبة بأسلوبنا، مش منقولة حرفيًا من المصادر تحت.": "Riassunti esplicativi con parole nostre, non citati alla lettera dalle fonti sotto."
 };
 window.I18N['es'] = {
+  "أخضر وذهبي": "Verde y oro",
+  "كحلي وذهبي": "Azul y oro",
+  "بنفسجي ووردي": "Morado y rosa",
+  "فحمي ونحاسي": "Carbón y cobre",
+  "وردي وكريمي": "Rosa y crema",
+  "لافندر ووردي": "Lavanda y rosa",
+  "أزرق ليلي وفضي": "Azul noche y plata",
+  "زيتوني ورملي": "Oliva y arena",
+  "رمادي وأزرق سماوي": "Pizarra y cielo",
+  "أخضر مزرق ونحاسي": "Verde azulado y cobre",
+  "طيني وذهبي": "Terracota y oro",
   "التالية": "Próxima",
   "الرئيسية": "Inicio",
   "المصحف": "Corán",

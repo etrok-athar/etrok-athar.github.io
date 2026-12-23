@@ -278,15 +278,36 @@
         return '<div class="srow"><span>' + r[1] + '</span><b>' + v + '</b></div>';
       }).join('') +
       '<div class="hint">الضحى: تبدأ بعد الشروق بربع ساعة وتنتهي قبل الظهر بعشر دقايق.</div>' +
-      '<div class="hint">الحساب: ' + window.Prayer.METHODS[S().settings.method].name + ' · مذهب العصر: ' +
-      (S().settings.madhab === 'hanafi' ? 'حنفي' : 'الجمهور') + '</div>' +
+      '<div class="hint">الحساب: ' + window.Prayer.METHODS[S().settings.method].name + ' · العصر على رأي الجمهور</div>' +
       '<button class="go" style="margin-top:10px" onclick="App.closeSheet()">تم</button>');
   };
 
   /* ---------- actions ---------- */
   App.useGps = function () {
     var st = S().settings;
-    if (!N || !N.requestLocation) { A.toast('تحديد الموقع يعمل على الهاتف فقط'); return; }
+    /* الويب: نفس الطلب من متصفح الجوال — الإذن بيطلع من المتصفح نفسه، والنتيجة
+       بترجع لنفس المسار اللي جسر أندرويد بيرجّع منه (window.nativeLocation)
+       علشان الحساب والاسم والرسائل تفضل زي ما هي في النسختين */
+    if (!N || !N.requestLocation) {
+      if (navigator.geolocation && navigator.geolocation.getCurrentPosition) {
+        st.locating = true; st.locState = 'locating';
+        A.save(); A.render();
+        try {
+          navigator.geolocation.getCurrentPosition(function (pos) {
+            window.nativeLocation('ok', pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy || 0, 0, 'web');
+          }, function (e) {
+            var code = e && e.code;
+            window.nativeLocation(code === 1 ? 'denied' : code === 3 ? 'timeout' : 'failed', null, null, 0, 0, 'web');
+          }, { enableHighAccuracy: false, timeout: 20000, maximumAge: 600000 });
+        } catch (e) {
+          st.locating = false; st.locState = 'failed'; A.save(); A.render();
+          A.toast('تعذّر تحديد الموقع — ' + locFallback(st));
+        }
+        return;
+      }
+      A.toast('تحديد الموقع مش مدعوم في المتصفح ده');
+      return;
+    }
     st.locating = true; st.locState = 'locating';
     A.save(); A.render();
     try { N.requestLocation(); } catch (e) {

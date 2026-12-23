@@ -172,6 +172,9 @@
 
   var draft = { name: '', age: '', country: 'EG' };
   var err = '';
+  /* خطوتين: البيانات، وبعدها الموقع. الخطوة التانية بتسأل إذن الموقع وفيها
+     «تخطي الآن» — التطبيق بيفضل شغال على القاهرة لو اتخطت (طلب خالد، ديس ٢٠٢٦) */
+  var step = 1;
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -184,6 +187,17 @@
   function paint() {
     var el = document.getElementById('s-onboard');
     if (!el) return;
+    if (step === 2) {
+      el.innerHTML = '<div class="hdr"><div><div class="sub">خطوة أخيرة · بياناتك تفضل على جهازك</div>' +
+        '<h1>موقعك</h1></div></div>' +
+        '<div class="card">' +
+          '<div style="font-size:15px;line-height:1.95;font-weight:600">حدد موقعك لضبط مواقيت الصلاة بدقة</div>' +
+          '<div class="hint" style="margin-top:8px">لو تخطيت، المواقيت هتتحسب على القاهرة.</div>' +
+        '</div>' +
+        '<button class="btn-teal" id="ob-loc-btn" style="width:calc(100% - 36px);margin:14px 18px 0" onclick="App.obLocate()">اسمح بالموقع</button>' +
+        '<button class="btn-line" style="width:calc(100% - 36px);margin:10px 18px 0" onclick="App.obSkip()">تخطي الآن</button>';
+      return;
+    }
     el.innerHTML = '<div class="hdr"><div><div class="sub">مرة واحدة · بياناتك تفضل على جهازك</div>' +
       '<h1>أهلًا بك</h1></div></div>' +
       '<div class="card">' +
@@ -219,10 +233,44 @@
     p.age = age;
     p.country = { code: draft.country || 'EG', name: A.countryName(draft.country || 'EG') || 'مصر' };
     delete p.birthYear; delete p.dob; delete p.gender; delete p.iconName;
+    /* البيانات اتحفظت، والدخول لسه مقفول لحد ما خطوة الموقع تخلص (سماح أو تخطي) */
+    p.done = false;
+    A.save();
+    step = 2;
+    paint();
+  };
+
+  function finish() {
+    var p = prof();
     p.done = true;
+    step = 1;
     A.save();
     A.go('home');
+  }
+
+  /* «اسمح بالموقع»: طلب حقيقي من المتصفح. أول ما المتصفح يرد — بالموافقة
+     أو بالرفض — بنكمّل للرئيسية، والتطبيق شغال في الحالتين. */
+  A.obLocate = function () {
+    var btn = document.getElementById('ob-loc-btn');
+    var ended = false;
+    function end() { if (ended) return; ended = true; finish(); }
+    if (!navigator.geolocation || !navigator.geolocation.getCurrentPosition) { end(); return; }
+    if (btn) { btn.setAttribute('disabled', ''); btn.textContent = 'جارٍ تحديد موقعك…'; }
+    try {
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        window.nativeLocation('ok', pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy || 0, 0, 'web');
+        end();
+      }, function (e) {
+        var code = e && e.code;
+        window.nativeLocation(code === 1 ? 'denied' : code === 3 ? 'timeout' : 'failed', null, null, 0, 0, 'web');
+        end();
+      }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
+    } catch (e) { end(); return; }
+    /* لو المتصفح سكت (مش بيحصل عادةً) الشاشة متعلّقش: بنكمّل بعد ١٦ ثانية */
+    setTimeout(end, 16000);
   };
+
+  A.obSkip = function () { finish(); };
   /* أسماء قديمة بتتنادى من كود تاني: نفس زرار «تم» */
   A.obFinish = A.obNext;
 
@@ -235,6 +283,7 @@
     var a = A.profileAge ? A.profileAge() : '';
     draft = { name: p.name || '', age: a === '' ? '' : String(a), country: (p.country && p.country.code) || 'EG' };
     err = '';
+    step = 1;
     A.go('onboard');
     return true;
   };

@@ -123,10 +123,6 @@
         Object.keys(window.Prayer.METHODS).map(function (k) {
           return '<option value="' + k + '"' + (st.method === k ? ' selected' : '') + '>' + window.Prayer.METHODS[k].name + '</option>';
         }).join('') + '</select></div>' +
-        '<div class="srow"><span>مذهب العصر</span>' +
-          seg([['shafii', 'الجمهور'], ['hanafi', 'حنفي']], st.madhab || 'shafii', 'App.setMadhab') +
-        '</div>' +
-        '<div class="hint">يؤثر الاختيار في وقت العصر فقط. والمعمول به عادةً في مصر رأي الجمهور.</div>' +
         gpsRow +
         '<div class="srow"><span>نظام ٢٤ ساعة</span>' + sw(!!st.h24, 'App.toggle24()') + '</div>' +
       '</div>' +

@@ -53,7 +53,7 @@
   function defaults() {
     return {
       settings: {
-        city: 'biba', method: 'egypt', madhab: 'shafii', h24: false, tasbeehTarget: 33,
+        city: 'cairo', method: 'egypt', madhab: 'shafii', h24: false, tasbeehTarget: 33,
         reciter: 4, adhanSound: 1, adhanOn: true, audioMode: 'quran', lastPlay: null,
         adhanPer: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
         reminderMin: 0, theme: 'auto', palette: 'classic', mushafSize: 1, vibrate: true, budget: 0,
@@ -114,6 +114,9 @@
       for (var a in d.settings.adhanPer) if (!(a in s.settings.adhanPer)) s.settings.adhanPer[a] = d.settings.adhanPer[a];
       /* a fix that was still running when the app was closed is not running now */
       s.settings.locating = false;
+      /* العصر ثابت على رأي الجمهور (طلب خالد، ديس ٢٠٢٦): أي اختيار حنفي محفوظ
+         من نسخة قديمة بيترجع للجمهور */
+      s.settings.madhab = 'shafii';
       /* the old build wrote «موقعك الحالي» here: name the nearest known place */
       if (s.settings.gps && s.settings.lat != null && (!s.settings.place || s.settings.place === 'موقعك الحالي')) {
         s.settings.place = nearestPlace(s.settings.lat, s.settings.lng) || s.settings.place;
@@ -246,7 +249,7 @@
     if (st.gps && st.lat != null && st.lng != null) {
       return { n: st.place || 'موقعك المحدد', lat: st.lat, lng: st.lng };
     }
-    return CITIES[st.city] || CITIES.biba;
+    return CITIES[st.city] || CITIES.cairo;
   }
 
   function tzOffsetHours(d) { return -d.getTimezoneOffset() / 60; }
@@ -274,7 +277,7 @@
       lat: c.lat, lng: c.lng, tz: tzOffsetHours(d),
       year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate(),
       method: state.settings.method,
-      asr: state.settings.madhab === 'hanafi' ? 1.5 : 1
+      asr: 1
     });
   }
 

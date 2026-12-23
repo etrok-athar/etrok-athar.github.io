@@ -110,7 +110,9 @@
         seg([['auto', 'حسب النظام'], ['light', 'فاتح'], ['dark', 'داكن']], st.theme || 'auto', 'App.setTheme') +
         '<div class="hint">«حسب النظام» يتبع التطبيق مظهر النظام تلقائيًا.</div>' +
         '<div class="srow palette-heading"><span>ألوان الواجهة</span></div>' + paletteChoices() +
-        '<div class="srow" style="margin-top:6px"><span>اهتزاز عند التسبيح</span>' + sw(st.vibrate !== false, 'App.toggleVibrate()') + '</div>' +
+        ((window.App && window.App.canVibrate && window.App.canVibrate())
+          ? '<div class="srow" style="margin-top:6px"><span>اهتزاز عند التسبيح</span>' + sw(st.vibrate !== false, 'App.toggleVibrate()') + '</div>'
+          : '<div class="srow" style="margin-top:6px"><span>اهتزاز عند التسبيح</span><b style="font-size:12px;color:var(--muted);max-width:62%;text-align:left;line-height:1.6">المتصفح ده مش بيدعم الاهتزاز — بيشتغل في تطبيق أندرويد</b></div>') +
       '</div>' +
 
       '<div class="grp">الصلاة والمواقيت</div>' +
@@ -196,7 +198,10 @@
   App.toggleVibrate = function () {
     var st = S().settings;
     st.vibrate = st.vibrate === false;
+    /* نفس مفتاح المسبحة: الشاشتين ما يتناقضوش */
+    if (S().misbaha && typeof S().misbaha === 'object') S().misbaha.vibe = st.vibrate;
     A.save(); A.render();
+    if (st.vibrate) { try { App.haptic(20); } catch (e) {} }
   };
   App.setMadhab = function (v) {
     S().settings.madhab = v; A.save(); App.syncNative(); A.render();

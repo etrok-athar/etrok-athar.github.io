@@ -191,7 +191,7 @@
         t.remDate = today;
         A.save();
         A.toast('تذكير: ' + t.t + ' — ' + (A.fmtClock(t.time) || ''));
-        if (window.Android && window.Android.vibrate) { try { window.Android.vibrate(80); } catch (e) {} }
+        try { App.haptic(80); } catch (e) {}
       }
     }
   }

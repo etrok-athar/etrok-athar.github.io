@@ -140,7 +140,7 @@
     var t = A.today();
     hb.log[t] = Math.max(0, (hb.log[t] || 0) + n);
     A.save();
-    if (window.Android && window.Android.vibrate) { try { window.Android.vibrate(10); } catch (e) {} }
+    try { App.haptic(10); } catch (e) {}
     A.render();
   };
 
@@ -151,7 +151,7 @@
     if (!hb.taken[t]) hb.taken[t] = {};
     if (hb.taken[t][id]) delete hb.taken[t][id]; else hb.taken[t][id] = true;
     A.save();
-    if (window.Android && window.Android.vibrate) { try { window.Android.vibrate(10); } catch (e) {} }
+    try { App.haptic(10); } catch (e) {}
     A.render();
   };
 
@@ -189,7 +189,7 @@
     var hb = S().habits[i]; if (!hb) return;
     if (hb.days[day]) delete hb.days[day]; else hb.days[day] = true;
     A.save();
-    if (window.Android && window.Android.vibrate) { try { window.Android.vibrate(12); } catch (e) {} }
+    try { App.haptic(12); } catch (e) {}
     A.render();
   };
 

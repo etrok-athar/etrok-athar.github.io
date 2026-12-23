@@ -76,7 +76,7 @@
     var f = friSt();
     f.salawat++;
     A.save();
-    if (window.Android && window.Android.vibrate) { try { window.Android.vibrate(10); } catch (e) {} }
+    try { App.haptic(10); } catch (e) {}
     A.render();
   };
 

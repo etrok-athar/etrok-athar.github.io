@@ -96,7 +96,10 @@
   function buzz(ms) {
     var m = st();
     if (!m.vibe) return;
-    try { if (navigator.vibrate) navigator.vibrate(ms || 14); } catch (e) {}
+    try {
+      if (window.App && window.App.haptic) { window.App.haptic(ms || 20, true); return; }
+      if (navigator.vibrate) navigator.vibrate(ms || 20);
+    } catch (e) {}
   }
   var actx = null;
   function click() {
@@ -164,6 +167,7 @@
   }
 
   App.screens.tasbih = function () {
+    var vibOk = (window.App && window.App.canVibrate) ? window.App.canVibrate() : !!navigator.vibrate;
     var m = st(), id = dhikrId(), n = countNow(), g = goalOf(id);
     var goals = GOALS.map(function (x) {
       return '<button class="chip' + (g === x ? ' on' : '') + '" onclick="App.msbGoal(' + x + ')">' + A.arNum(x) + '</button>';
@@ -194,16 +198,29 @@
         '<span class="muted" style="font-size:12px" id="msbPct">' + A.arNum(Math.round(goalPct(n, g) * 100)) + '%</span></div>' +
         '<div class="chips msb-chips" style="margin:0">' + goals + '</div>' +
         '<div class="msb-acts">' +
-          '<button class="btn-line' + (m.vibe ? ' on' : '') + '" onclick="App.msbVibe()" aria-pressed="' + (m.vibe ? 'true' : 'false') + '">' +
-            (m.vibe ? 'الاهتزاز مفتوح' : 'الاهتزاز مقفول') + '</button>' +
+          (vibOk
+            ? '<button class="btn-line' + (m.vibe ? ' on' : '') + '" onclick="App.msbVibe()" aria-pressed="' + (m.vibe ? 'true' : 'false') + '">' +
+                (m.vibe ? 'الاهتزاز مفتوح' : 'الاهتزاز مقفول') + '</button>'
+            : '') +
           '<button class="btn-line' + (m.sound ? ' on' : '') + '" onclick="App.msbSound()" aria-pressed="' + (m.sound ? 'true' : 'false') + '">' +
             (m.sound ? 'الصوت مفتوح' : 'الصوت مقفول') + '</button>' +
         '</div>' +
+        (vibOk ? '' : '<div class="msb-hint" style="margin-top:10px;line-height:1.8">الاهتزاز مش مدعوم في المتصفح ده — بيشتغل في تطبيق أندرويد.</div>') +
       '</div>' +
 
       statsHTML(m) + sessionsHTML(m) + '<div style="height:14px"></div>';
 
     document.getElementById('s-tasbih').innerHTML = h;
+    /* النبضة بتطلع من pointerdown نفسه — أول لحظة في اللمسة — لأن كروم بيرفض
+       navigator.vibrate لو اتنادى بعد أي شغل غير متزامن */
+    var tapEl = document.getElementById('msbTap');
+    if (tapEl && !tapEl.__vibWired) {
+      tapEl.__vibWired = 1;
+      tapEl.addEventListener('pointerdown', function () {
+        window.__msbBuzzAt = Date.now();
+        buzz(20);
+      }, { passive: true });
+    }
   };
 
   /* ---------- العدّ ---------- */
@@ -235,12 +252,13 @@
       m.hit = m.hit || {};
       if (!m.hit[hitKey]) {
         m.hit[hitKey] = 1;
-        buzz([18, 60, 18]);
+        window.__msbBuzzAt = Date.now();
+        buzz([20, 60, 20]);
         click();
         if (A.toast) A.toast('تمّ الهدف: ' + A.arNum(g) + ' — كمّل لو تحب');
       }
     } else {
-      buzz(12);
+      if (Date.now() - (window.__msbBuzzAt || 0) > 400) buzz(20);
       click();
     }
     A.save();
@@ -328,7 +346,13 @@
     A.render();
   };
 
-  App.msbVibe = function () { var m = st(); m.vibe = !m.vibe; A.save(); A.render(); };
+  App.msbVibe = function () {
+    var m = st();
+    m.vibe = !m.vibe;
+    S().settings.vibrate = m.vibe;   /* نفس المفتاح في الإعدادات — مفيش مفتاحين متضاربين */
+    A.save(); A.render();
+    if (m.vibe) buzz(20);
+  };
   App.msbSound = function () { var m = st(); m.sound = !m.sound; A.save(); if (m.sound) click(); A.render(); };
 
   /* الجلسة بتتقفل في السجل لما يسيب الشاشة، والعدّ نفسه محفوظ أصلاً */

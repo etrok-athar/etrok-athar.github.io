@@ -1064,6 +1064,26 @@
   App.backdropClose = backdropClose;
   App.state = function () { return state; };
   App.save = save; App.render = render; App.fab = function () {};
+
+  /* ---------- الاهتزاز ----------
+     في المتصفح الاهتزاز بيمشي بـnavigator.vibrate، ولازم يتنادى جوه نفس لمسة
+     المستخدم وإلا كروم بيتجاهله — فبينادى من pointerdown مباشرة. جسر أندرويد
+     لسه الأول لو موجود، فالسلوك في التطبيق زي ما هو. ولو المتصفح مش بيوفر
+     الـAPI (سفاري على آيفون، أو متصفح جوه تطبيق) بنقولها للمستخدم صريحة. */
+  App.canVibrate = function () {
+    try {
+      if (window.Android && window.Android.vibrate) return true;
+      return !!navigator.vibrate;
+    } catch (e) { return false; }
+  };
+  App.haptic = function (ms, force) {
+    var stt = state.settings || {};
+    if (!force && stt.vibrate === false) return false;
+    var pat = ms || 20;
+    try { if (window.Android && window.Android.vibrate) { window.Android.vibrate(pat); return true; } } catch (e) {}
+    try { if (navigator.vibrate) return navigator.vibrate(pat) !== false; } catch (e) { return false; }
+    return false;
+  };
   App.defaults = defaults;
   App.applyState = function (n) { state = n; save(); };
   App.validState = validShape;
@@ -1312,9 +1332,7 @@
       if (s.tasks[i].id === id) {
         s.tasks[i].done = !s.tasks[i].done;
         s.tasks[i].doneDate = s.tasks[i].done ? A.today() : '';
-        if (s.tasks[i].done && window.Android && window.Android.vibrate) {
-          try { window.Android.vibrate(12); } catch (e) {}
-        }
+        if (s.tasks[i].done) { try { App.haptic(20); } catch (e) {} }
         if (!s.taskHistory) s.taskHistory = {};
         var hd = A.today();
         s.taskHistory[hd] = Math.max(0, (s.taskHistory[hd] || 0) + (s.tasks[i].done ? 1 : -1));
@@ -1610,7 +1628,7 @@
     var next = Math.max(0, cur + n);
     days[t] = next;
     w.pages = next; w.date = t;
-    if (n > 0 && window.Android && window.Android.vibrate) { try { window.Android.vibrate(12); } catch (e) {} }
+    if (n > 0) { try { App.haptic(20); } catch (e) {} }
     A.save(); A.render();
     if (next >= w.target && cur < w.target) A.toast('أتممت ورد اليوم، تقبّل الله منك');
   };

@@ -1200,7 +1200,8 @@
             streak: function (m) { return m[1] + '-day streak'; },
             est: function (m) { return 'roughly ' + m[1] + ' to ' + m[2]; },
             monthOps: function (m) { return m[1] + ' entries · ' + ((LTR_WORDS.en || {})[String(m[2]).replace(/\s*\d+$/, '').trim()] || m[2]); },
-            saved: function (m, tr) { return m[1] + ' saved ' + tr(m[2]); } },
+            saved: function (m, tr) { return m[1] + ' saved ' + tr(m[2]); },
+            adhSummary: function (m) { return m[1] + ' of ' + m[2] + ' adhkar across four times of day'; } },
     tr: { adh: function (m, t) { return t(m[1]) + ' zikirleri · ' + m[2] + ' / ' + m[3]; },
             dhikr: function (m) { return 'Zikir ' + m[1] + ' / ' + m[2]; },
             steps: function (m) { return 'Adımlar (' + m[1] + ' / ' + m[2] + ')'; },
@@ -1213,7 +1214,8 @@
             streak: function (m) { return m[1] + ' günlük seri'; },
             est: function (m) { return 'yaklaşık ' + m[1] + ' – ' + m[2]; },
             monthOps: function (m) { return m[1] + ' kayıt · ' + ((LTR_WORDS.tr || {})[String(m[2]).replace(/\s*\d+$/, '').trim()] || m[2]); },
-            saved: function (m, tr) { return m[1] + ' kayıtlı ' + tr(m[2]); } },
+            saved: function (m, tr) { return m[1] + ' kayıtlı ' + tr(m[2]); },
+            adhSummary: function (m) { return m[1] + ' / ' + m[2] + ' zikir, günün dört vaktine dağılmış'; } },
     it: { adh: function (m, t) { return 'adhkar ' + t(m[1]) + ' · ' + m[2] + ' di ' + m[3]; },
             dhikr: function (m) { return 'Dhikr ' + m[1] + ' di ' + m[2]; },
             steps: function (m) { return 'Passi (' + m[1] + ' di ' + m[2] + ')'; },
@@ -1226,7 +1228,8 @@
             streak: function (m) { return m[1] + ' giorni di fila'; },
             est: function (m) { return 'circa dalle ' + m[1] + ' alle ' + m[2]; },
             monthOps: function (m) { return m[1] + ' voci · ' + ((LTR_WORDS.it || {})[String(m[2]).replace(/\s*\d+$/, '').trim()] || m[2]); },
-            saved: function (m, tr) { return m[1] + ' ' + tr(m[2]) + ' salvati'; } },
+            saved: function (m, tr) { return m[1] + ' ' + tr(m[2]) + ' salvati'; },
+            adhSummary: function (m) { return m[1] + ' di ' + m[2] + ' adhkar nei quattro momenti del giorno'; } },
     es: { adh: function (m, t) { return 'adhkar ' + t(m[1]) + ' · ' + m[2] + ' de ' + m[3]; },
             dhikr: function (m) { return 'Dhikr ' + m[1] + ' de ' + m[2]; },
             steps: function (m) { return 'Pasos (' + m[1] + ' de ' + m[2] + ')'; },
@@ -1239,7 +1242,8 @@
             streak: function (m) { return 'racha de ' + m[1] + ' días'; },
             est: function (m) { return 'aprox. de ' + m[1] + ' a ' + m[2]; },
             monthOps: function (m) { return m[1] + ' movimientos · ' + ((LTR_WORDS.es || {})[String(m[2]).replace(/\s*\d+$/, '').trim()] || m[2]); },
-            saved: function (m, tr) { return m[1] + ' ' + tr(m[2]) + ' guardados'; } }
+            saved: function (m, tr) { return m[1] + ' ' + tr(m[2]) + ' guardados'; },
+            adhSummary: function (m) { return m[1] + ' de ' + m[2] + ' adhkar en cuatro momentos del día'; } }
     }[L] || null;
     if (!T) return [];
     return [
@@ -1257,7 +1261,8 @@
       [new RegExp('^(' + N + ') يوم متتابع$'), T.streak],
       [new RegExp('^تقديريًا من (' + N + ':[\\d\\u0660-\\u0669]+(?: [صم]| ?[AP]M)) إلى (' + N + ':[\\d\\u0660-\\u0669]+(?: [صم]| ?[AP]M))$'), T.est],
       [new RegExp('^(' + N + ') عملية · (.*)$'), T.monthOps],
-      [new RegExp('^(' + N + ') (اقتباس|كلمة|دعاء|ملاحظة) محفوظ.*$'), T.saved]
+      [new RegExp('^(' + N + ') (اقتباس|كلمة|دعاء|ملاحظة) محفوظ.*$'), T.saved],
+      [new RegExp('^أُنجز (' + N + ') من (' + N + ') ذكرًا موزّعة على أربعة أوقات$'), function (m) { return T.adhSummary(m); }]
     ];
   }
   /* كلمات بتتكرر ورا الأرقام (وحدات وأيام وشهور) — بتترجم لوحدها */

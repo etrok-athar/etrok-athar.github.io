@@ -1131,7 +1131,11 @@
     if (fn) { try { fn(el.getAttribute('data-arg'), el, e); } catch (err) {} return; }
     /* فعل عام: data-act="اسم الدالة في App" و data-arg="[وسائط JSON]"
        و"@el" معناها الزر نفسه (بدل this) */
+    /* بعض الأزرار بتكتب الاسم كامل «App.setMushafSize» بدل «setMushafSize».
+       كانت بتدور على App["App.setMushafSize"] فماتلاقيهاش والفعل ما بيتنفذش
+       خالص — وده سبب إن حجم خط المصحف ما كانش بيتغيّر غير بعد الخروج والدخول. */
     var target = App[name];
+    if (typeof target !== 'function' && name.indexOf('App.') === 0) target = App[name.slice(4)];
     if (typeof target !== 'function') return;
     var args = [];
     try { args = JSON.parse(el.getAttribute('data-arg') || '[]'); } catch (err) { return; }

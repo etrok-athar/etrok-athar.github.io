@@ -465,7 +465,9 @@
       lat: c.lat, lng: c.lng, tz: zoneOffsetHours(real),   /* إزاحة البلد نفسه */
       year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate(),
       method: state.settings.method,
-      asr: 1
+      /* مذهب العصر: الجمهور (شافعي/مالكي/حنبلي) = الظل مرة، الحنفي = مرتين.
+         كان مكتوب ١ ثابت، فاختيار المذهب في الإعدادات ما كانش بيعمل أي حاجة */
+      asr: (state.settings.madhab === 'hanafi') ? 2 : 1
     });
   }
 
@@ -2227,7 +2229,7 @@
     var su = pick[0] - 1, ay = pick[1] - 1;
     var arr = window.QURAN && window.QURAN.a[su];
     if (!arr || !arr[ay]) return null;
-    return { s: su, a: ay, text: arr[ay], name: normName(window.QURAN.s[su][0]) };
+    return { s: su, a: ay, text: arr[ay], name: (App._.normName || function (x) { return x; })(window.QURAN.s[su][0]) };
   }
 
   function ayahCard() {

@@ -1509,7 +1509,7 @@
     var surahLabel = starts.length ? surahName(starts[0] - 1) : '\u0627\u0644\u0645\u0635\u062d\u0641';
     /* شريط أعلى الصفحة: نفس HTML ١٫١٠٫٧٧ حرف بحرف (٨ أزرار، منها حفظ الصفحة) */
     return '<div class="mtop">' +
-        '<button class="mpill" data-act="mushafTab" data-arg="[&quot;sor&quot;]"><span>' + A.esc(surahLabel) + '</span></button>' +
+        '<button class="mpill sur" data-act="mushafTab" data-arg="[&quot;sor&quot;]"><span>' + A.esc(surahLabel) + '</span></button>' +
         '<button class="mchev" data-act="mushafTab" data-arg="[&quot;sor&quot;]" aria-label="\u0641\u0647\u0631\u0633 \u0627\u0644\u0633\u0648\u0631">\u2039</button>' +
         '<div class="msp"></div>' +
         '<button class="micon" data-act="mushafTab" data-arg="[&quot;ayat&quot;]" aria-label="\u0628\u062d\u062b">' + A.IC.search + '</button>' +
@@ -2441,9 +2441,13 @@
     /* القياس من عرض الصفحة نفسها، مش من عرض الشاشة: على شاشة كبيرة الصفحة
        بتقعد في عمود ٥٢٠px، وكان الحساب من innerWidth بيكبّر الحرف لـ٧٥px
        جوه عمود ٤٨٤px فالسطور تتراكب. */
-    var size = (availW || window.innerWidth || 393) * GOLDEN_SIZE_VW;
-    /* وسقف أمان: الحرف ما يعدّيش المقاس اللي بيخلّي أعرض سطر يدخل في العرض */
-    if (widthFit > 0 && size > widthFit) size = widthFit;
+    /* SPEC: حجم الحرف = ٥٫٩٠٪ من عرض الشاشة، ثابت لكل الصفحات — مش من عرض
+       البلوك ولا بسقف «أعرض سطر»، لأن التطبيق بيضبط السطر بالـword-spacing
+       (سالب لو لزم) مش بتصغير الحرف. */
+    var vw = (window.innerWidth || document.documentElement.clientWidth || 393);
+    var size = vw * GOLDEN_SIZE_VW;
+    /* على شاشة عريضة الصفحة بتقعد في عمود: الحرف يتبع عرض العمود وقتها */
+    if (availW && availW < vw * 0.9 && availW * GOLDEN_SIZE_VW < size) size = availW * GOLDEN_SIZE_VW;
     var baseSize = size;   /* the basmalah keeps the base size on every page */
     /* The two opening pages carry 9 rows where the grid carries 15, and the
        print sets their type larger: measured on the Golden page the widest
@@ -2527,11 +2531,61 @@
         }
         ws = gap - spaceW;
         lt.style.wordSpacing = ws.toFixed(2) + 'px';
+        /* عرض الفراغ الطبيعي مش دايمًا size*0.25 بالظبط، فالتقدير الأول بيسيب
+           فرق بسيط. العرض خطّي في الـword-spacing، فتصحيح واحد بيقفل الفرق
+           بالظبط: السطر بيقعد على عرض البلوك زي المطبعة، وما يعدّيش الجناب. */
+        if (n > 1) {
+          var w1 = lt.getBoundingClientRect().width;
+          /* الأسطر اللي المطبعة بتوسّطها (نهاية السورة، وأول صفحتين) بتفضل
+             موسّطة، لكن لو حبرها أوسع من البلوك بتتضغط زي أي سطر — مفيش سطر
+             يخرج عن جنب الصفحة */
+          var mustFit = w1 > target + 0.8;
+          if (mustFit || (!isEnd && pg !== 1 && pg !== 2 && Math.abs(w1 - target) > 0.8)) {
+            ws = ws + (target - w1) / (n - 1);
+            lt.style.wordSpacing = ws.toFixed(2) + 'px';
+          }
+        }
       }
       res.ws.push(+ws.toFixed(2));
       res.rfs.push(rfs);
     }
     return res;
+  }
+
+  /* ضبط أخير على الصفحة الحيّة: بعد ما الستايلات تتكتب وتتفكّل، بنقيس كل سطر
+     فعليًا ونظبّط الـword-spacing بتاعه على عرض البلوك. الخطوة دي بتشيل أي
+     فرق صغير سايبه التقدير الأول، وبتضمن إن مفيش سطر بيخرج عن جنب الصفحة —
+     على أي جهاز وأي مقاس. */
+  function refitLines(bodyEl) {
+    try {
+      var d = innerSize(bodyEl);
+      if (!d || !d.w) return;
+      var target = Math.max(1, d.w);
+      var rows = bodyEl.querySelectorAll('.mline');
+      for (var i = 0; i < rows.length; i++) {
+        if (rows[i].className.indexOf('head') >= 0) continue;
+        var lt = rows[i].querySelector('.lt');
+        if (!lt) continue;
+        var n = +(rows[i].getAttribute('data-n') || 1);
+        if (n < 2) continue;
+        if (rows[i].style.whiteSpace === 'normal') continue;   /* نص متصل */
+        var w = lt.getBoundingClientRect().width;
+        if (Math.abs(w - target) <= 0.8) continue;
+        var ws = parseFloat(getComputedStyle(lt).wordSpacing) || 0;
+        lt.style.wordSpacing = (ws + (target - w) / (n - 1)).toFixed(2) + 'px';
+      }
+    } catch (e) {}
+  }
+  App.mushafRefit = refitLines;
+  /* مرور كل ثانية على الصفحة الظاهرة: التقليب السريع بيسيب أحيانًا سطر متقاس
+     على صندوق قديم، فالمرور ده بيقفله قبل ما العين تلاحظه */
+  if (typeof setInterval === 'function') {
+    setInterval(function () {
+      try {
+        var b = document.getElementById('mbody');
+        if (b && b.querySelector('.mline')) refitLines(b);
+      } catch (e) {}
+    }, 1000);
   }
 
   /* write cached numbers onto the live page: styles only, no measuring */
@@ -2592,7 +2646,10 @@
     }
     var fr = bodyEl.querySelectorAll('.surframe');
     for (var q = 0; q < fr.length; q++) sizeSurahFrame(fr[q], bodyEl, res.lh);
-  }
+    /* الضبط النهائي جوه نفس الدالة: أي حاجة بتتكتب بعد كده بتكتب من الكاش،
+     فلازم التصحيح يحصل بعد آخر ستايل — مش على rAF بعده. */
+  try { refitLines(bodyEl); } catch (e) {}
+}
 
   /* The band keeps the strip's own proportions (1048 x 109) and never grows
      past its grid row, so the page keeps its 15 rows whatever the device.
@@ -2742,6 +2799,10 @@
     var hit = d ? layCache[ckey(page, d)] : null;
     if (hit) {
       applyLayout(body, hit, mp);
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(function () { refitLines(body); });
+      /* وبعد ما التقليب يستقر كمان: أثناء تقليب سريع ممكن الصفحة تتقاس على
+         صندوق قديم، فالضبط بيتكرر بعد لحظة عشان مفيش سطر يفضل خارج الجناب */
+      setTimeout(function () { refitLines(body); }, 260);
       PERF.layout = +(performance.now() - t0).toFixed(2);
       PERF.cached = true;
       return;
@@ -2770,6 +2831,10 @@
     if (res) {
       layCache[ckey(requestedPage, box)] = res;
       applyLayout(body, res, mp);
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(function () { refitLines(body); });
+      /* وبعد ما التقليب يستقر كمان: أثناء تقليب سريع ممكن الصفحة تتقاس على
+         صندوق قديم، فالضبط بيتكرر بعد لحظة عشان مفيش سطر يفضل خارج الجناب */
+      setTimeout(function () { refitLines(body); }, 260);
     }
     PERF.layout = +(performance.now() - t1).toFixed(2);
   }

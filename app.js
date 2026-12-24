@@ -927,6 +927,7 @@
     grid: svg('<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>'),
     gridFill: svg('<rect x="0" y="0" width="10.5" height="10.5" rx="2.1" fill="currentColor" stroke="none"/>'+'<rect x="13.5" y="0" width="10.5" height="10.5" rx="2.1" fill="currentColor" stroke="none"/>'+'<rect x="0" y="13.5" width="10.5" height="10.5" rx="2.1" fill="currentColor" stroke="none"/>'+'<rect x="13.5" y="13.5" width="10.5" height="10.5" rx="2.1" fill="currentColor" stroke="none"/>'),
     search: svg('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>'),
+    share: svg('<path d="M12 16V4"/><path d="m8 8 4-4 4 4"/><path d="M5 14v5h14v-5"/>'),
     bookmark: svg('<path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4.2L6 21V4.5a1 1 0 0 1 1-1z"/>'),
     hp: svg('<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="13.5" width="4.5" height="6.5" rx="2"/><rect x="17" y="13.5" width="4.5" height="6.5" rx="2"/>'),
     books: svg('<path d="M3.6 6.6h3.3v12.8H3.6z"/><path d="M9.4 4.6h3.3v14.8H9.4z"/><path d="M15.2 6.6h3.3v12.8h-3.3z"/><path d="M3.6 19.4h15"/>'),
@@ -1796,7 +1797,8 @@
     if (!t) return '';
     return '<div class="card" style="cursor:pointer" onclick="App.mushafOpenAt(' + t.s + ',' + t.a + ')">' +
       '<div class="card-h" style="margin-bottom:6px"><h3 style="font-size:15px">آية اليوم</h3>' +
-      '<span class="pill p-tag">' + A.esc(t.name) + ' ' + A.arNum(t.a + 1) + '</span></div>' +
+      '<span style="display:flex;align-items:center;gap:8px"><span class="pill p-tag">' + A.esc(t.name) + ' ' + A.arNum(t.a + 1) + '</span>' +
+      '<button class="mini-ic" aria-label="' + A.esc(A.t('مشاركة كصورة')) + '" onclick="event.stopPropagation();App.shareCard({text:' + JSON.stringify(t.text) + ',sub:' + JSON.stringify(t.name + ' ' + (t.a + 1)) + '})">' + A.IC.share + '</button></span></div>' +
       '<div class="quran-text daily-ayah-text" lang="ar">' + A.esc(t.text) + '</div>' +
       '<div class="muted" style="font-size:11.5px;text-align:center;margin-top:8px">عرض التفسير والاستماع إلى التلاوة</div></div>';
   }
@@ -2357,6 +2359,7 @@
 
     h += '<div class="dhikr-card">' +
       '<div class="dhikr-top"><span>' + A.t('الذكر') + ' ' + A.arNum(idx + 1) + ' ' + A.t('من') + ' ' + A.arNum(items.length) + '</span>' +
+      '<button class="mini-ic" aria-label="' + A.esc(A.t('مشاركة كصورة')) + '" onclick="App.shareCard({text:document.querySelector(\'#s-adhkar .dhikr-txt\').textContent})">' + A.IC.share + '</button>' +
       '<span class="dhikr-num">' + (it.c > 1 ? A.t('يُقال') + ' ' + A.arNum(it.c) + ' ' + A.t('مرات') : A.t('يُقال مرة')) + '</span></div>' +
       (function () {
         var quran = isQuranDhikr(c, idx);

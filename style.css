@@ -1721,3 +1721,13 @@ html[dir="ltr"] .screen{padding-bottom:120px}
 .st-mrow{display:flex;align-items:center;gap:8px;margin:8px 0}
 .st-strip.small{flex-wrap:nowrap}
 .st-strip.small i{flex:1 1 0;min-width:0}
+/* الهيدر لازم يستوعب الاسم كامل: يلتف على سطرين بدل ما يتقص */
+.hdr>div:first-child{overflow:visible}
+.hdr h1{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;
+  font-size:clamp(19px,5.6vw,27px);line-height:1.2}
+.hdr-r{flex:none}
+/* زرار أيقونة صغير جوه الكروت (مشاركة) */
+.mini-ic{width:30px;height:30px;min-height:0;border:0;border-radius:50%;background:var(--soft);color:var(--teal);
+  display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;flex:none}
+.mini-ic svg{width:16px;height:16px}
+.mini-ic:active{transform:scale(.94)}

@@ -5,6 +5,12 @@ window.I18N_LANGS = [
 ];
 window.I18N = {};
 window.I18N['en'] = {
+  "مشاركة كصورة": "Share as image",
+  "بطاقة من اتر أثر": "A card from Etrok Athar",
+  "اتحفظت البطاقة على جهازك": "The card was saved on your device",
+  "مش قادر أعمل الصورة — جرّب تاني": "Couldn’t make the image — try again",
+  "مفيش نص للمشاركة": "Nothing to share",
+  "المتصفح مش سامح بالتنزيل": "The browser blocked the download",
   "الإحصاءات": "Statistics",
   "آخر ٣٠ يوم": "Last 30 days",
   "انتظام الصلاة": "Prayer consistency",
@@ -449,6 +455,12 @@ window.I18N['en'] = {
   "ملخصات توضيحية مكتوبة بأسلوبنا، مش منقولة حرفيًا من المصادر تحت.": "Explanatory summaries in our own words, not quoted verbatim from the sources below."
 };
 window.I18N['tr'] = {
+  "مشاركة كصورة": "Görsel olarak paylaş",
+  "بطاقة من اتر أثر": "Etrok Athar’dan bir kart",
+  "اتحفظت البطاقة على جهازك": "Kart cihazına kaydedildi",
+  "مش قادر أعمل الصورة — جرّب تاني": "Görsel oluşturulamadı — tekrar dene",
+  "مفيش نص للمشاركة": "Paylaşacak metin yok",
+  "المتصفح مش سامح بالتنزيل": "Tarayıcı indirmeye izin vermedi",
   "الإحصاءات": "İstatistikler",
   "آخر ٣٠ يوم": "Son 30 gün",
   "انتظام الصلاة": "Namaz düzeni",
@@ -881,6 +893,12 @@ window.I18N['tr'] = {
   "ملخصات توضيحية مكتوبة بأسلوبنا، مش منقولة حرفيًا من المصادر تحت.": "Aşağıdaki kaynaklardan birebir alınmamış, kendi ifademizle açıklayıcı özetler."
 };
 window.I18N['it'] = {
+  "مشاركة كصورة": "Condividi come immagine",
+  "بطاقة من اتر أثر": "Una card da Etrok Athar",
+  "اتحفظت البطاقة على جهازك": "La card è stata salvata sul dispositivo",
+  "مش قادر أعمل الصورة — جرّب تاني": "Impossibile creare l’immagine — riprova",
+  "مفيش نص للمشاركة": "Niente da condividere",
+  "المتصفح مش سامح بالتنزيل": "Il browser ha bloccato il download",
   "الإحصاءات": "Statistiche",
   "آخر ٣٠ يوم": "Ultimi 30 giorni",
   "انتظام الصلاة": "Costanza delle preghiere",
@@ -1313,6 +1331,12 @@ window.I18N['it'] = {
   "ملخصات توضيحية مكتوبة بأسلوبنا، مش منقولة حرفيًا من المصادر تحت.": "Riassunti esplicativi con parole nostre, non citati alla lettera dalle fonti sotto."
 };
 window.I18N['es'] = {
+  "مشاركة كصورة": "Compartir como imagen",
+  "بطاقة من اتر أثر": "Una tarjeta de Etrok Athar",
+  "اتحفظت البطاقة على جهازك": "La tarjeta se guardó en tu dispositivo",
+  "مش قادر أعمل الصورة — جرّب تاني": "No se pudo crear la imagen: inténtalo de nuevo",
+  "مفيش نص للمشاركة": "Nada que compartir",
+  "المتصفح مش سامح بالتنزيل": "El navegador bloqueó la descarga",
   "الإحصاءات": "Estadísticas",
   "آخر ٣٠ يوم": "Últimos 30 días",
   "انتظام الصلاة": "Constancia en las oraciones",

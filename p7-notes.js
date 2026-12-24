@@ -406,7 +406,7 @@
     var list = '';
     for (var i = 0; i < s.notes.length; i++) {
       var n = s.notes[i];
-      var isVoice = !!n.path;
+      var isVoice = !!(n.path || n.rec);
       list += '<div class="card" style="padding:12px 16px">' +
         '<div style="display:flex;align-items:center;gap:10px">' +
         (isVoice
@@ -426,10 +426,10 @@
       '<div class="hdr"><div><div class="sub">' + A.arNum(s.notes.length) + ' ملاحظة · على جهازك فقط</div><h1>المفكرة</h1></div>' +
       '<div class="round-btn">' + A.IC.mic + '</div></div>' +
       '<div class="card" style="text-align:center;padding:18px 16px">' +
-        '<button class="rec-btn' + (recording ? ' on' : '') + '" data-act="noteToggle" data-arg="[]">' +
-          '<span class="rec-dot"></span>' + (recording ? 'إيقاف' : 'سجّل بصوتك') + '</button>' +
+        '<button class="rec-btn' + ((recording || App.webRecActive) ? ' on' : '') + '" data-act="noteToggle" data-arg="[]">' +
+          '<span class="rec-dot"></span>' + ((recording || App.webRecActive) ? 'إيقاف' : 'سجّل بصوتك') + '</button>' +
         '<div class="muted" style="font-size:12.5px;margin-top:10px" id="recState">' +
-          (recording ? 'جارٍ التسجيل… اضغط «إيقاف» عند الانتهاء' : 'يُحفظ التسجيل على جهازك ولا يُرسل إلى أي جهة') + '</div>' +
+          ((recording || App.webRecActive) ? 'جارٍ التسجيل… اضغط «إيقاف» عند الانتهاء' : 'يُحفظ التسجيل على جهازك ولا يُرسل إلى أي جهة') + '</div>' +
         '<button class="btn-line" style="width:100%;margin-top:12px" data-act="noteNew" data-arg="[]">اكتب ملاحظة نصية</button>' +
       '</div>' + list + '<div style="height:14px"></div>';
   };
@@ -475,7 +475,12 @@
   };
 
   App.noteToggle = function () {
-    if (!N) { A.toast('التسجيل متاح على الهاتف فقط'); return; }
+    /* على الويب مفيش جسر أندرويد: التسجيل بيمشي بـMediaRecorder */
+    if (!N) {
+      if (App.webAudio && App.webAudio.supported()) { App.noteToggleWeb(); return; }
+      A.errToast('perm');
+      return;
+    }
     if (!recording) {
       var ok = true;
       try { ok = N.hasMicPermission(); } catch (e) { ok = false; }
@@ -514,7 +519,13 @@
   };
 
   App.notePlay = function (i) {
-    var n = S().notes[i]; if (!n || !N || !N.playNote) { A.toast('التشغيل متاح على الهاتف'); return; }
+    var n = S().notes[i];
+    if (!n) return;
+    if (n.rec && App.webAudio) {
+      App.webAudio.play(n.rec).then(function (ok) { if (!ok) A.toast('التسجيل مش موجود على الجهاز'); });
+      return;
+    }
+    if (!N || !N.playNote) { A.toast('التشغيل متاح على الهاتف'); return; }
     try { N.playNote(n.path); } catch (e) {}
   };
   App.noteDelete = function (i) {

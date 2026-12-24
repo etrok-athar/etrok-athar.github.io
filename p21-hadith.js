@@ -24,7 +24,8 @@
   function refOf(h) {
     var n = (h.n === 0 || h.n) ? A.arNum(String(h.n)) : '';
     var s = h.s ? String(h.s) : '';
-    return (h.c || '') + (n ? ' · ' + n + s : s ? ' · ' + s : '');
+    var coll = h.c ? A.t(h.c) : '';   /* اسم المجموعة بيترجم من ملف i18n-hadith-meta */
+    return coll + (n ? ' · ' + n + s : s ? ' · ' + s : '');
   }
 
   App.hadithToday = function (d) {

@@ -156,7 +156,7 @@
 
   function chipsHTML(m) {
     var all = PRESETS.map(function (p, i) {
-      return '<button class="chip' + (m.idx === i ? ' on' : '') + '" data-act="msbPick" data-arg="' + App._.esc(JSON.stringify([i])) + '">' + A.esc(p.x) + '</button>';
+      return '<button class="chip' + (m.idx === i ? ' on' : '') + '" data-preset="1" data-act="msbPick" data-arg="' + App._.esc(JSON.stringify([i])) + '">' + A.esc(p.x) + '</button>';
     });
     for (var c = 0; c < m.custom.length; c++) {
       var ci = PRESETS.length + c;

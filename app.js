@@ -2583,7 +2583,7 @@
         }).join('') + '</div></div>' +
       '</div></div>' + chipH;
 
-    h += '<div class="dhikr-card">' +
+    h += '<div class="dhikr-card" data-dhk="' + c + ':' + idx + '">' +
       '<div class="dhikr-top"><span>' + A.t('الذكر') + ' ' + A.arNum(idx + 1) + ' ' + A.t('من') + ' ' + A.arNum(items.length) + '</span>' +
       '<button class="mini-ic" aria-label="' + A.esc(A.t('مشاركة كصورة')) + '" data-act="shareNodeText" data-arg="#s-adhkar .dhikr-txt">' + A.IC.share + '</button>' +
       '<span class="dhikr-num">' + (it.c > 1 ? A.t('يُقال') + ' ' + A.arNum(it.c) + ' ' + A.t('مرات') : A.t('يُقال مرة')) + '</span></div>' +

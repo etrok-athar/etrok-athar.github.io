@@ -574,6 +574,84 @@ window.I18N_EXTRA = window.I18N_EXTRA || {};
     "es": "Repaso {t}"
   },
 
+  /* ---------- الأذكار: مفضلة ومجموعات ---------- */
+  "مفضلة": { "en": "Favourite", "tr": "Favori", "it": "Preferito", "es": "Favorito" },
+  "المفضلة": { "en": "Favourites", "tr": "Favoriler", "it": "Preferiti", "es": "Favoritos" },
+  "شيل": { "en": "Remove", "tr": "Kaldır", "it": "Rimuovi", "es": "Quitar" },
+  "اضغط النجمة على أي ذكر عشان تحفظه هنا.": {
+    "en": "Tap the star on any dhikr to save it here.",
+    "tr": "Buraya kaydetmek için herhangi bir zikrin yıldızına dokun.",
+    "it": "Tocca la stella su un dhikr per salvarlo qui.",
+    "es": "Toca la estrella en cualquier dhikr para guardarlo aquí."
+  },
+  "المجموعات": { "en": "Groups", "tr": "Gruplar", "it": "Gruppi", "es": "Grupos" },
+  "+ مجموعة": { "en": "+ Group", "tr": "+ Grup", "it": "+ Gruppo", "es": "+ Grupo" },
+  "اعمل مجموعة باسم من عندك (مثال: أذكار السفر) وضيف فيها أذكار من أي تصنيف.": {
+    "en": "Make a group with your own name (e.g. travel adhkar) and add adhkar from any category.",
+    "tr": "Kendi adınla bir grup oluştur (örn. yolculuk zikirleri) ve her kategoriden zikir ekle.",
+    "it": "Crea un gruppo con un tuo nome (es. dhikr di viaggio) e aggiungi dhikr da ogni categoria.",
+    "es": "Crea un grupo con tu propio nombre (p. ej. adhkar de viaje) y añade adhkar de cualquier categoría."
+  },
+  "+ الذكر": { "en": "+ Dhikr", "tr": "+ Zikir", "it": "+ Dhikr", "es": "+ Dhikr" },
+  "مجموعة جديدة": { "en": "New group", "tr": "Yeni grup", "it": "Nuovo gruppo", "es": "Grupo nuevo" },
+  "اسم المجموعة": { "en": "Group name", "tr": "Grup adı", "it": "Nome del gruppo", "es": "Nombre del grupo" },
+  "مثال: أذكار السفر": { "en": "e.g. travel adhkar", "tr": "örn. yolculuk zikirleri", "it": "es. dhikr di viaggio", "es": "p. ej. adhkar de viaje" },
+  "اتعملت المجموعة": { "en": "Group created", "tr": "Grup oluşturuldu", "it": "Gruppo creato", "es": "Grupo creado" },
+  "اكتب اسم للمجموعة": { "en": "Write a name for the group", "tr": "Gruba bir ad yaz", "it": "Scrivi un nome per il gruppo", "es": "Escribe un nombre para el grupo" },
+  "الذكر موجود في المجموعة": { "en": "This dhikr is already in the group", "tr": "Bu zikir grupta zaten var", "it": "Questo dhikr è già nel gruppo", "es": "Este dhikr ya está en el grupo" },
+  "اتضاف إلى {n}": { "en": "Added to {n}", "tr": "{n} grubuna eklendi", "it": "Aggiunto a {n}", "es": "Añadido a {n}" },
+  "حذف المجموعة": { "en": "Delete group", "tr": "Grubu sil", "it": "Elimina gruppo", "es": "Eliminar grupo" },
+  "هتشيل «{n}» بكل أذكارها.": {
+    "en": "This removes “{n}” with all its adhkar.",
+    "tr": "“{n}” tüm zikirleriyle silinecek.",
+    "it": "Rimuoverà “{n}” con tutti i suoi dhikr.",
+    "es": "Se quitará “{n}” con todos sus adhkar."
+  },
+  "اتشالت المجموعة": { "en": "Group deleted", "tr": "Grup silindi", "it": "Gruppo eliminato", "es": "Grupo eliminado" },
+  "المجموعة فاضية. افتح ذكر واضغط «+ الذكر» جنب اسم المجموعة.": {
+    "en": "The group is empty. Open a dhikr and tap “+ Dhikr” next to the group name.",
+    "tr": "Grup boş. Bir zikir aç ve grup adının yanındaki “+ Zikir”e dokun.",
+    "it": "Il gruppo è vuoto. Apri un dhikr e tocca “+ Dhikr” accanto al nome del gruppo.",
+    "es": "El grupo está vacío. Abre un dhikr y toca “+ Dhikr” junto al nombre del grupo."
+  },
+  "افتح ذكرًا أول": { "en": "Open a dhikr first", "tr": "Önce bir zikir aç", "it": "Apri prima un dhikr", "es": "Abre primero un dhikr" },
+  "شيلت من المفضلة": { "en": "Removed from favourites", "tr": "Favorilerden çıkarıldı", "it": "Rimosso dai preferiti", "es": "Quitado de favoritos" },
+  "اتحفظ في المفضلة": { "en": "Saved to favourites", "tr": "Favorilere kaydedildi", "it": "Salvato nei preferiti", "es": "Guardado en favoritos" },
+
+  /* ---------- فلتر المسبحة وتقويم الصلاة ---------- */
+  "فلتر الأذكار": { "en": "Filter adhkar", "tr": "Zikir filtresi", "it": "Filtra i dhikr", "es": "Filtrar adhkar" },
+  "ابحث في الأذكار…": { "en": "Search adhkar…", "tr": "Zikirlerde ara…", "it": "Cerca nei dhikr…", "es": "Buscar en los adhkar…" },
+  "الكل": { "en": "All", "tr": "Tümü", "it": "Tutti", "es": "Todos" },
+  "الجاهزة": { "en": "Built-in", "tr": "Hazır", "it": "Predefiniti", "es": "Predefinidos" },
+  "الخاصة": { "en": "Custom", "tr": "Özel", "it": "Personali", "es": "Personalizados" },
+  "مفيش ذكر مطابق للفلتر.": { "en": "No dhikr matches the filter.", "tr": "Filtreye uyan zikir yok.", "it": "Nessun dhikr corrisponde al filtro.", "es": "Ningún dhikr coincide con el filtro." },
+  "اليوم": { "en": "Day", "tr": "Gün", "it": "Giorno", "es": "Día" },
+  "الشهر السابق": { "en": "Previous month", "tr": "Önceki ay", "it": "Mese precedente", "es": "Mes anterior" },
+  "الشهر التالي": { "en": "Next month", "tr": "Sonraki ay", "it": "Mese successivo", "es": "Mes siguiente" },
+  "الحساب بنفس طريقة التطبيق لنفس البلد؛ الأوقات تقديرية للتنظيم.": {
+    "en": "Calculated with the app's own method for the same country; times are estimates for planning.",
+    "tr": "Uygulamanın aynı ülke için kullandığı yöntemle hesaplanır; vakitler düzen için tahminidir.",
+    "it": "Calcolato con lo stesso metodo dell'app per lo stesso paese; gli orari sono stime per organizzarsi.",
+    "es": "Calculado con el mismo método de la app para el mismo país; los horarios son estimaciones para organizarse."
+  },
+  "الفجر": { "en": "Fajr", "tr": "İmsak", "it": "Fajr", "es": "Fajr" },
+  "الظهر": { "en": "Dhuhr", "tr": "Öğle", "it": "Dhuhr", "es": "Dhuhr" },
+  "العصر": { "en": "Asr", "tr": "İkindi", "it": "Asr", "es": "Asr" },
+  "المغرب": { "en": "Maghrib", "tr": "Akşam", "it": "Maghrib", "es": "Maghrib" },
+  "العشاء": { "en": "Isha", "tr": "Yatsı", "it": "Isha", "es": "Isha" },
+  "يناير": { "en": "January", "tr": "Ocak", "it": "Gennaio", "es": "Enero" },
+  "فبراير": { "en": "February", "tr": "Şubat", "it": "Febbraio", "es": "Febrero" },
+  "مارس": { "en": "March", "tr": "Mart", "it": "Marzo", "es": "Marzo" },
+  "أبريل": { "en": "April", "tr": "Nisan", "it": "Aprile", "es": "Abril" },
+  "مايو": { "en": "May", "tr": "Mayıs", "it": "Maggio", "es": "Mayo" },
+  "يونيو": { "en": "June", "tr": "Haziran", "it": "Giugno", "es": "Junio" },
+  "يوليو": { "en": "July", "tr": "Temmuz", "it": "Luglio", "es": "Julio" },
+  "أغسطس": { "en": "August", "tr": "Ağustos", "it": "Agosto", "es": "Agosto" },
+  "سبتمبر": { "en": "September", "tr": "Eylül", "it": "Settembre", "es": "Septiembre" },
+  "أكتوبر": { "en": "October", "tr": "Ekim", "it": "Ottobre", "es": "Octubre" },
+  "نوفمبر": { "en": "November", "tr": "Kasım", "it": "Novembre", "es": "Noviembre" },
+  "ديسمبر": { "en": "December", "tr": "Aralık", "it": "Dicembre", "es": "Diciembre" },
+
   /* ---------- التفسير ---------- */
   "جارٍ تحميل التفسير…": {
     "en": "Loading tafsir…",

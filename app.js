@@ -1333,6 +1333,40 @@
   };
   /* بيترجم النصوص الظاهرة اللي في القاموس بالظبط، ويسيب أي حاجة تانية
      (خصوصًا النصوص الدينية) زي ما هي */
+  /* الرموز والعبارات الشرعية اللي بتتكتب عربي جوه نص لاتيني: ﷺ وغيره. الخط
+     اللاتيني مفيهوش الرمز فبيطلع مربع فاضي، فبنكتب المعنى بالإنجليزي. بيتطبّق
+     بس على النص اللي مفيهوش حروف عربية (يعني نص مترجم فعلًا)، فالنص العربي
+     الأصلي ما بيتلمسش. */
+  var HONOR = [
+    [/\uFDFA/g, ' (peace be upon him)'],                       /* ﷺ */
+    [/صلى الله عليه وسلم/g, ' (peace and blessings be upon him)'],
+    [/عليه الصلاة والسلام/g, ' (peace and blessings be upon him)'],
+    [/عليه السلام/g, ' (peace be upon him)'],
+    [/رضي الله عنه/g, ' (may Allah be pleased with him)'],
+    [/رضي الله عنها/g, ' (may Allah be pleased with her)'],
+    [/رضي الله عنهم/g, ' (may Allah be pleased with them)'],
+    [/رحمه الله/g, ' (may Allah have mercy on him)'],
+    [/رحمها الله/g, ' (may Allah have mercy on her)'],
+    [/جل جلاله/g, ' (Glorified and Exalted is He)'],
+    [/تبارك وتعالى/g, ' (Blessed and Exalted is He)'],
+    [/سبحانه وتعالى/g, ' (Glorified and Exalted is He)']
+  ];
+  var AR_LETTER = /[\u0621-\u064A\u0660-\u0669\u0671-\u06D3]/;
+  function honorifics(txt) {
+    if (!txt || !AR_LETTER.test(txt)) {
+      /* نص لاتيني: الرموز بس هي اللي عايزة تتكتب كلام */
+      for (var i = 0; i < HONOR.length; i++) txt = txt.replace(HONOR[i][0], HONOR[i][1]);
+      return txt;
+    }
+    /* نص فيه عربي: بنستبدل الرمز لوحده بس (زي «The Prophet ﷺ» بعد كلمة إنجليزية) */
+    return txt.replace(/\uFDFA/g, ' (peace be upon him)');
+  }
+
+  /* المفرد الإنجليزي للكلمات اللي بتتحوّل من العربي: «١ آية» = «1 verse» */
+  var SINGLE = { verses: 'verse', tasks: 'task', goals: 'goal', sessions: 'session', pages: 'page',
+                 chapters: 'chapter', books: 'book', habits: 'habit', days: 'day', times: 'time',
+                 minutes: 'minute', hours: 'hour', items: 'item', notes: 'note', words: 'word' };
+
   function translateDom() {
     if (isRtl()) return;
     var dict = (window.I18N || {})[lang()];
@@ -1351,6 +1385,9 @@
         if (!raw) continue;
         /* النص اللي عليه data-keep-ar بيفضل عربي: آيات الأذكار واستثناء القرآن */
         if (n.parentNode && n.parentNode.closest && n.parentNode.closest('[data-keep-ar]')) continue;
+        /* ﷺ وغيره: بيتحوّل لكلام في الواجهات غير العربية */
+        var hon = honorifics(n.nodeValue);
+        if (hon !== n.nodeValue) { n.nodeValue = hon; }
         var orig = raw;   /* قبل تحويل الأرقام: مفاتيح كتير فيها أرقام عربية-هندية */
         /* الأرقام العربية-الهندية بتتحول لأرقام لاتينية في الواجهات غير العربية */
         if (!isRtl()) {
@@ -1378,7 +1415,12 @@
         /* «١٢ صفحة» أو «الأربعاء» أو «ديسمبر» لوحدها: كلمة معروفة جنب رقم */
         var W = LTR_WORDS[lang()] || {};
         var m2 = key.match(/^([\d\u0660-\u0669]+)\s+(\S.*)$/);
-        if (m2 && W[m2[2]]) { n.nodeValue = raw.replace(key, m2[1] + ' ' + W[m2[2]]); continue; }
+        if (m2 && W[m2[2]]) {
+          var w1 = W[m2[2]];
+          /* «1 verses» غلط: العدد واحد بياخد المفرد */
+          if (m2[1] === '1' && SINGLE[w1]) w1 = SINGLE[w1];
+          n.nodeValue = raw.replace(key, m2[1] + ' ' + w1); continue;
+        }
         if (W[key]) { n.nodeValue = raw.replace(key, W[key]); continue; }
         /* «ديسمبر 2026» و«اليوم: 65 جنيه» */
         var m3 = key.match(/^([\u0600-\u06FF]+)\s+(\d{4})$/);

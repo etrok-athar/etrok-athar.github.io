@@ -127,7 +127,7 @@
       '<div class="srow"><span>' + T('صمت تطوّعًا (الإجمالي)') + '</span><b>' + A.arNum(count('fasted')) + '</b></div>' +
       '<div class="srow"><span>' + T('صمت تطوّعًا (هذا الشهر)') + '</span><b>' + A.arNum(countMonth('fasted', thisMonth)) + '</b></div>' +
       '<div class="srow"><span>' + T('أفطرت') + '</span><b>' + A.arNum(count('broke')) + '</b></div>' +
-      '<div class="srow"><span>' + T('آخر تسجيل') + '</span><b>' + (last ? esc(last.d) + ' · ' + T(STATE[last.v].short) : '—') + '</b></div>' +
+      '<div class="srow"><span>' + T('آخر تسجيل') + '</span><b>' + (last ? A.dateLabel(new Date(last.d + 'T12:00:00')) + ' · ' + T(STATE[last.v].short) : '—') + '</b></div>' +
       '<div style="display:flex;gap:8px;margin-top:12px">' +
         '<button class="btn-line" style="flex:1" data-act="fastQada" data-arg="[-1]">− ' + T('يوم') + '</button>' +
         '<button class="btn-teal" style="flex:1.4" data-act="fastQada" data-arg="[1]">+ ' + T('يوم') + '</button>' +

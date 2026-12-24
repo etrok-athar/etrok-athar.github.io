@@ -39,11 +39,19 @@
     if (!Array.isArray(s.recurring)) s.recurring = [];
     return s;
   }
-  function minor(v) { return Math.round((parseFloat(v) || 0) * 100); }
+  /* بيقرأ أرقام عربية أو لاتينية، والفاصلة العشرية بأي شكل */
+  function toNum(v) {
+    var t = String(v == null ? '' : v).trim();
+    t = t.replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 1632); });
+    t = t.replace(/[\u06F0-\u06F9]/g, function (c) { return String(c.charCodeAt(0) - 1776); });
+    t = t.replace(/[\u066B\u066C\u060C\u2018\u2019,]/g, '.');
+    return parseFloat(t) || 0;
+  }
+  function minor(v) { return Math.round(toNum(v) * 100); }
   function money(m) {
     var x = (m || 0) / 100;
+    /* النقطة العادية مقصودة: الفاصلة العربية «٫» مش موجودة في خط الواجهة فبتختفي */
     var str = (Math.round(x * 100) / 100).toFixed(2).replace(/\.00$/, '');
-    if (A.isRtl()) str = str.replace('.', '٫');
     return A.arNum(str) + ' ' + T('ج.م');
   }
   function monthKey(d) { return String(d || '').slice(0, 7); }
@@ -96,10 +104,10 @@
       '<div style="opacity:.9">' + A.IC.wallet.replace('<svg', '<svg width="44" height="44"') + '</div></div>' +
       (tt.budget ?
         '<div style="position:relative;z-index:1;margin-top:12px">' +
-          '<div class="bar" style="background:rgba(255,255,255,.22);margin-top:0"><i style="width:' + Math.min(100, tt.pct * 100).toFixed(0) + '%;background:' + (over ? '#FFB4A8' : '#F2C96D') + '"></i></div>' +
+          '<div class="bar" style="background:rgba(255,255,255,.22);margin-top:0"><i style="width:' + Math.max(2, Math.min(100, tt.pct * 100)).toFixed(1) + '%;background:' + (over ? '#FFB4A8' : '#F2C96D') + '"></i></div>' +
           '<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-top:6px;opacity:.95">' +
             '<span>' + (over ? T('تجاوزت الميزانية بـ') + ' ' + money(-tt.left) : T('متبقٍّ من الميزانية') + ' ' + money(tt.left)) + '</span>' +
-            '<span dir="ltr">' + A.arNum(Math.round(tt.pct * 100)) + '%</span></div>' +
+            '<span>' + A.arNum((tt.pct * 100) < 10 ? (tt.pct * 100).toFixed(1) : String(Math.round(tt.pct * 100))) + '٪</span></div>' +
           (!over && tt.perDayLeft ? '<div style="font-size:11.5px;opacity:.85;margin-top:3px">' + T('المعدّل اليومي المسموح') + ': ' + money(tt.perDayLeft) + '</div>' : '') +
         '</div>'
         : '<div style="position:relative;z-index:1;margin-top:10px;font-size:12px;opacity:.9">' + T('حدّد ميزانية الشهر تحت') + '</div>') +
@@ -116,7 +124,7 @@
     /* ميزانية الشهر */
     h += '<div class="card"><div class="srow"><span>' + T('ميزانية الشهر') + '</span>' +
       '<span style="display:flex;align-items:center;gap:8px">' +
-      '<input type="number" inputmode="decimal" value="' + (tt.budget ? tt.budget / 100 : '') + '" placeholder="3000" ' +
+      '<input type="text" inputmode="decimal" value="' + (tt.budget ? A.arNum((tt.budget / 100).toFixed(tt.budget % 100 ? 2 : 0)) : '') + '" placeholder="' + A.arNum(3000) + '" ' +
       'style="width:110px;border:1px solid var(--line);border-radius:12px;padding:8px;font-family:inherit;font-size:14px;background:var(--field);color:var(--ink);text-align:center" ' +
       'data-act="expBudget" data-arg="[]" onchange="App.setBudget(this.value)"><span class="muted" style="font-size:12px">' + T('ج.م') + '</span></span></div></div>';
 
@@ -133,11 +141,11 @@
           '<span>' + T(CATS[i][1]) + '</span>' +
           '<span style="display:flex;align-items:center;gap:6px">' +
             '<b style="color:' + (isOver ? '#C4574A' : 'var(--ink)') + '">' + money(spent) + '</b>' +
-            '<input type="number" inputmode="decimal" value="' + (bud ? bud / 100 : '') + '" placeholder="' + T('حد') + '" ' +
+            '<input type="text" inputmode="decimal" value="' + (bud ? A.arNum((bud / 100).toFixed(bud % 100 ? 2 : 0)) : '') + '" placeholder="' + T('حد') + '" ' +
               'style="width:74px;border:1px solid var(--line);border-radius:10px;padding:5px;font-family:inherit;font-size:12px;background:var(--field);color:var(--ink);text-align:center" ' +
               'onchange="App.setCatBudget(\'' + c + '\', this.value)">' +
           '</span></div>' +
-        '<div class="bar" style="margin-top:5px"><i style="width:' + Math.min(100, p * 100).toFixed(0) + '%;background:' + (isOver ? '#C4574A' : catColor(c)) + '"></i></div>' +
+        '<div class="bar" style="margin-top:5px"><i style="width:' + (bud ? Math.max(2, Math.min(100, p * 100)).toFixed(1) : 0) + '%;background:' + (isOver ? '#C4574A' : catColor(c)) + '"></i></div>' +
         (isOver ? '<div style="font-size:11px;color:#C4574A;margin-top:3px">' + T('تجاوزت حد') + ' ' + money(spent - bud) + '</div>' : '') +
       '</div>';
     }

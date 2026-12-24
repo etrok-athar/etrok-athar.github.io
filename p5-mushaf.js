@@ -737,7 +737,7 @@
      If Web Audio is missing, a buffer will not decode, or the next ayah is not
      ready when the current one ends, that ayah plays on the native element
      rather than the recitation going silent. */
-  var MODE_LABEL = { one: 'آية واحدة', surah: 'سورة واحدة', quran: 'متواصل' };
+  var MODE_LABEL = { one: 'آية واحدة', ayah: 'هذه الآية فقط', surah: 'سورة واحدة', quran: 'متواصل' };
 
   var AC = null;                       /* the one recitation AudioContext */
   function acCtx() {
@@ -784,10 +784,12 @@
               busy: {}, bad: {}, fails: 0, seams: [], maxSeam: 0, gapCount: 0, resumeOff: 0,
               handoff: false };
 
+  /* 'one' = يبدأ من الآية ويكمّل حسب نوع القارئ، 'ayah' = الآية دي بس ويقف،
+     'surah' = لآخر السورة، 'quran' = لآخر المصحف */
   function normMode(m) { return m === 'cont' ? 'surah' : (m || 'one'); }
   function nextStop(s, a, mode) {
     if (player && player.stopAt && s === player.stopAt.s && a >= player.stopAt.a) return null;
-    if (mode === 'one') return null;
+    if (mode === 'one' || mode === 'ayah') return null;
     /* a surah-at-a-time reciter steps to the next surah it actually has */
     if (player && player.surahMode) {
       if (mode !== 'quran') return null;
@@ -1127,7 +1129,7 @@
   function engAdvance() {
     if (!player) return;
     var nx = nextStop(player.s, player.a, player.mode);
-    if (!nx) { if (repeatRestart()) return; engWatchStop(); playing = false; renderPlayer(); A.render(); if (player.mode !== 'one') A.toast('انتهت التلاوة'); return; }
+    if (!nx) { if (repeatRestart()) return; engWatchStop(); playing = false; renderPlayer(); A.render(); if (player.mode !== 'one' && player.mode !== 'ayah') A.toast('انتهت التلاوة'); return; }
     var idle = eng.els[1 - eng.cur];
     if (!(idle._s === nx.s && idle._a === nx.a && idle._r === player.rec)) loadInto(idle, nx.s, nx.a, player.rec);
     eng.cur = 1 - eng.cur;
@@ -1209,6 +1211,12 @@
       if (!el) return;
       var t = el.currentTime || 0;
       var a = ayahAt(timingMap(player.rec), player.s, t);
+      if (player.stopA != null && a >= player.stopA) {
+        stopAudio(); playing = false; renderPlayer(); A.render();
+        A.toast('خلصت الآية');
+        timedStop();
+        return;
+      }
       if (a === player.a) return;
       player.a = a;
       renderPlayer();
@@ -1240,6 +1248,8 @@
       }
       var seek = (arr && a > 0 && arr[a] != null) ? (arr[a] / 1000) : 0;
       player = { s: s, a: seek ? a : -1, rec: rec, mode: normMode(mode), off: 0, page: page, surahMode: true, timed: !!tmap };
+      /* «هذه الآية فقط» مع قارئ بملف سورة كاملة: نقف عند بداية الآية اللي بعدها */
+      if (normMode(mode) === 'ayah' && arr && arr[a + 1] != null) player.stopA = a + 1;
       playing = true;
       savePos();
       elementPlay(s, 0, rec, 'quran', seek);
@@ -3134,8 +3144,8 @@
   /* Reading gesture thresholds (milliseconds and CSS pixels). A quick tap only
      marks the ayah; holding the finger down opens the ayah menu, and the release
      that follows does not close it. */
-  var TAP_MAX_MS = 200;
-  var LONG_PRESS_MS = 350;
+  var TAP_MAX_MS = 220;
+  var LONG_PRESS_MS = 500;   /* الضغطة العادية متفتحش شيت الآية — لازم دوسة مطولة */
   var MOVE_TOLERANCE_PX = 10;
   var HOLD_MS = LONG_PRESS_MS;
   /* The ayah under the finger lights up the moment it is touched and goes out
@@ -3849,10 +3859,15 @@
     var s = +parts[0] - 1, a = +parts[1] - 1;
     if (!(s >= 0) || !(a >= 0)) return;
     var rec = S().settings.reciter || 0;
-    A.openSheet('<h3>' + A.esc(surahName(s)) + ' · آية ' + A.arNum(a + 1) + '</h3>' +
+    /* السهم اللي فوق بيقفل الشيت نفسه ويرجّع لصفحة المصحف */
+    A.openSheet('<div class="sh-h"><h3>' + A.esc(surahName(s)) + ' · آية ' + A.arNum(a + 1) + '</h3>' +
+        '<button class="sh-chv" data-act="closeSheet" data-arg="[]" aria-label="اقفل">' + chevSVG(false) + '</button>' +
+      '</div>' +
       '<div class="ayah-prev quran-text" style="font-size:19px;line-height:2.15;max-height:170px">' + A.esc(window.QURAN.a[s][a]) + '</div>' +
+      '<div class="sh-body">' +
       '<div class="am-audio">' +
         '<button class="go" data-act="mushafPlay" data-arg="' + App._.esc(JSON.stringify([s,a,'one'])) + '">شغّل من هنا</button>' +
+        '<button class="go ghost" data-act="mushafPlay" data-arg="' + App._.esc(JSON.stringify([s,a,'ayah'])) + '">هذه الآية فقط</button>' +
         '<button class="go ghost" data-act="mushafPlay" data-arg="' + App._.esc(JSON.stringify([s,a,'surah'])) + '">من هذه الآية إلى نهاية السورة</button>' +
         '<button class="go ghost" data-act="mushafPlay" data-arg="' + App._.esc(JSON.stringify([s,a,'quran'])) + '">من هذه الآية إلى نهاية المصحف</button>' +
       '</div>' +
@@ -3871,6 +3886,7 @@
       '<div class="row2" style="margin-top:12px">' +
         '<button class="opt" data-act="setMark" data-arg="' + App._.esc(JSON.stringify([s,a])) + '">علّم آخر موضع</button>' +
         '<button class="opt" data-act="shareAyah" data-arg="' + App._.esc(JSON.stringify([s,a])) + '">شارك الآية</button>' +
+      '</div>' +
       '</div>');
     /* لو بار التفسير مفتوح من آخر مرة، الشيت بيرسم وهو مفتوح —
        فبنطلب النص على طول بدل ما يفضل «جارٍ التحميل» */

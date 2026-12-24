@@ -80,6 +80,23 @@
     };
   }
 
+  /* إصدار بنية البيانات: أي تغيير في الشكل بيترقّم هنا، والتحميل بيتعامل مع
+     النسخة القديمة بالترقية بدل ما يرفضها */
+  var SCHEMA = 2;
+  function migrateShape(s) {
+    if (!s || typeof s !== 'object') return s;
+    var v = parseInt(s.schema, 10);
+    if (!(v > 0)) v = 1;
+    if (v < 2) {
+      /* ١ → ٢: مفيش حقول اتشالت، بس بنضمن إن الأقسام كلها موجودة كائنات */
+      var arr = ['tasks', 'goals', 'habits', 'notes', 'books', 'expenses', 'board', 'journal'];
+      for (var i = 0; i < arr.length; i++) if (!Array.isArray(s[arr[i]])) s[arr[i]] = [];
+      s.schema = 2;
+    }
+    return s;
+  }
+  App.schemaVersion = function () { return SCHEMA; };
+
   function load() {
     var raw = null;
     try { raw = LS.getItem(KEY); } catch (e) { raw = null; }
@@ -107,6 +124,7 @@
       return seed(defaults());
     }
     try {
+      s = migrateShape(s);
       var d = defaults();
       for (var k in d) if (!(k in s)) s[k] = d[k];
       for (var j in d.settings) if (!(j in s.settings)) s.settings[j] = d.settings[j];
@@ -177,6 +195,8 @@
   }
 
   function save() {
+    /* رقم بنية البيانات بيتكتب مع كل حفظ، فالنسخة القديمة تعرف نفسها */
+    try { state.schema = SCHEMA; } catch (e) {}
     /* القارئ بيتحفظ بالرقم في القايمة، والمجلد هو اللي بيثبت الاختيار لو
        القايمة اتغيّرت (اتقصّت من ٤٣ لـ١٦ في ديس ٢٠٢٦) */
     try {

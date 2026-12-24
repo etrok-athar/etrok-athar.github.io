@@ -183,7 +183,7 @@
     var n = null;
     try { n = JSON.parse(text); } catch (e) { n = null; }
     if (!n) { A.toast('مش قادر أجهّز النسخة — جرّب تاني'); return; }
-    var payload = { app: 'atr-athar', kind: 'backup', version: 1, savedAt: new Date().toISOString(), data: n };
+    var payload = { app: 'atr-athar', kind: 'backup', version: BACKUP_VERSION, schema: (A.schemaVersion ? A.schemaVersion() : 1), savedAt: new Date().toISOString(), data: n };
     try {
       var blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
       var url = URL.createObjectURL(blob);
@@ -230,9 +230,18 @@
     ];
   }
 
+  var BACKUP_VERSION = 1;
   function askImport(obj, rawText) {
     var n = obj && obj.data ? obj.data : obj;
     if (!n || !A.validState(n)) { A.toast('الملف مش نسخة صالحة — بياناتك كما هي'); return; }
+    /* تحقق من هوية الملف وإصداره قبل أي استبدال */
+    if (obj && obj.app && obj.app !== 'atr-athar') {
+      A.toast('الملف ده مش نسخة من اتر أثر — بياناتك كما هي'); return;
+    }
+    var v = obj && obj.version ? parseInt(obj.version, 10) : 1;
+    if (v > BACKUP_VERSION) {
+      A.toast('النسخة دي من إصدار أحدث من الموقع — حدّث الصفحة الأول'); return;
+    }
     var rows = counts(n).filter(function (x) { return x[1]; })
       .map(function (x) { return '<span class="pill p-low" style="margin:0 4px 4px 0">' + A.arNum(x[1]) + ' ' + A.t(x[0]) + '</span>'; }).join('');
     pending = JSON.stringify(n);

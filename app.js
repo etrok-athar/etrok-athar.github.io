@@ -1367,15 +1367,20 @@
     [/تبارك وتعالى/g, ' (Blessed and Exalted is He)'],
     [/سبحانه وتعالى/g, ' (Glorified and Exalted is He)']
   ];
-  var AR_LETTER = /[\u0621-\u064A\u0660-\u0669\u0671-\u06D3]/;
+  var AR_LETTER = /[\u0621-\u064A\u0671-\u06D3]/;
+  /* النص عربي ولا لاتيني؟ بنقارن عدد الحروف: النص العربي بيفضل عربي والرمز
+     بتاعه ﷺ بيتعرض زي ما هو (الخط العربي بيرسمه)، والنص المترجم بس هو اللي
+     بيتحوّل لكلام. */
+  function mostlyArabic(txt) {
+    var ar = (txt.match(new RegExp(AR_LETTER.source, 'g')) || []).length;
+    var la = (txt.match(/[A-Za-z]/g) || []).length;
+    return ar > la;
+  }
   function honorifics(txt) {
-    if (!txt || !AR_LETTER.test(txt)) {
-      /* نص لاتيني: الرموز بس هي اللي عايزة تتكتب كلام */
-      for (var i = 0; i < HONOR.length; i++) txt = txt.replace(HONOR[i][0], HONOR[i][1]);
-      return txt;
-    }
-    /* نص فيه عربي: بنستبدل الرمز لوحده بس (زي «The Prophet ﷺ» بعد كلمة إنجليزية) */
-    return txt.replace(/\uFDFA/g, ' (peace be upon him)');
+    if (!txt) return txt;
+    if (mostlyArabic(txt)) return txt;      /* سيرة/ذكر عربي: مفيش تغيير */
+    for (var i = 0; i < HONOR.length; i++) txt = txt.replace(HONOR[i][0], HONOR[i][1]);
+    return txt;
   }
 
   /* المفرد الإنجليزي للكلمات اللي بتتحوّل من العربي: «١ آية» = «1 verse» */

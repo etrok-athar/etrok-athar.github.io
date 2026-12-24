@@ -123,8 +123,10 @@
 
             '<div class="grp">تعديل البيانات الشخصية</div>' +
       '<div class="card">' +
-        '<label class="ob-lbl">الاسم</label>' +
+        '<label class="ob-lbl">' + A.t('الاسم بالعربي') + '</label>' +
         '<input class="ob-in" id="pf-name" type="text" value="' + A.esc((A.state().profile && A.state().profile.name) || '') + '" placeholder="اسمك">' +
+        '<label class="ob-lbl" style="margin-top:12px">' + A.t('الاسم بالإنجليزي (اختياري)') + '</label>' +
+        '<input class="ob-in" id="pf-name-en" type="text" dir="ltr" value="' + A.esc((A.state().profile && A.state().profile.nameEn) || '') + '" placeholder="Khaled Yousry">' +
         '<label class="ob-lbl" style="margin-top:12px">العمر</label>' +
         '<input class="ob-in" id="pf-age" type="number" min="5" max="120" inputmode="numeric" value="' + A.esc(String(window.App.profileAge ? window.App.profileAge() : '')) + '" placeholder="كام سنة">' +
         '<label class="ob-lbl" style="margin-top:12px">البلد</label>' +
@@ -134,6 +136,9 @@
 
 '<div class="grp">المظهر</div>' +
       '<div class="card"><button class="btn-line" style="width:100%" onclick="App.homeCustomize()">' + A.t('تخصيص الرئيسية') + '</button></div>' +
+      '<div class="card" id="pwa-card"><div class="srow" style="border:0;padding-bottom:6px"><span>' + A.t('التطبيق على جهازك') + '</span></div>' +
+        '<div id="pwa-row"><div class="muted" style="font-size:12.5px">' + A.t('جارٍ التحقق…') + '</div></div>' +
+        '<div class="hint" style="margin:8px 0 0">' + A.t('التطبيق بيشتغل من غير إنترنت بعد أول فتح.') + '</div></div>' +
       '<div class="card">' +
         '<div class="srow" style="border:0;padding-bottom:6px"><span>' + A.t('اللغة') + '</span></div>' +
         '<div class="chips" style="margin:0;padding:0 0 4px;flex-wrap:wrap;overflow:visible">' +

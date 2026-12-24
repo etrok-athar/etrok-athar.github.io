@@ -5,6 +5,18 @@ window.I18N_LANGS = [
 ];
 window.I18N = {};
 window.I18N['en'] = {
+  "الاسم بالعربي": "Name in Arabic",
+  "الاسم بالإنجليزي (اختياري)": "Name in English (optional)",
+  "التطبيق على جهازك": "The app on your device",
+  "تثبيت على الشاشة الرئيسية": "Install on the home screen",
+  "التطبيق مثبّت على جهازك": "The app is installed on your device",
+  "اتثبّت التطبيق — تقدر تفتحه من الشاشة الرئيسية": "App installed — open it from your home screen",
+  "لو الزرار مش شغال، استخدم قائمة المتصفح: «تثبيت التطبيق».": "If the button doesn’t work, use the browser menu: “Install app”.",
+  "المتصفح مش بيسمح بالتثبيت دلوقتي — جرّب من قائمة المتصفح": "The browser doesn’t allow installing right now — try the browser menu",
+  "تثبيت على آيفون": "Install on iPhone",
+  "من سفاري: اضغط زرار المشاركة ⬆️ ثم «إضافة إلى الشاشة الرئيسية» ثم «إضافة».": "In Safari: tap the Share button ⬆️, then “Add to Home Screen”, then “Add”.",
+  "التطبيق بيشتغل من غير إنترنت بعد أول فتح.": "The app works offline after the first visit.",
+  "جارٍ التحقق…": "Checking…",
   "أسماء الله الحسنى": "The 99 Names of Allah",
   "اسمًا": "names",
   "الشرح لسه ما وصلش — الاسم بس دلوقتي.": "The meaning hasn’t arrived yet — name only for now.",
@@ -465,6 +477,18 @@ window.I18N['en'] = {
   "ملخصات توضيحية مكتوبة بأسلوبنا، مش منقولة حرفيًا من المصادر تحت.": "Explanatory summaries in our own words, not quoted verbatim from the sources below."
 };
 window.I18N['tr'] = {
+  "الاسم بالعربي": "Arapça isim",
+  "الاسم بالإنجليزي (اختياري)": "İngilizce isim (isteğe bağlı)",
+  "التطبيق على جهازك": "Cihazında uygulama",
+  "تثبيت على الشاشة الرئيسية": "Ana ekrana yükle",
+  "التطبيق مثبّت على جهازك": "Uygulama cihazına yüklü",
+  "اتثبّت التطبيق — تقدر تفتحه من الشاشة الرئيسية": "Uygulama yüklendi — ana ekranından açabilirsin",
+  "لو الزرار مش شغال، استخدم قائمة المتصفح: «تثبيت التطبيق».": "Düğme çalışmazsa tarayıcı menüsünü kullan: “Uygulamayı yükle”.",
+  "المتصفح مش بيسمح بالتثبيت دلوقتي — جرّب من قائمة المتصفح": "Tarayıcı şu an yüklemeye izin vermiyor — tarayıcı menüsünden dene",
+  "تثبيت على آيفون": "iPhone’a yükleme",
+  "من سفاري: اضغط زرار المشاركة ⬆️ ثم «إضافة إلى الشاشة الرئيسية» ثم «إضافة».": "Safari’de: Paylaş düğmesine ⬆️ dokun, sonra “Ana Ekrana Ekle”, sonra “Ekle”.",
+  "التطبيق بيشتغل من غير إنترنت بعد أول فتح.": "Uygulama ilk açılıştan sonra çevrimdışı çalışır.",
+  "جارٍ التحقق…": "Kontrol ediliyor…",
   "أسماء الله الحسنى": "Allah’ın 99 İsmi",
   "اسمًا": "isim",
   "الشرح لسه ما وصلش — الاسم بس دلوقتي.": "Açıklama henüz gelmedi — şimdilik sadece isim.",
@@ -913,6 +937,18 @@ window.I18N['tr'] = {
   "ملخصات توضيحية مكتوبة بأسلوبنا، مش منقولة حرفيًا من المصادر تحت.": "Aşağıdaki kaynaklardan birebir alınmamış, kendi ifademizle açıklayıcı özetler."
 };
 window.I18N['it'] = {
+  "الاسم بالعربي": "Nome in arabo",
+  "الاسم بالإنجليزي (اختياري)": "Nome in inglese (facoltativo)",
+  "التطبيق على جهازك": "L’app sul tuo dispositivo",
+  "تثبيت على الشاشة الرئيسية": "Installa nella schermata Home",
+  "التطبيق مثبّت على جهازك": "L’app è installata sul dispositivo",
+  "اتثبّت التطبيق — تقدر تفتحه من الشاشة الرئيسية": "App installata — aprila dalla schermata Home",
+  "لو الزرار مش شغال، استخدم قائمة المتصفح: «تثبيت التطبيق».": "Se il pulsante non funziona, usa il menu del browser: “Installa app”.",
+  "المتصفح مش بيسمح بالتثبيت دلوقتي — جرّب من قائمة المتصفح": "Il browser non permette l’installazione ora — prova dal menu",
+  "تثبيت على آيفون": "Installare su iPhone",
+  "من سفاري: اضغط زرار المشاركة ⬆️ ثم «إضافة إلى الشاشة الرئيسية» ثم «إضافة».": "In Safari: tocca Condividi ⬆️, poi “Aggiungi alla schermata Home”, poi “Aggiungi”.",
+  "التطبيق بيشتغل من غير إنترنت بعد أول فتح.": "L’app funziona offline dopo la prima apertura.",
+  "جارٍ التحقق…": "Verifica…",
   "أسماء الله الحسنى": "I 99 Nomi di Allah",
   "اسمًا": "nomi",
   "الشرح لسه ما وصلش — الاسم بس دلوقتي.": "Il significato non è ancora arrivato — per ora solo il nome.",
@@ -1361,6 +1397,18 @@ window.I18N['it'] = {
   "ملخصات توضيحية مكتوبة بأسلوبنا، مش منقولة حرفيًا من المصادر تحت.": "Riassunti esplicativi con parole nostre, non citati alla lettera dalle fonti sotto."
 };
 window.I18N['es'] = {
+  "الاسم بالعربي": "Nombre en árabe",
+  "الاسم بالإنجليزي (اختياري)": "Nombre en inglés (opcional)",
+  "التطبيق على جهازك": "La app en tu dispositivo",
+  "تثبيت على الشاشة الرئيسية": "Instalar en la pantalla de inicio",
+  "التطبيق مثبّت على جهازك": "La app está instalada en tu dispositivo",
+  "اتثبّت التطبيق — تقدر تفتحه من الشاشة الرئيسية": "App instalada: ábrela desde la pantalla de inicio",
+  "لو الزرار مش شغال، استخدم قائمة المتصفح: «تثبيت التطبيق».": "Si el botón no funciona, usa el menú del navegador: «Instalar aplicación».",
+  "المتصفح مش بيسمح بالتثبيت دلوقتي — جرّب من قائمة المتصفح": "El navegador no permite instalar ahora: prueba desde su menú",
+  "تثبيت على آيفون": "Instalar en iPhone",
+  "من سفاري: اضغط زرار المشاركة ⬆️ ثم «إضافة إلى الشاشة الرئيسية» ثم «إضافة».": "En Safari: toca Compartir ⬆️, luego «Añadir a pantalla de inicio» y «Añadir».",
+  "التطبيق بيشتغل من غير إنترنت بعد أول فتح.": "La app funciona sin conexión tras la primera visita.",
+  "جارٍ التحقق…": "Comprobando…",
   "أسماء الله الحسنى": "Los 99 Nombres de Allah",
   "اسمًا": "nombres",
   "الشرح لسه ما وصلش — الاسم بس دلوقتي.": "El significado aún no ha llegado: solo el nombre por ahora.",

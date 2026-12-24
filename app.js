@@ -1666,10 +1666,14 @@
      names the extra icon on the home screen */
   function firstName() {
     var pf = (S() && S().profile) || null;
-    var full = (pf && pf.name ? String(pf.name).trim() : '');
-    /* من غير اسم محفوظ: الاسم اللاتيني في الواجهات غير العربية، والعربي في العربية */
-    if (!full) return A.isRtl() ? 'خالد' : 'Khaled';
-    return full.split(/\s+/)[0];
+    var ar = (pf && pf.name ? String(pf.name).trim() : '');
+    var en = (pf && pf.nameEn ? String(pf.nameEn).trim() : '');
+    /* العربي في الواجهة العربية، واللاتيني في غيرها؛ ولو مفيش لاتيني بناخد
+       العربي لو كان بحروف لاتينية، وإلا fallback */
+    if (A.isRtl()) return ar ? ar.split(/\s+/)[0] : 'خالد';
+    if (en) return en.split(/\s+/)[0];
+    if (ar && !/[\u0600-\u06FF]/.test(ar)) return ar.split(/\s+/)[0];
+    return 'Khaled';
   }
 
   function greeting() {

@@ -55,7 +55,7 @@
         '<span class="hc-btns">' +
         '<button class="mini-ic" onclick="App.homeMove(' + i + ',-1)" aria-label="' + A.esc(A.t('أعلى')) + '">↑</button>' +
         '<button class="mini-ic" onclick="App.homeMove(' + i + ',1)" aria-label="' + A.esc(A.t('أسفل')) + '">↓</button>' +
-        '<button class="mini-ic' + (hid ? ' off' : '') + '" onclick="App.homeToggle(\'' + d.k + '\')" aria-label="' + A.esc(A.t('إظهار أو إخفاء')) + '">' + (hid ? '◻' : '✓') + '</button>' +
+        '<button class="mini-ic tgl' + (hid ? ' off' : '') + '" onclick="App.homeToggle(\'' + d.k + '\')" aria-label="' + A.esc(A.t('إظهار أو إخفاء')) + '">' + (hid ? '◻' : '✓') + '</button>' +
         '</span></div>';
     }
     A.openSheet('<h3>' + A.esc(A.t('تخصيص الرئيسية')) + '</h3>' +

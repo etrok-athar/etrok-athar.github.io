@@ -1743,3 +1743,9 @@ html[dir="ltr"] .screen{padding-bottom:120px}
 .hc-n{font-size:13.5px;font-weight:700}
 .hc-btns{display:flex;gap:6px}
 .mini-ic.off{opacity:.45}
+/* تباين أوضح لأزرار الشيت الصغيرة (ترتيب/إخفاء) */
+.mini-ic{background:var(--teal-tint);color:var(--teal-d);font-size:15px;font-weight:800;line-height:1;border:1px solid rgba(42,140,112,.22)}
+.mini-ic.off{background:#E9DFCB;color:#54635B;border-color:#D2C4A9;opacity:1}
+/* زرار الإظهار/الإخفاء في شيت التخصيص: ظاهر = أخضر مليان، مخفي = بيج */
+.mini-ic.tgl{background:var(--teal);color:#fff;border-color:var(--teal)}
+.mini-ic.tgl.off{background:#E9DFCB;color:#54635B;border-color:#D2C4A9}

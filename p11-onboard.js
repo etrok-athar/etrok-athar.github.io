@@ -352,6 +352,8 @@
     var age = parseInt(ageRaw, 10);
     if (ageRaw && !(age >= 5 && age <= 120)) { A.toast('اكتب عمر صحيح'); return; }
     st.profile.name = nm;
+    var nmEn = ((document.getElementById('pf-name-en') || {}).value || '').trim();
+    if (nmEn) st.profile.nameEn = nmEn; else delete st.profile.nameEn;
     if (ageRaw) st.profile.age = age;
     var ctry = ((document.getElementById('pf-country') || {}).value || '').trim();
     if (ctry) st.profile.country = { code: ctry, name: A.countryName(ctry) || ctry };

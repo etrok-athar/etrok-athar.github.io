@@ -332,9 +332,14 @@
      (تعديل خالد، ديس ٢٠٢٦). */
   /* العمر بيتخزّن كرقم زي ما هو (قرار خالد: مفيش تاريخ ميلاد خالص). اللي عنده
      تاريخ ميلاد أو سنة محفوظة من نسخة قديمة بيتحوّل لرقم مرة واحدة. */
+  /* الأرقام العربية الهندية (٢٤) لازم تتحوّل قبل parseInt، وإلا العمر بيضيع */
+  function digits(v) {
+    return String(v == null ? '' : v).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); })
+      .replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); }).replace(/[^0-9]/g, '');
+  }
   A.profileAge = function () {
     var pf = (A.state() || {}).profile || {};
-    var a = parseInt(pf.age, 10);
+    var a = parseInt(digits(pf.age), 10);
     if (a > 0 && a < 130) return a;
     var y = parseInt(pf.birthYear, 10);
     if (!(y > 1900) && pf.dob) y = parseInt(String(pf.dob).slice(0, 4), 10);
@@ -347,7 +352,7 @@
     var st = A.state();
     if (!st.profile) st.profile = { name: '', done: true };
     var nm = ((document.getElementById('pf-name') || {}).value || '').trim();
-    var ageRaw = String(((document.getElementById('pf-age') || {}).value || '')).trim();
+    var ageRaw = digits(((document.getElementById('pf-age') || {}).value || '')).trim();
     if (nm.length < 2) { A.toast('اكتب اسمك الأول'); return; }
     var age = parseInt(ageRaw, 10);
     if (ageRaw && !(age >= 5 && age <= 120)) { A.toast('اكتب عمر صحيح'); return; }

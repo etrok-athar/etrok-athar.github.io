@@ -5,6 +5,7 @@ window.I18N_LANGS = [
 ];
 window.I18N = {};
 window.I18N['en'] = {
+  "الضحى": "Sunrise (Duha)",
   "الاسم بالعربي": "Name in Arabic",
   "الاسم بالإنجليزي (اختياري)": "Name in English (optional)",
   "التطبيق على جهازك": "The app on your device",
@@ -477,6 +478,7 @@ window.I18N['en'] = {
   "ملخصات توضيحية مكتوبة بأسلوبنا، مش منقولة حرفيًا من المصادر تحت.": "Explanatory summaries in our own words, not quoted verbatim from the sources below."
 };
 window.I18N['tr'] = {
+  "الضحى": "Kuşluk",
   "الاسم بالعربي": "Arapça isim",
   "الاسم بالإنجليزي (اختياري)": "İngilizce isim (isteğe bağlı)",
   "التطبيق على جهازك": "Cihazında uygulama",
@@ -937,6 +939,7 @@ window.I18N['tr'] = {
   "ملخصات توضيحية مكتوبة بأسلوبنا، مش منقولة حرفيًا من المصادر تحت.": "Aşağıdaki kaynaklardan birebir alınmamış, kendi ifademizle açıklayıcı özetler."
 };
 window.I18N['it'] = {
+  "الضحى": "Duha",
   "الاسم بالعربي": "Nome in arabo",
   "الاسم بالإنجليزي (اختياري)": "Nome in inglese (facoltativo)",
   "التطبيق على جهازك": "L’app sul tuo dispositivo",
@@ -1397,6 +1400,7 @@ window.I18N['it'] = {
   "ملخصات توضيحية مكتوبة بأسلوبنا، مش منقولة حرفيًا من المصادر تحت.": "Riassunti esplicativi con parole nostre, non citati alla lettera dalle fonti sotto."
 };
 window.I18N['es'] = {
+  "الضحى": "Duha",
   "الاسم بالعربي": "Nombre en árabe",
   "الاسم بالإنجليزي (اختياري)": "Nombre en inglés (opcional)",
   "التطبيق على جهازك": "La app en tu dispositivo",

@@ -56,7 +56,7 @@
         city: '', method: 'egypt', lang: 'ar', madhab: 'shafii', h24: false, tasbeehTarget: 33,
         reciter: 4, adhanSound: 5, adhanOn: true, audioMode: 'quran', lastPlay: null,
         adhanPer: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
-        reminderMin: 0, theme: 'auto', palette: 'classic', mushafSize: 1, vibrate: true, budget: 0,
+        reminderMin: 0, hijriShift: 0, theme: 'auto', palette: 'classic', mushafSize: 1, vibrate: true, budget: 0,
         gps: false, lat: null, lng: null, place: '',
         locState: '', locating: false, locAcc: 0, locAge: 0
       },

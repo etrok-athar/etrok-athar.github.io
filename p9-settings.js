@@ -12,6 +12,24 @@
       ? window.App._.capitalCity(window.App._.profileCountry()) : null;
     return 'عاصمة بلدي (تلقائي)' + (cap ? ' — ' + cap.n : '');
   }
+  /* ضبط التاريخ الهجري يدوي: الإزاحة محفوظة في الإعدادات وبتتطبّق في A.hijri */
+  function hijriShiftNow() {
+    var n = parseInt(S().settings.hijriShift, 10);
+    return isNaN(n) ? 0 : n;
+  }
+  function hijriShiftLabel() {
+    var n = hijriShiftNow();
+    if (!n) return 'مطابق لأم القرى';
+    return (n > 0 ? '+' + A.arNum(n) : '−' + A.arNum(-n)) + ' يوم';
+  }
+  App.hijriStep = function (d) {
+    var cur = hijriShiftNow();
+    var next = (d === 0) ? 0 : Math.max(-5, Math.min(5, cur + d));
+    S().settings.hijriShift = next;
+    A.save(); A.render();
+    if (next === cur) A.toast('أقصى ضبط ±٥ أيام');
+    else A.toast('التاريخ الهجري: ' + A.hijriLabel(new Date()));
+  };
   var PRAYERS = [['fajr', 'الفجر'], ['dhuhr', 'الظهر'], ['asr', 'العصر'], ['maghrib', 'المغرب'], ['isha', 'العشاء']];
   /* خمس درجات و«طبيعي» في النص: هو اللي الصفحة بتترسم عليه أصلًا، والباقي
      معامل تكبير/تصغير على نوع الحرف والمسافة بين السطور مع بعض */
@@ -143,6 +161,20 @@
         }).join('') + '</select></div>' +
         gpsRow +
         '<div class="srow"><span>نظام ٢٤ ساعة</span>' + sw(!!st.h24, 'App.toggle24()') + '</div>' +
+      '</div>' +
+
+      '<div class="grp">التاريخ الهجري</div>' +
+      '<div class="card">' +
+        '<div class="srow"><span>تاريخ اليوم</span>' +
+          '<b style="font-size:13px">' + A.hijriLabel(new Date()) + '</b></div>' +
+        '<div class="srow"><span>' + A.t('ضبط التاريخ الهجري يدوي') + '</span>' +
+          '<span style="display:flex;align-items:center;gap:8px">' +
+            '<button class="btn-line mini" style="white-space:nowrap" onclick="App.hijriStep(-1)">− يوم</button>' +
+            '<b style="min-width:58px;text-align:center;font-size:12.5px">' + hijriShiftLabel() + '</b>' +
+            '<button class="btn-line mini" style="white-space:nowrap" onclick="App.hijriStep(1)">+ يوم</button>' +
+          '</span></div>' +
+        (hijriShiftNow() ? '<button class="btn-line" style="width:100%;margin-top:8px" onclick="App.hijriStep(0)">' + A.t('إرجاع لتقويم أم القرى') + '</button>' : '') +
+        '<div class="hint">' + A.t('التقويم أم القرى. لو بلدك متقدم أو متأخر يوم، ظبّطه من هنا وبيتطبّق في كل التطبيق.') + '</div>' +
       '</div>' +
 
       '<div class="grp">الأذان والتنبيهات</div>' +

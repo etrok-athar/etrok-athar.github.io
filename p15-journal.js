@@ -8,9 +8,39 @@
   /* ---------- التاريخ الهجري (تقويم جدولي، نفس الحساب في كل التطبيق) ---------- */
   var HMONTHS = ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة',
                  'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'];
+  /* إزاحة يدوية بالأيام: بلد المستخدم ممكن يكون متقدم أو متأخر يوم عن التقويم
+     الرسمي، فبيظبّطها بنفسه من الإعدادات (طلب خالد، ديس ٢٠٢٦) */
+  function hijriShift() {
+    var n = parseInt((A.state().settings || {}).hijriShift, 10);
+    if (isNaN(n)) n = 0;
+    return Math.max(-5, Math.min(5, n));
+  }
+  A.hijriShift = hijriShift;
+
+  /* أم القرى من المتصفح نفسه: Intl بيدعم تقويم أم القرى (نفس تقويم السعودية
+     اللي التطبيق بياخده من أندرويد). الحساب الجدولي القديم كان بيفرّق يوم
+     كامل عن أم القرى، فبقى احتياطي فقط لو المتصفح مش داعمه. */
+  function umalqura(d) {
+    try {
+      if (!window.Intl || !Intl.DateTimeFormat) return null;
+      /* ظهر اليوم بالتوقيت المحلي، مثبت على الظهر UTC عشان التحويل ما يتحركش */
+      var anchor = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 12));
+      var f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',
+        { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' });
+      var parts = f.formatToParts(anchor), o = {};
+      for (var i = 0; i < parts.length; i++) o[parts[i].type] = parts[i].value;
+      var hd = parseInt(o.day, 10), hm = parseInt(o.month, 10), hy = parseInt(o.year, 10);
+      if (hd > 0 && hm >= 1 && hm <= 12 && hy > 1000) return { d: hd, m: hm, y: hy };
+    } catch (e) {}
+    return null;
+  }
+
   function hijri(date) {
     var d = date || new Date();
-    /* أم القرى من أندرويد نفسه لو موجود؛ الحساب الجدولي بديل فقط */
+    var sh = hijriShift();
+    if (sh) d = new Date(d.getTime() + sh * 86400000);
+    /* أم القرى من أندرويد نفسه لو موجود؛ بعدها أم القرى من المتصفح؛ والحساب
+       الجدولي بديل أخير */
     try {
       if (window.Android && window.Android.hijriOf) {
         var j = window.Android.hijriOf(d.getTime());
@@ -20,6 +50,8 @@
         }
       }
     } catch (e) {}
+    var u = umalqura(d);
+    if (u) return u;
     var day = d.getDate(), m = d.getMonth() + 1, y = d.getFullYear();
     var jd = Math.floor((1461 * (y + 4800 + Math.floor((m - 14) / 12))) / 4) +
              Math.floor((367 * (m - 2 - 12 * Math.floor((m - 14) / 12))) / 12) -

@@ -1349,6 +1349,8 @@
       while ((n = w.nextNode())) {
         var raw = n.nodeValue;
         if (!raw) continue;
+        /* النص اللي عليه data-keep-ar بيفضل عربي: آيات الأذكار واستثناء القرآن */
+        if (n.parentNode && n.parentNode.closest && n.parentNode.closest('[data-keep-ar]')) continue;
         var orig = raw;   /* قبل تحويل الأرقام: مفاتيح كتير فيها أرقام عربية-هندية */
         /* الأرقام العربية-الهندية بتتحول لأرقام لاتينية في الواجهات غير العربية */
         if (!isRtl()) {
@@ -2113,9 +2115,20 @@
      الشكل المدعوم:
        I18N_CONTENT.adhkar[lang]["القسم:رقم"] = "نص"  أو  {x:"نص", v:"فضل"}
      وكمان ADHKAR_I18N[lang] بنفس المفاتيح، لو الملف نزل بالاسم ده. */
+  /* الأذكار اللي نصّها قرآن (آية الكرسي، أول البقرة في المساء، المعوذتين…):
+     بتفضل عربي في كل اللغات — استثناء خالد الوحيد. حتى لو ملف الترجمة فيه
+     سطر ليها، السطر ده مبيتستخدمش. */
+  var QURAN_DHIKR = {
+    'morning:0': 1, 'morning:1': 1, 'morning:2': 1, 'morning:3': 1,
+    'evening:0': 1, 'evening:1': 1, 'evening:2': 1, 'evening:3': 1, 'evening:4': 1,
+    'night:0': 1, 'after:3': 1
+  };
+  function isQuranDhikr(c, ix) { return !!QURAN_DHIKR[c + ':' + ix]; }
+
   function dhikrI18n(c, ix) {
     var L = A.lang ? A.lang() : 'ar';
     if (L === 'ar') return null;
+    if (isQuranDhikr(c, ix)) return null;
     var key = c + ':' + ix;
     var pools = [
       window.I18N_CONTENT && window.I18N_CONTENT.adhkar && window.I18N_CONTENT.adhkar[L],
@@ -2189,8 +2202,9 @@
         var tr = dhikrI18n(c, idx) || {};
         var tx = tr.x || it.x, tv = (tr.x ? (tr.v || '') : it.v);
         var rtl = !tr.x;   /* النص العربي (آية أو ذكر بلا ترجمة) بيفضل من اليمين */
-        return '<div class="dhikr-txt" onclick="App.adhkarRep()"' + (rtl ? '' : ' dir="ltr" style="text-align:left"') + '>' + A.esc(tx) + '</div>' +
-          (tv ? '<div class="dhikr-v"' + (rtl ? '' : ' dir="ltr" style="text-align:left"') + '>' + A.esc(tv) + '</div>' : '');
+        var keep = isQuranDhikr(c, idx) ? ' data-keep-ar="1"' : '';
+        return '<div class="dhikr-txt"' + keep + ' onclick="App.adhkarRep()"' + (rtl ? '' : ' dir="ltr" style="text-align:left"') + '>' + A.esc(tx) + '</div>' +
+          (tv ? '<div class="dhikr-v"' + keep + (rtl ? '' : ' dir="ltr" style="text-align:left"') + '>' + A.esc(tv) + '</div>' : '');
       })() +
       acts + '</div>';
 
@@ -2203,7 +2217,8 @@
         (function () {
           var t2 = dhikrI18n(c, i);
           var src = (t2 && t2.x) ? t2.x : items[i].x;
-          return A.esc(src.length > 62 ? src.slice(0, 62) + '…' : src);
+          var keep = isQuranDhikr(c, i) ? ' data-keep-ar="1"' : '';
+          return '<span' + keep + '>' + A.esc(src.length > 62 ? src.slice(0, 62) + '…' : src) + '</span>';
         })() + '</div>' +
         '<div class="cb' + (dn ? ' on' : '') + '">' + A.IC.check + '</div></div>';
     }

@@ -192,7 +192,7 @@
         '<div class="card" style="padding:14px">' +
           '<div style="font-size:13px;font-weight:800;margin-bottom:8px">' + (isToday ? 'اكتب عن يومك' : 'هذا اليوم') + '</div>' +
           moodRow(entry) + tagsRow(entry) +
-          '<div id="jEd" class="nedit" contenteditable="true" oninput="App.journalTouch()" style="min-height:180px">' + (entry.html || '') + '</div>' +
+          '<div id="jEd" class="nedit" contenteditable="true" oninput="App.journalTouch()" style="min-height:180px">' + App.clean(entry.html || '') + '</div>' +
           '<div class="muted" style="font-size:11.5px;margin-top:6px">يُحفظ تلقائيًا.</div>' +
         '</div>' +
         '<div class="card"><div class="card-h"><h3>مهام اليوم اللي خلصتها</h3>' +
@@ -211,7 +211,15 @@
   App.journalGo = function (d) { day = d; jSearch = ''; App.screens.journal(); };
   App.journalStep = function (n) { App.journalSave(); day = shift(day, n); App.screens.journal(); };
   App.journalToday = function () { App.journalSave(); day = A.today(); App.screens.journal(); };
-  App.journalSearch = function (v) { jSearch = v; App.screens.journal(); };
+  App.journalSearch = function (v) {
+    jSearch = v;
+    var el = document.getElementById('s-journal');
+    var old = el && el.querySelector('.search');
+    var pos = old ? (old.selectionStart || 0) : 0;
+    App.screens.journal();
+    var inp = el && el.querySelector('.search');
+    if (inp) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch (e) {} }
+  };
 
   var jT = null;
   App.journalTouch = function () {
@@ -254,10 +262,12 @@
     var el = document.getElementById('jEd');
     if (!el) return;
     var st = jStore();
-    var html = el.innerHTML;
+    var html = App.clean(el.innerHTML);
     var text = String(html).replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
     if (!text && !st[day]) return;
-    st[day] = { html: html, text: text };
+    /* نحافظ على المزاج والوسوم اللي اتكتبوا قبل النص */
+    var prev = st[day] || {};
+    st[day] = { html: html, text: text, mood: prev.mood || '', tags: prev.tags || [] };
     A.save();
   };
 

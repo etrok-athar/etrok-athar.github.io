@@ -1666,7 +1666,9 @@
   function firstName() {
     var pf = (S() && S().profile) || null;
     var full = (pf && pf.name ? String(pf.name).trim() : '');
-    return full ? full.split(/\s+/)[0] : 'خالد';
+    /* من غير اسم محفوظ: الاسم اللاتيني في الواجهات غير العربية، والعربي في العربية */
+    if (!full) return A.isRtl() ? 'خالد' : 'Khaled';
+    return full.split(/\s+/)[0];
   }
 
   function greeting() {

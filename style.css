@@ -1666,8 +1666,7 @@ html[dir="ltr"] .screen{padding-bottom:120px}
 .btn-teal:active,.btn-line:active{transform:scale(.97)}
 .tile{transition:transform var(--dur) var(--ease),box-shadow var(--dur) var(--ease)}
 .tile:active{transform:scale(.985)}
-button{min-height:var(--tap)}
-.nav button,.nav .nico{min-height:0}
+.btn-teal,.btn-line,.ea-b,.ob-in.ctry-field,.fab{min-height:var(--tap)}
 /* انتقال بين الشاشات */
 .screen{animation:scrIn var(--dur) var(--ease)}
 @keyframes scrIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}

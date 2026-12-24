@@ -267,7 +267,13 @@
   };
 
   App.goalSectionOpen = function (k) { open = k; tab = 'log'; store(); A.render(); };
-  App.goalSectionClose = function () { open = null; A.render(); };
+  App.goalSectionClose = function () {
+    open = null;
+    /* الزرار العايم بيظهر تاني في قايمة الأهداف بس، مش فوق محتوى القسم */
+    var f = document.getElementById('fab');
+    if (f) f.style.display = 'flex';
+    A.render();
+  };
   App.goalSectionTab = function (t) { tab = t; A.render(); };
   App.goalSectionSnap = function () { snap(open); A.save(); A.toast(T('اتسجلت نقطة')); A.render(); };
 

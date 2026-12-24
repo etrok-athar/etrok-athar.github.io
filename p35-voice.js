@@ -119,7 +119,9 @@
       if (!out || !out.blob || !out.blob.size) { A.toast('التسجيل فشل — حاول تاني'); A.render(); return; }
       var id = 'rec-' + Date.now();
       App.webAudio.save(id, out.blob).then(function () {
-        S().notes.unshift({ id: A.id(), rec: id, dur: out.dur, date: A.dateLabel() + ' · ' + A.fmtClock(new Date()), t: 'تسجيل صوتي' });
+        var d = new Date();
+        var hhmm = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+        S().notes.unshift({ id: A.id(), rec: id, dur: out.dur, date: A.dateLabel(d) + ' · ' + A.fmtClock(hhmm), t: 'تسجيل صوتي' });
         A.save(); A.render(); A.toast('حُفظ التسجيل');
       }).catch(function () { A.errToast('storage'); A.render(); });
     });

@@ -490,7 +490,11 @@
   };
   function humanSize(b) {
     if (!b) return '—';
-    if (b >= 1073741824) return (b / 1073741824).toFixed(2).replace('.', '٫') + ' جيبي بايت';
+    if (b >= 1073741824) {
+      var gb = b / 1073741824;
+      /* رقم واحد بعد العلامة: «٢٫٣» كانت بتتقري كأنها وقت «٢:٣٠» */
+      return (gb >= 10 ? Math.round(gb) : gb.toFixed(1)) + ' جيجا بايت';
+    }
     if (b >= 1048576) return Math.round(b / 1048576) + ' ميبي بايت';
     return Math.round(b / 1024) + ' ك.ب';
   }
@@ -3610,6 +3614,12 @@
     App.mushafPlay(+p[0] - 1, +p[1] - 1, 'one');
   };
   App.mushafWordSheet = function (vk) { hideWordBubble(); openAyahSheet(vk); };
+  /* فعل: يفتح شيت التفسير من شيت الآية */
+  if (App.action) App.action('tafsirOpen', function (arg) {
+    var p = JSON.parse(arg || '[]');
+    try { App.closeSheet(); } catch (e) {}
+    setTimeout(function () { App.tafsirSheet(p[0], p[1], 14); }, 60);
+  });
 
   App.mushafOpenAt = function (s, a) {
     App.openPage(pageOfVerse((s + 1) + ':' + (a + 1)));
@@ -3738,7 +3748,12 @@
           return '<button class="opt wide' + (i === rec ? ' on' : '') + '" data-r="' + i + '" data-act="pickReciter" data-arg="[&quot;@el&quot;]">' + r.name + '</button>';
         }).join('') +
       '</details>' +
-      menuSec('التفسير', 'المختصر في التفسير · QuranEnc', mukhtasarOf(s, a) || GAP_TAFSIR, true) +
+      /* التفسير الموسّع (ابن كثير · الوسيط · السعدي) من Quran.com،
+         والمختصر في التفسير لسه موجود كخيار رابع جوه نفس الشيت */
+      '<div class="am-audio" style="margin-top:6px">' +
+        '<button class="go" data-act="tafsirOpen" data-arg="[' + s + ',' + a + ']">التفسير — ابن كثير · الوسيط · السعدي</button>' +
+      '</div>' +
+      menuSec('المختصر في التفسير', 'QuranEnc', mukhtasarOf(s, a) || GAP_TAFSIR, true) +
       menuSec('معاني الكلمات', '', GAP_WORDS, false) +
       menuSec('المقاصد', '', GAP_MAQASID, false) +
       menuSec('أسباب النزول', asbabSrc(s, a), asbabBody(s, a), false) +

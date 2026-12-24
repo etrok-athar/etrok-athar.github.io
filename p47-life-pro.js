@@ -5,6 +5,8 @@
   var A = App._, S = function () { return A.state(); };
   function T(x) { return A.t(x); }
   function esc(x) { return A.esc(x == null ? '' : String(x)); }
+  /* أرقام عربية في كل الشاشات — مش مربوطة بلغة الواجهة */
+  function an(n) { return String(n == null ? 0 : n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
   if (!A || !App.screens) return;
 
   function findTask(id) {
@@ -31,19 +33,23 @@
   var rowBase = A.taskRow;
   A.taskRow = function (t, compact) {
     var html = rowBase(t, compact);
+    /* ⋯ مش موجود في خط الواجهة فكان بيطلع *** — بنستبدله بنقاط SVG */
+    if (html.indexOf('\u22ef') > -1) {
+      html = html.split('\u22ef').join('<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/></svg>');
+    }
     var s = stats(t);
     if (!s.n) return html;
     var chip = '<div style="display:flex;align-items:center;gap:8px;padding:0 0 10px 4px;margin-top:-4px">' +
       '<div style="flex:1;height:4px;border-radius:3px;background:var(--line);overflow:hidden">' +
       '<i style="display:block;height:4px;width:' + (s.pct * 100).toFixed(0) + '%;background:' + (s.pct >= 1 ? 'var(--teal)' : 'var(--gold)') + '"></i></div>' +
-      '<span style="font-size:11px;font-weight:800;color:var(--muted)">' + A.arNum(s.done) + ' من ' + A.arNum(s.n) + '</span></div>';
+      '<span style="font-size:11px;font-weight:800;color:var(--muted)">' + an(s.done) + ' من ' + an(s.n) + '</span></div>';
     return '<div>' + html + chip + '</div>';
   };
 
   function stepsBlock(t) {
     var st = steps(t), h = '';
     h += '<div style="font-size:13.5px;font-weight:800;margin:14px 0 6px">' + T('الخطوات الفرعية') +
-      (st.length ? ' <span style="font-weight:700;color:var(--muted);font-size:12px">' + A.arNum(stats(t).done) + ' من ' + A.arNum(st.length) + '</span>' : '') + '</div>';
+      (st.length ? ' <span style="font-weight:700;color:var(--muted);font-size:12px">' + an(stats(t).done) + ' من ' + an(st.length) + '</span>' : '') + '</div>';
     for (var i = 0; i < st.length; i++) {
       h += '<div class="task" style="padding:6px 0;align-items:center">' +
         '<div class="txt" style="font-size:13.5px' + (st[i].done ? ';text-decoration:line-through;color:var(--muted2)' : '') + '">' + esc(st[i].t) + '</div>' +
@@ -118,7 +124,7 @@
     var tgt = Math.max(1, g.target || 1);
     return Math.max(0, Math.min(1, (g.now || 0) / tgt));
   }
-  function pctText(g) { return A.arNum(Math.round(pctOf(g) * 100)) + '٪'; }
+  function pctText(g) { return an(Math.round(pctOf(g) * 100)) + '٪'; }
 
   function stepsRows(g, i) {
     var st = g.steps || [], h = '';
@@ -153,10 +159,10 @@
       '<div class="card-h" style="margin-bottom:6px">' +
         '<div><div class="muted" style="font-size:11px;font-weight:800;margin-bottom:2px">' + T(kindLabel(kindOf(g))) + '</div>' +
         '<h3 style="font-size:15.5px">' + esc(g.t) + '</h3></div>' +
-        '<span dir="ltr" style="font-size:13.5px;font-weight:800;color:var(--teal)">' + A.arNum(g.now || 0) + ' / ' + A.arNum(g.target || 0) + '</span></div>' +
+        '<span style="font-size:13px;font-weight:800;color:var(--teal)">' + an(g.now || 0) + ' ' + T('من') + ' ' + an(g.target || 0) + '</span></div>' +
       '<div class="bar"><i style="width:' + (pct * 100).toFixed(0) + '%"></i></div>' +
       '<div style="display:flex;justify-content:space-between;margin-top:6px">' +
-        '<span class="muted" style="font-size:11.5px">' + (g.steps && g.steps.length ? A.arNum(done) + ' من ' + A.arNum(g.steps.length) + ' مرحلة' : '') + '</span>' +
+        '<span class="muted" style="font-size:11.5px">' + (g.steps && g.steps.length ? an(done) + ' من ' + an(g.steps.length) + ' مرحلة' : '') + '</span>' +
         '<span dir="ltr" style="font-size:12px;font-weight:800;color:var(--teal)">' + pctText(g) + '</span></div>' +
       (g.steps && g.steps.length ? '<div style="margin-top:8px">' + stepsRows(g, i) + '</div>' : '') +
       goalActions(i, '<button class="btn-line" style="padding:9px 12px;color:#C4574A" data-act="goalDelete" data-arg="' + A.esc(JSON.stringify([i])) + '">' + T('حذف') + '</button>') +
@@ -174,7 +180,7 @@
     return '<div style="border-radius:22px;padding:18px 18px 16px;margin-bottom:14px;background:linear-gradient(150deg,#1E3A32 0%,#12271F 60%,#0E1F19 100%);color:#F4EBD6;box-shadow:0 12px 26px rgba(18,39,31,.22)">' +
       '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">' +
         '<span style="font-size:10.5px;font-weight:800;letter-spacing:.4px;padding:4px 10px;border-radius:999px;background:rgba(242,201,109,.16);color:#F2C96D">' + T('هدف عمر') + '</span>' +
-        '<span style="font-size:10.5px;opacity:.7">' + (st.length ? A.arNum(done) + ' من ' + A.arNum(st.length) + ' مرحلة' : '') + '</span></div>' +
+        '<span style="font-size:10.5px;opacity:.7">' + (st.length ? an(done) + ' من ' + an(st.length) + ' مرحلة' : '') + '</span></div>' +
       '<div style="display:flex;align-items:center;gap:14px">' +
         '<div style="position:relative;width:82px;height:82px;flex:0 0 auto">' +
           '<svg viewBox="0 0 80 80" width="82" height="82" role="img" aria-label="' + pctText(g) + '">' +
@@ -186,7 +192,7 @@
         '</div>' +
         '<div style="flex:1;min-width:0">' +
           '<div style="font-size:16.5px;font-weight:800;line-height:1.4">' + esc(g.t) + '</div>' +
-          '<div style="font-size:12.5px;opacity:.82;margin-top:4px">' + A.tf('وصلت فيه لحد {a} من {b}', { a: '<b style="color:#F2C96D">' + A.arNum(g.now || 0) + '</b>', b: A.arNum(g.target || 0) + (g.unit ? ' ' + esc(g.unit) : '') }) + '</div>' +
+          '<div style="font-size:12.5px;opacity:.82;margin-top:4px">' + A.tf('وصلت فيه لحد {a} من {b}', { a: '<b style="color:#F2C96D">' + an(g.now || 0) + '</b>', b: an(g.target || 0) + (g.unit ? ' ' + esc(g.unit) : '') }) + '</div>' +
           (nextStage ? '<div style="font-size:12px;opacity:.7;margin-top:3px">' + T('المرحلة الجاية:') + ' ' + esc(nextStage.t) + '</div>' : '') +
         '</div></div>' +
       (st.length ? '<div style="margin-top:12px;border-top:1px solid rgba(244,235,214,.14);padding-top:6px">' +
@@ -217,7 +223,7 @@
     }
     var life = buckets.life;
 
-    var h = '<div class="hdr"><div><div class="sub">' + A.arNum(s.goals.length) + ' هدف · ' + A.arNum(life.length) + ' هدف عمر</div><h1>' + T('أهدافي') + '</h1></div>' +
+    var h = '<div class="hdr"><div><div class="sub">' + an(s.goals.length) + ' هدف · ' + an(life.length) + ' هدف عمر</div><h1>' + T('أهدافي') + '</h1></div>' +
       '<div class="round-btn">' + A.IC.target + '</div></div>';
 
     /* أهداف العمر الأول — قسم مميّز مش فلتر */
@@ -238,7 +244,7 @@
       var key = order[o][0], arr = buckets[key];
       h += '<div style="display:flex;align-items:center;justify-content:space-between;padding:16px 18px 6px">' +
         '<div style="font-size:16px;font-weight:800">' + T(order[o][1]) + '</div>' +
-        '<span class="muted" style="font-size:12px">' + A.arNum(arr.length) + '</span></div>';
+        '<span class="muted" style="font-size:12px">' + an(arr.length) + '</span></div>';
       if (!arr.length) {
         h += '<div class="card" style="padding:12px 16px"><div class="muted" style="font-size:12.5px">' +
           T('لا يوجد هدف في هذا التصنيف.') + '</div></div>';

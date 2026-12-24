@@ -133,7 +133,22 @@
   var dlRec = 0;            // reciter selected in the download tab
 
   function pad3(n) { return ('00' + n).slice(-3); }
-  function surahName(i) { return window.QURAN.s[i][0]; }
+  /* اسم السورة للعرض: بنوحّد علامات التشكيل القرآني (ۡ ۖ ۗ ٰ) لعلامات عربية
+     قياسية (سكون/فتحة/كسرة)، لأن خط الواجهة ما بيعرفش يرصّ العلامات القرآنية
+     فكانت الحروف بتتراكب (زي القاف في «الْقَدْرِ»). التشكيل بيفضل موجود. */
+  function normMarks(nm) {
+    if (App._ && App._.normName) return App._.normName(nm);
+    return String(nm == null ? '' : nm)
+      .replace(/\u0627\u0653/g, '\u0622')                    /* ا + مدّة = آ */
+      .replace(/\u0671/g, '\u0627')                          /* ألف وصل = ألف */
+      .replace(/[\u06D6-\u06ED]/g, function (m) { return m === '\u06E1' ? '\u0652' : ''; })
+      .replace(/\u0670/g, '')                                /* ألف صغيرة فوق */
+      .replace(/[\u0653-\u0655]/g, '')
+      .replace(/\u0640/g, '')
+      .replace(/\s+/g, ' ').trim();
+  }
+  App.normMarks = normMarks;
+  function surahName(i) { return normMarks(window.QURAN.s[i][0]); }
   function ayahCount(i) { return window.QURAN.s[i][2]; }
 
   function sName(i) {
@@ -555,10 +570,10 @@
     if (b >= 1073741824) {
       var gb = b / 1073741824;
       /* رقم واحد بعد العلامة: «٢٫٣» كانت بتتقري كأنها وقت «٢:٣٠» */
-      return (gb >= 10 ? Math.round(gb) : gb.toFixed(1)) + ' جيجا بايت';
+      return A.arDigits(gb >= 10 ? Math.round(gb) : gb.toFixed(1)) + ' جيجا بايت';
     }
-    if (b >= 1048576) return Math.round(b / 1048576) + ' ميبي بايت';
-    return Math.round(b / 1024) + ' ك.ب';
+    if (b >= 1048576) return A.arDigits(Math.round(b / 1048576)) + ' ميبي بايت';
+    return A.arDigits(Math.round(b / 1024)) + ' ك.ب';
   }
   function surahBytes(rec, surah) {
     var ar = (window.AUDIO_SIZES || {})[RECITERS[rec].dir];
@@ -1242,7 +1257,7 @@
       var arr = tmap ? tmap[String(s + 1)] : null;
       if (tmap && (!arr || !arr.length)) {
         var rc = RECITERS[rec] || {};
-        var sn = (window.QURAN && window.QURAN.s && window.QURAN.s[s]) ? window.QURAN.s[s][0] : ('رقم ' + (s + 1));
+        var sn = (window.QURAN && window.QURAN.s && window.QURAN.s[s]) ? normMarks(window.QURAN.s[s][0]) : ('رقم ' + A.arNum(s + 1));
         A.toast('توقيت الآيات مش متاح لسورة ' + sn + ' عند ' + (rc.short || rc.name || 'القارئ') + '. اختار قارئ آية آية للتلاوة من هنا.');
         return;
       }
@@ -1692,7 +1707,7 @@
   function surahListHTML() {
     var list = '', q = query.trim();
     for (var i = 0; i < 114; i++) {
-      var nm = window.QURAN.s[i][0];
+      var nm = surahName(i);
       /* الأسماء في الملف مشكولة («سُورَةُ الكَهْفِ»)، فالبحث بيتطابق بعد
          تجريد التشكيل وتوحيد الهمزات، عشان الكتابة العادية تلاقي السورة */
       if (q && norm(nm).indexOf(norm(q)) < 0 && String(i + 1) !== q) continue;
@@ -3647,7 +3662,7 @@
             return markRowHTML(m, { openAct: 'closeOpenPage' });
           }).join('') + '</div>'
         : '<div class="muted" style="font-size:14px;line-height:1.9;margin-bottom:10px">مفيش صفحات محفوظة.</div>') +
-      '<button class="go ghost" style="margin-top:10px" data-act="closeSheet" data-arg="[]">إغلاق</button>');
+      '<button class="go ghost" style="margin-top:10px" data-act="closeSheet" data-arg="[]">إغلاق</button>', App.mushafSettings);
   };
   /* «المزيد»: كل الأدوات الأقل استخدامًا في مكان واحد، عشان الشريط يفضل خمسة
      عناصر بس. مفيش زر إعدادات التطبيق العام هنا (مكانه الشريط الرئيسي). */
@@ -3696,7 +3711,7 @@
       h += '</div>';
     }
     h += '<button class="go ghost" style="margin-top:10px" data-act="mushafSettings" data-arg="[]">رجوع لإعدادات المصحف</button>';
-    A.openSheet(h);
+    A.openSheet(h, App.mushafMarks);
   };
 
   App.mushafWordPlay = function (vk) {
@@ -3860,6 +3875,7 @@
     if (!(s >= 0) || !(a >= 0)) return;
     var rec = S().settings.reciter || 0;
     /* السهم اللي فوق بيقفل الشيت نفسه ويرجّع لصفحة المصحف */
+    var vkSelf = vk;
     A.openSheet('<div class="sh-h"><h3>' + A.esc(surahName(s)) + ' · آية ' + A.arNum(a + 1) + '</h3>' +
         '<button class="sh-chv" data-act="closeSheet" data-arg="[]" aria-label="اقفل">' + chevSVG(false) + '</button>' +
       '</div>' +
@@ -3887,7 +3903,7 @@
         '<button class="opt" data-act="setMark" data-arg="' + App._.esc(JSON.stringify([s,a])) + '">علّم آخر موضع</button>' +
         '<button class="opt" data-act="shareAyah" data-arg="' + App._.esc(JSON.stringify([s,a])) + '">شارك الآية</button>' +
       '</div>' +
-      '</div>');
+      '</div>', function () { openAyahSheet(vkSelf); });
     /* لو بار التفسير مفتوح من آخر مرة، الشيت بيرسم وهو مفتوح —
        فبنطلب النص على طول بدل ما يفضل «جارٍ التحميل» */
     if (S().settings && S().settings.tafsirOpen && App.tafsirPaint) {
@@ -3899,6 +3915,7 @@
 
   var pickedReciter = null;
   App.pickReciter = function (btn) {
+    /* الاختيار بيتعلّم عليه فورًا في الشيت، والباقي بيتزامن مع الإعدادات */
     pickedReciter = +btn.getAttribute('data-r');
     var all = document.querySelectorAll('#recOpts .opt');
     for (var i = 0; i < all.length; i++) all[i].classList.remove('on');

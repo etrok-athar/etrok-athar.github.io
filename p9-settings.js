@@ -4,7 +4,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.10.92';
+  var VERSION = '1.10.93';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -60,6 +60,13 @@
     }).join('') + '</div>';
   }
   var REMIND = [[0, 'متوقف'], [5, '٥ دقائق'], [10, '١٠ دقائق'], [15, '١٥ دقيقة'], [30, 'نصف ساعة']];
+  /* نغمة التذكير قبل الصلاة: آية «إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ
+     كِتَابًا مَوْقُوتًا» بصوت المنشاوي (اختيار خالد)، أو صوت الأذان نفسه */
+  var REMSOUNDS = [
+    ['ayah', 'آية التذكير — محمد صديق المنشاوي'],
+    ['adhan', 'نفس صوت الأذان المختار'],
+    ['silent', 'بدون صوت (إشعار بس)']
+  ];
 
   A.MUSHAF_SIZES = SIZES;
 
@@ -89,7 +96,10 @@
     var ok = notifOk();
 
     var perPrayer = PRAYERS.map(function (p) {
-      return '<div class="srow"><span>' + p[1] + '</span>' + sw(!!st.adhanPer[p[0]], 'togglePer', ['"' + p[0] + '"']) + '</div>';
+      /* الوسيط بيتحول لـJSON جوه sw()، فبنبعت الاسم نفسه مش بين علامات —
+         الاقتباس الزيادة كان بيعمل مفتاح جديد اسمه "\"fajr\"" والمفتاح
+         الحقيقي ما بيتغيرش، فالمفتاح كان بيرجع لحاله بعد كل ضغطة */
+      return '<div class="srow"><span>' + p[1] + '</span>' + sw(!!st.adhanPer[p[0]], 'togglePer', [p[0]]) + '</div>';
     }).join('');
 
     var sounds = adhans.map(function (a) {
@@ -98,6 +108,15 @@
           '<button class="radio' + (st.adhanSound === a.id ? ' on' : '') + '" data-act="setAdhan" data-arg="' + App._.esc(JSON.stringify([a.id])) + '"></button>' +
           a.name + '</span>' +
         '<button class="btn-line mini" data-act="testAdhan" data-arg="' + App._.esc(JSON.stringify([a.id])) + '">اسمع</button></div>';
+    }).join('');
+
+    var remSounds = REMSOUNDS.map(function (r) {
+      return '<div class="srow" style="border-bottom:1px solid var(--line)">' +
+        '<span style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600">' +
+          '<button class="radio' + ((st.reminderSound || 'ayah') === r[0] ? ' on' : '') + '" data-act="setReminderSound" data-arg="' + App._.esc(JSON.stringify([r[0]])) + '"></button>' +
+          r[1] + '</span>' +
+        (r[0] === 'silent' ? '' : '<button class="btn-line mini" data-act="testReminder" data-arg="' + App._.esc(JSON.stringify([r[0]])) + '">اسمع</button>') +
+        '</div>';
     }).join('');
 
     var locState = st.locating ? 'locating' : (st.locState || (st.gps ? 'fixed' : ''));
@@ -199,6 +218,8 @@
           '<select onchange="App.setReminder(this.value)">' +
           REMIND.map(function (r) { return '<option value="' + r[0] + '"' + (st.reminderMin === r[0] ? ' selected' : '') + '>' + r[1] + '</option>'; }).join('') +
           '</select></div>' +
+        '<div style="font-size:13px;font-weight:800;margin:12px 0 6px">نغمة التذكير</div>' +
+        remSounds +
         '<div class="srow"><span>إشعارات التطبيق</span>' +
           '<span class="dot-badge' + (ok ? '' : ' bad') + '"><i></i>' + (ok ? 'مفعّلة' : 'غير مفعّلة') + '</span></div>' +
         (ok ? '' : '<button class="btn-teal" style="width:100%;margin-top:8px" data-act="askNotif" data-arg="[]">اسمح بالإشعارات</button>') +
@@ -227,7 +248,7 @@
       '<div class="grp">عن التطبيق</div>' +
       App.ui.card(
         '<div class="srow"><span>الاسم</span><b>خالد يسري</b></div>' +
-        '<div class="srow"><span>الإصدار</span><b>' + VERSION + '</b></div>' +
+        '<div class="srow"><span>الإصدار</span><b>' + A.arDigits(VERSION) + '</b></div>' +
         '<div class="muted" style="font-size:13px;line-height:1.9;margin-top:10px">' +
         '' + A.t('تُحفظ بياناتك على جهازك من دون حساب أو تتبّع. الأذكار من حصن المسلم، وتُحسب المواقيت على جهازك.') + '' 
       ) +
@@ -267,26 +288,38 @@
   };
   App.setMadhab = function (v) {
     S().settings.madhab = v; A.save(); App.syncNative(); A.render();
+    if (A.refreshSheet) A.refreshSheet();
   };
   App.setReciter = function (v) {
     S().settings.reciter = +v; A.save(); A.render();
+    if (A.refreshSheet) A.refreshSheet();
   };
   App.setMushafSize = function (v) {
     S().settings.mushafSize = +v; A.save();
     if (A._clearCache) A._clearCache();   /* كل صفحة بتترسم من جديد بالحجم الجديد */
     A.render();
+    /* الشيت المفتوح (إعدادات المصحف) بيعيد رسم نفسه، فالمعاينة والاختيار
+       بيتغيروا في نفس اللحظة بدل ما يستنوا خروج ودخول */
+    if (A.refreshSheet) A.refreshSheet();
   };
   App.setReminder = function (v) {
     S().settings.reminderMin = +v; A.save(); App.syncNative(); A.render();
     A.toast(+v ? 'سيصلك تنبيه قبل الصلاة بـ' + (function (n) { return n; })(REMIND.filter(function (r) { return r[0] === +v; })[0][1]) : 'تم إيقاف التذكير');
   };
+  App.setReminderSound = function (v) {
+    S().settings.reminderSound = v; A.save();
+    if (A.refreshSheet) A.refreshSheet();
+    A.render();
+    if (v !== 'silent') App.testReminder(v);
+  };
   App.togglePer = function (k) {
     var st = S().settings;
     st.adhanPer[k] = !st.adhanPer[k];
     A.save(); App.syncNative(); A.render();
+    if (A.refreshSheet) A.refreshSheet();
   };
-  App.toggle24 = function () { var s = S().settings; s.h24 = !s.h24; A.save(); A.render(); };
-  App.setTasbeeh = function (v) { S().settings.tasbeehTarget = +v; A.save(); A.render(); };
+  App.toggle24 = function () { var s = S().settings; s.h24 = !s.h24; A.save(); A.render(); if (A.refreshSheet) A.refreshSheet(); };
+  App.setTasbeeh = function (v) { S().settings.tasbeehTarget = +v; A.save(); A.render(); if (A.refreshSheet) A.refreshSheet(); };
 
   /* ---------- backup / restore ---------- */
   function nativeHas(name) {

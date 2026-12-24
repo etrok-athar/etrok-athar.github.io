@@ -102,7 +102,7 @@
         city: '', method: 'egypt', lang: 'ar', madhab: 'shafii', h24: false, tasbeehTarget: 33,
         reciter: 4, adhanSound: 5, adhanOn: true, audioMode: 'quran', lastPlay: null,
         adhanPer: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
-        reminderMin: 0, hijriShift: 0, theme: 'auto', palette: 'classic', mushafSize: 1, vibrate: true, budget: 0,
+        reminderMin: 15, reminderSound: 'ayah', hijriShift: 0, theme: 'auto', palette: 'classic', mushafSize: 1, vibrate: true, budget: 0,
         gps: false, lat: null, lng: null, place: '',
         locState: '', locating: false, locAcc: 0, locAge: 0
       },
@@ -181,6 +181,10 @@
       /* العصر ثابت على رأي الجمهور (طلب خالد، ديس ٢٠٢٦): أي اختيار حنفي محفوظ
          من نسخة قديمة بيترجع للجمهور */
       s.settings.madhab = 'shafii';
+      /* التذكير قبل الصلاة بقى ١٥ دقيقة افتراضيًا (طلب خالد، ديس ٢٠٢٦): اللي
+         لسه على «متوقف» القديم بيترحّل مرة واحدة، واللي اختار قيمة بإيده بعدها
+         بيفضل زي ما هو */
+      if (!s.settings.reminderDef15) { s.settings.reminderMin = 15; s.settings.reminderDef15 = true; }
       /* أذان المدينة بقى الافتراضي (طلب خالد): اللي لسه على الافتراضي القديم
          (١) بيترحّل مرة واحدة، واللي اختار صوت تاني بإيده بيفضل زي ما هو */
       if (s.settings.adhanSound === 1 && !s.settings.adhanDef5) {
@@ -322,6 +326,26 @@
   function arNum(n) {
     if (!isRtl()) return String(n);
     return String(n).replace(/[0-9]/g, function (x) { return '٠١٢٣٤٥٦٧٨٩'[+x]; });
+  }
+  /* أي نص فيه أرقام (وقت، تاريخ، رقم مركّب) بيمر من هنا: الأرقام الهندية في
+     العربي زي ما هي، واللاتينية في اللغات التانية */
+  function arDigits(x) {
+    if (!isRtl()) return String(x);
+    return String(x).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
+  }
+
+  /* أسماء السور في ملف القرآن مشكولة بالرسم العثماني (ٱ، ۡ، ۖ) ودي حروف
+     خط الواجهة (تجوال) مش عندهاش، فكانت بتطلع مربعات فاضية. بنوحّدها لعلامات
+     عربية عادية قبل أي عرض في الواجهة، وبنسيب التشكيل العادي زي ما هو. */
+  function normName(nm) {
+    return String(nm == null ? '' : nm)
+      .replace(/\u0627\u0653/g, '\u0622')
+      .replace(/\u0671/g, '\u0627')
+      .replace(/[\u06D6-\u06ED]/g, function (m) { return m === '\u06E1' ? '\u0652' : ''; })
+      .replace(/\u0670/g, '')
+      .replace(/[\u0653-\u0655]/g, '')
+      .replace(/\u0640/g, '')
+      .replace(/\s+/g, ' ').trim();
   }
 
   /* ---------- cities ---------- */
@@ -935,10 +959,10 @@
   function fmtT(h) {
     var mins = Math.round(h * 60) % 1440;
     var hh = Math.floor(mins / 60), mm = mins % 60;
-    if (state.settings.h24) return pad(hh) + ':' + pad(mm);
+    if (state.settings.h24) return arDigits(pad(hh) + ':' + pad(mm));
     var ap = isRtl() ? (hh < 12 ? 'ص' : 'م') : (hh < 12 ? 'AM' : 'PM');
     var h12 = hh % 12; if (h12 === 0) h12 = 12;
-    return h12 + ':' + pad(mm) + ' ' + ap;
+    return arDigits(h12 + ':' + pad(mm)) + ' ' + ap;
   }
 
   function fmtClock(str) {
@@ -946,10 +970,10 @@
     var m = String(str).match(/^(\d{1,2}):(\d{2})/);
     if (!m) return str;
     var hh = +m[1], mm = m[2];
-    if (state.settings.h24) return pad(hh) + ':' + mm;
+    if (state.settings.h24) return arDigits(pad(hh) + ':' + mm);
     var ap = isRtl() ? (hh < 12 ? 'ص' : 'م') : (hh < 12 ? 'AM' : 'PM');
     var h12 = hh % 12; if (h12 === 0) h12 = 12;
-    return h12 + ':' + mm + ' ' + ap;
+    return arDigits(h12 + ':' + mm) + ' ' + ap;
   }
 
   function qiblaDeg() {
@@ -1098,6 +1122,10 @@
     var name = el.getAttribute('data-act');
     var fn = ACTIONS[name];
     e.preventDefault();
+    /* الحالة الشكلية بتتغيّر في نفس اللحظة اللي الزرار بيتداس فيه، مش بعد
+       إعادة رسم الصفحة. أي إعداد بيغيّر شكله (segmented / سويتش / شريحة)
+       بيلاقي الزرار متعلّم عليه فورًا. */
+    try { markControl(el); } catch (err) {}
     if (fn) { try { fn(el.getAttribute('data-arg'), el, e); } catch (err) {} return; }
     /* فعل عام: data-act="اسم الدالة في App" و data-arg="[وسائط JSON]"
        و"@el" معناها الزر نفسه (بدل this) */
@@ -1109,6 +1137,24 @@
     for (var i = 0; i < args.length; i++) if (args[i] === '@el') args[i] = el;
     try { target.apply(App, args); } catch (err) {}
   });
+
+  /* تعليم الزرار المتداس عليه على طول: الـsegmented اختيار واحد فبيشيل
+     التعليم من إخوته، والسويتش بيكلّب، والباقي بيتعلّم/يتشال منه هو بس */
+  function markControl(el) {
+    var cls = el.classList;
+    if (!cls) return;
+    var seg = el.parentElement && el.parentElement.classList && el.parentElement.classList.contains('seg') ? el.parentElement : null;
+    if (seg) {
+      var kids = seg.children;
+      for (var i = 0; i < kids.length; i++) kids[i].classList.remove('on');
+      cls.add('on');
+      return;
+    }
+    if (cls.contains('switch')) { cls.toggle('on'); return; }
+    if (cls.contains('chip') || cls.contains('opt') || cls.contains('tfchip') || cls.contains('tsb')) {
+      cls.toggle('on');
+    }
+  }
 
   /* أفعال مركّبة كانت مكتوبة كسلسلة أوامر جوه onclick */
   App.action('closeOpenPage', function (arg) { App.closeSheet(); App.openPage(+arg); });
@@ -1134,7 +1180,9 @@
     if (el && el._pressed) { el._pressed = false; try { App.mushafChrome(); } catch (e) {} }
   });
 
-  function openSheet(html) {
+  var sheetBuilder = null;      /* الدالة اللي بتبني الشيت المفتوح، عشان نقدر نعيد رسمه */
+  function openSheet(html, builder) {
+    sheetBuilder = typeof builder === 'function' ? builder : null;
     var sheet = document.getElementById('sheet');
     sheet.innerHTML = html;
     document.getElementById('sheetWrap').classList.add('on');
@@ -1172,9 +1220,27 @@
     if (Date.now() - sheetAt < 450) return;
     closeSheet();
   }
+  /* إعادة رسم الشيت المفتوح بنفس الدالة اللي فتحته، ومكان التمرير بيفضل زي ما هو.
+     الإعدادات اللي بتتغير جوه شيت كانت بتتنفذ من غير ما الشيت يعيد رسم نفسه،
+     فالعنصر كان بيفضل شكله قديم لحد ما تقفل الشيت وتفتحه تاني. */
+  function refreshSheet() {
+    if (!sheetOpen || !sheetBuilder) return false;
+    var sheet = document.getElementById('sheet');
+    var y = sheet ? sheet.scrollTop : 0;
+    var active = document.activeElement;
+    var typing = !!(active && sheet && sheet.contains(active) &&
+      /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName));
+    if (typing) return false;          /* مش بنقطع الكتابة تحت إيد المستخدم */
+    try { sheetBuilder(); } catch (e) { return false; }
+    var s2 = document.getElementById('sheet');
+    if (s2) s2.scrollTop = y;
+    return true;
+  }
+
   function closeSheet() {
     document.getElementById('sheetWrap').classList.remove('on');
     sheetOpen = false;
+    sheetBuilder = null;
     try { if (sheetReturn && sheetReturn.focus) sheetReturn.focus(); } catch (e) {}
     sheetReturn = null;
   }
@@ -1484,6 +1550,7 @@
 
   window.App = App;
   App.go = go; App.openSheet = openSheet; App.closeSheet = closeSheet; App.toast = toast;
+  App.refreshSheet = refreshSheet;
   App.backdropClose = backdropClose;
   App.isSheetOpen = function () { return !!sheetOpen; };
   /* حالة فاضية موحّدة: عنوان + سطر + زرار فعل (بيستخدم الترجمة) */
@@ -1918,7 +1985,7 @@
     emptyAct: emptyAct,
     state: function () { return state; }, setState: function (s) { state = s; },
     defaults: defaults, applyState: function (n) { state = n; save(); },
-    save: save, id: id, ymd: ymd, today: today, addDays: addDays, dateLabel: dateLabel, arNum: arNum,
+    save: save, id: id, ymd: ymd, today: today, addDays: addDays, dateLabel: dateLabel, arNum: arNum, arDigits: arDigits, normName: normName,
     esc: esc, IC: IC, ring: ring, fmtClock: fmtClock, city: city, capitalCity: capitalCity, profileCountry: profileCountry, CITIES: CITIES, timesFor: timesFor, fmtT: fmtT, duhaWindow: duhaWindow,
     prayerInfo: prayerInfo, qiblaDeg: qiblaDeg, FARD: FARD, PNAMES: PNAMES, pad: pad, go: go,
     t: t, lang: lang, isRtl: isRtl, dayLetter: dayLetter, zoneNow: zoneNow, countryTz: countryTz,
@@ -2160,7 +2227,7 @@
     var su = pick[0] - 1, ay = pick[1] - 1;
     var arr = window.QURAN && window.QURAN.a[su];
     if (!arr || !arr[ay]) return null;
-    return { s: su, a: ay, text: arr[ay], name: window.QURAN.s[su][0] };
+    return { s: su, a: ay, text: arr[ay], name: normName(window.QURAN.s[su][0]) };
   }
 
   function ayahCard() {

@@ -102,10 +102,9 @@
   }
 
   /* ---------- التشغيل ---------- */
-  function play(id, why) {
+  function playSrc(src, why) {
     var a = audio();
     manual = true;
-    var src = srcFor(id);
     if (!a.src || a.src.indexOf(src) < 0) a.src = src;
     a.muted = false;
     try { a.currentTime = 0; } catch (e) {}
@@ -117,9 +116,10 @@
         A.toast('المتصفح منع الصوت — دوس في الصفحة مرة وبعدها جرّب تاني');
       });
     }
-    if (why === 'time') unlocked = true;
+    if (why === 'time' || why === 'remind') unlocked = true;
     return true;
   }
+  function play(id, why) { return playSrc(srcFor(id), why); }
 
   function stop() {
     manual = false;
@@ -141,8 +141,14 @@
 
   function tick() {
     var st = settings();
-    if (!st.adhanOn) return;
     var i = info();
+    remTick(i);
+    adhanTick(st, i);
+    armNext();
+  }
+
+  function adhanTick(st, i) {
+    if (!st.adhanOn) return;
     if (!i || !i.prev || !i.prev.at) return;
     var at = i.prev.at.getTime();
     var now = nowMs();
@@ -156,16 +162,53 @@
         notify('الأذان · ' + i.prev.n, 'حان الآن وقت صلاة ' + i.prev.n);
       }
     }
-    armNext();
   }
 
-  /* مؤقّت دقيق للصلاة الجاية، بيتعاد ضبطه مع كل فحص */
+  /* ---------- التذكير قبل الصلاة ----------
+     تنبيه قبل الصلاة بعدد الدقائق اللي اختارها المستخدم، بنغمة مختارة.
+     المؤقّت مستقل عن مفتاح الأذان: التذكير ليه إعداده الخاص، فلو الأذان
+     مقفول التذكير بيفضل شغال. */
+  var REMIND_SRC = 'audio/tadhkir.mp3';   /* آية «إِنَّ الصَّلَاةَ كَانَتْ…» — المنشاوي */
+  var remKey = '';
+  function remMin() { return +settings().reminderMin || 0; }
+  function remSrc() {
+    var w = settings().reminderSound || 'ayah';
+    if (w === 'silent') return '';
+    if (w === 'adhan') return srcFor(settings().adhanSound);
+    return REMIND_SRC;
+  }
+  function remTick(i) {
+    var mins = remMin();
+    if (!mins || !i || !i.next || !i.next.at) return;
+    var at = i.next.at.getTime() - mins * 60000;
+    var now = nowMs();
+    var key = i.next.k + '|' + at;
+    /* نفس نافذة الأذان: المؤقّت في التاب المخفي بيتأخر، والتنبيه ما يتكررش */
+    if (now >= at && now - at < 120000 && key !== remKey) {
+      remKey = key;
+      remFire(i, mins);
+    }
+  }
+  function remFire(i, mins) {
+    var n = i.next.n;
+    var body = 'فاضل ' + A.arNum(mins) + ' دقيقة على صلاة ' + n;
+    var src = remSrc();
+    if (src) playSrc(src, 'remind');
+    if (document.hidden) notify('تذكير · ' + n, body);
+    else A.toast(body);
+  }
+
+  function armed() { return !!settings().adhanOn || remMin() > 0; }
+
+  /* مؤقّت دقيق لأقرب حدث (الأذان أو التذكير)، بيتعاد ضبطه مع كل فحص */
   function armNext() {
     if (fireTimer) { clearTimeout(fireTimer); fireTimer = null; }
-    if (!settings().adhanOn) return;
+    if (!armed()) return;
     var i = info();
     if (!i || !i.next || !i.next.at) return;
-    var ms = i.next.at.getTime() - nowMs();
+    var nx = i.next.at.getTime();
+    var ms = nx - nowMs();
+    if (remMin()) ms = Math.min(ms, nx - remMin() * 60000 - nowMs());
     if (ms < 0) ms = 0;
     if (ms > 3600000) ms = 3600000;      /* نعيد الضبط كل ساعة كحد أقصى */
     fireTimer = setTimeout(tick, ms + 800);
@@ -189,6 +232,28 @@
   };
 
   App.stopAdhan = function () { stop(); };
+
+  /* اسمع نغمة التذكير من الإعدادات قبل ما تعتمدها */
+  App.testReminder = function (which) {
+    askNotif();
+    if (!unlocked) unlock();
+    var w = which || settings().reminderSound || 'ayah';
+    var src = w === 'adhan' ? srcFor(settings().adhanSound) : (w === 'silent' ? '' : REMIND_SRC);
+    if (!src) { A.toast('التذكير من غير صوت — هيوصلك إشعار بس'); return; }
+    playSrc(src, 'test');
+    A.toast('دي نغمة التذكير اللي هتشتغل قبل الصلاة');
+  };
+
+  /* اختبار/تشخيص التذكير من الكونسول */
+  App.tadhkirWeb = {
+    state: function () {
+      return { min: remMin(), src: remSrc(), unlocked: unlocked,
+               playing: !!(el && !el.paused), t: el ? el.currentTime : 0, key: remKey };
+    },
+    fire: function (name) { remFire({ next: { n: name || 'الظهر', k: 'dhuhr' } }, remMin() || 15); },
+    tick: function () { tick(); },
+    reset: function () { remKey = ''; stop(); }
+  };
 
 
   /* طلب إذن الإشعارات من زرار «اسمح بالإشعارات» في الإعدادات */

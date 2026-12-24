@@ -80,6 +80,8 @@
   });
 
   /* ---------- جلسة المراجعة ---------- */
+  /* المؤقت مشترك بين صفحة المصحف والورد اليومي: نفس الحالة، نفس العدّاد،
+     فأي مكان بيعرض المدة بيعرض نفس الرقم في نفس اللحظة. */
   var rv = { left: 0, total: 0 };
 
   function sessions() {
@@ -97,26 +99,43 @@
   }
   function mmss(sec) {
     var m = Math.floor(sec / 60), s = sec % 60;
-    return A.arNum(m) + ':' + A.pad(s);
+    return A.arNum(m) + ':' + A.arNum(A.pad(s));   /* عربي-هندي زي باقي الصفحة */
   }
+  /* الأرقام تتقبل عربي-هندي أو لاتيني، والنتيجة دايمًا دقايق صحيحة */
+  function toMin(v) {
+    var x = String(v == null ? '' : v).replace(/[\u0660-\u0669]/g, function (c) {
+      return String('٠١٢٣٤٥٦٧٨٩'.indexOf(c));
+    }).replace(/[^\d]/g, '');
+    return x ? Math.max(1, Math.min(180, parseInt(x, 10))) : 0;
+  }
+  var QUICK = [5, 15, 20, 30];
+  function lastMin() { return toMin(S().settings.reviewMin) || 20; }
 
-  function reviewCard() {
-    var h = '<div class="card"><div class="card-h"><h3 style="font-size:15px">' + T('جلسة مراجعة') + '</h3>' +
-      (rv.left > 0 ? '<span class="pill p-mid" id="rvLeft">' + mmss(rv.left) + '</span>' : '<span class="pill p-low">' + T('مؤقت') + '</span>') + '</div>';
+  /* p بادئة الـid: الكارت بيتعرض في المصحف وفي الورد اليومي، والشاشتين
+     موجودين في نفس الصفحة، فلازم كل واحد له id مختلف */
+  function reviewCardHTML(p) {
+    p = p || 'rv';
+    var lm = lastMin();
+    var h = '<div class="card" id="' + p + 'Card"><div class="card-h"><h3 style="font-size:15px">' + T('جلسة مراجعة') + '</h3>' +
+      (rv.left > 0 ? '<span class="pill p-mid" id="' + p + 'Left">' + mmss(rv.left) + '</span>' : '<span class="pill p-low">' + T('مؤقت') + '</span>') + '</div>';
     if (rv.left > 0) {
-      h += '<div style="font-size:30px;font-weight:800;text-align:center;margin:6px 0" id="rvBig">' + mmss(rv.left) + '</div>' +
-        '<div class="bar"><i id="rvBar" style="width:' + (100 * (1 - rv.left / Math.max(1, rv.total))).toFixed(1) + '%"></i></div>' +
+      h += '<div style="font-size:30px;font-weight:800;text-align:center;margin:6px 0" id="' + p + 'Big">' + mmss(rv.left) + '</div>' +
+        '<div class="bar"><i id="' + p + 'Bar" style="width:' + (100 * (1 - rv.left / Math.max(1, rv.total))).toFixed(1) + '%"></i></div>' +
         '<div class="muted" style="font-size:12px;margin-top:8px">' + T('المؤقت شغال. لو خلص الوقت الصوت بيقف لوحده.') + '</div>' +
         '<button class="btn-line" style="width:100%;margin-top:10px;color:#C4574A" data-act="mshReviewStop">' + T('إنهاء الجلسة') + '</button>';
     } else {
       h += '<div class="muted" style="font-size:12.5px;line-height:1.9">' + T('اختار مدة، والوقت بيعدّ بالدقيقة. لما يخلص، التلاوة بتقف لو كانت شغالة.') + '</div>' +
-        '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">' +
-        [5, 10, 15, 25].map(function (m) {
-          return '<button class="btn-line" style="flex:1;padding:9px" data-act="mshReviewStart" data-arg="' + App._.esc(JSON.stringify([m])) + '">' + TF('{m} د', { m: A.arNum(m) }) + '</button>';
-        }).join('') + '</div>';
+        '<div class="chips" style="margin-top:10px">' +
+        QUICK.map(function (m) {
+          return '<button class="chip' + (lm === m ? ' on' : '') + '" data-act="mshReviewStart" data-arg="' + App._.esc(JSON.stringify([m])) + '">' + TF('{m} د', { m: A.arNum(m) }) + '</button>';
+        }).join('') +
+        '<button class="chip" data-act="mshReviewCustom">' + T('مدة مخصصة') + '</button>' +
+        '</div>' +
+        '<div class="muted" style="font-size:11.5px;margin-top:6px">' + TF('آخر مدة اخترتها: {m} دقيقة', { m: A.arNum(lm) }) + '</div>';
     }
     return h + '</div>';
   }
+  App.reviewCardHTML = reviewCardHTML;
 
   function sessionsCard() {
     var arr = sessions(), h = '';
@@ -129,7 +148,7 @@
       for (var i = 0; i < shown.length; i++) {
         var e = shown[i];
         var mins = Math.max(1, Math.round(e.sec / 60));
-        h += '<div class="srow"><span>' + esc(e.d) + ' <span class="muted" dir="ltr">' + esc(e.at || '') + '</span></span>' +
+        h += '<div class="srow"><span>' + esc(A.arDigits(e.d)) + ' <span class="muted" dir="ltr">' + esc(A.arDigits(e.at || '')) + '</span></span>' +
           '<b>' + TF('{n} دقيقة', { n: A.arNum(mins) }) + '</b></div>';
       }
       var total = 0;
@@ -140,7 +159,7 @@
   }
 
   /* ---------- العدّ: الوقت الظاهر بس ---------- */
-  var visSec = 0, rvTimer = null;
+  var visSec = 0;
   function tick() {
     var onMushaf = false;
     try { onMushaf = A.current() === 'mushaf'; } catch (e) {}
@@ -150,12 +169,19 @@
 
     if (rv.left > 0 && visible) {
       rv.left--;
-      var big = document.getElementById('rvBig');
-      if (big) big.textContent = mmss(rv.left);
-      var bar = document.getElementById('rvBar');
-      if (bar) bar.style.width = (100 * (1 - rv.left / Math.max(1, rv.total))).toFixed(1) + '%';
-      var pill = document.getElementById('rvLeft');
-      if (pill) pill.textContent = mmss(rv.left);
+      /* كل عنصر بيعرض المدة بيتحدّث هو نفسه — والشريط العايم ليه id لوحده،
+         عشان ما نكتبش فوق كارت الجلسة نفسه */
+      var set = function (id, val, prop) {
+        var el = document.getElementById(id);
+        if (el) { if (prop === 'w') el.style.width = val; else el.textContent = val; }
+      };
+      var bar = (100 * (1 - rv.left / Math.max(1, rv.total))).toFixed(1) + '%';
+      ['rv', 'rvWird'].forEach(function (p) {
+        set(p + 'Big', mmss(rv.left));
+        set(p + 'Left', mmss(rv.left));
+        set(p + 'Bar', bar, 'w');
+      });
+      set('mshPill', TF('مراجعة {t}', { t: mmss(rv.left) }));
       if (rv.left === 0) {
         try { App.mushafStopAudio(); } catch (e) {}
         logSession('review', rv.total);
@@ -166,19 +192,53 @@
   }
   if (typeof setInterval === 'function') setInterval(tick, 1000);
 
-  App.action('mshReviewStart', function (arg) {
-    var m = +App._.arg1(arg) || 10;
-    rv.total = m * 60;
-    rv.left = m * 60;
-    try { A.toast(TF('بدأت جلسة {m} دقيقة', { m: A.arNum(m) })); } catch (e) {}
+  function startReview(m) {
+    var mins = toMin(m) || lastMin();
+    rv.total = mins * 60;
+    rv.left = mins * 60;
+    try { S().settings.reviewMin = mins; A.save(); } catch (e) {}
+    try { A.toast(TF('بدأت جلسة {m} دقيقة', { m: A.arNum(mins) })); } catch (e) {}
     A.render();
-  });
+  }
+  App.mshReviewStart = startReview;
+  App.mshReview = {
+    left: function () { return rv.left; },
+    total: function () { return rv.total; },
+    start: startReview,
+    mmss: mmss,
+    running: function () { return rv.left > 0; }
+  };
+
+  App.action('mshReviewStart', function (arg) { startReview(+App._.arg1(arg)); });
   App.action('mshReviewStop', function () {
     var spent = rv.total - rv.left;
     rv.left = 0; rv.total = 0;
     logSession('review', spent);
     A.render();
     A.toast(T('قفلت الجلسة'));
+  });
+  /* مدة مخصصة: يكتبها أو يختار من السريع، والاختيار بيتحفظ */
+  App.action('mshReviewCustom', function () {
+    var lm = lastMin();
+    A.openSheet('<h3>' + T('مدة المراجعة') + '</h3>' +
+      '<div class="muted" style="font-size:13px;line-height:1.9;margin-bottom:10px">' + T('اكتب المدة بالدقايق اللي تناسبك (من ١ لـ ١٨٠).') + '</div>' +
+      '<input class="ob-in" id="rvMin" type="text" inputmode="numeric" value="' + A.arNum(lm) + '" aria-label="' + T('الدقايق') + '">' +
+      '<div class="chips" style="margin-top:10px">' +
+      [10, 20, 40, 60].map(function (m) {
+        return '<button class="chip" data-act="rvMinPick" data-arg="' + App._.esc(JSON.stringify([m])) + '">' + TF('{m} د', { m: A.arNum(m) }) + '</button>';
+      }).join('') + '</div>' +
+      '<button class="go" style="width:100%;margin-top:12px" data-act="mshReviewCustomSave">' + T('ابدأ الجلسة') + '</button>');
+  });
+  App.action('rvMinPick', function (arg) {
+    var el = document.getElementById('rvMin');
+    if (el) el.value = A.arNum(+App._.arg1(arg));
+  });
+  App.action('mshReviewCustomSave', function () {
+    var el = document.getElementById('rvMin');
+    var m = toMin(el ? el.value : '');
+    if (!m) { A.toast(T('اكتب مدة صحيحة بالدقايق')); return; }
+    A.closeSheet();
+    startReview(m);
   });
 
   /* ---------- دمج الكروت في شاشة المصحف ---------- */
@@ -188,13 +248,15 @@
     try {
       var el = document.getElementById('s-mushaf');
       if (!el) return;
-      var box = document.getElementById('mshPro');
-      if (box) box.remove();
+      var old = document.getElementById('mshPro');
+      if (old) old.remove();
+      var oldPill = document.getElementById('mshPill');
+      if (oldPill) oldPill.remove();
       if (el.querySelector('.mpage')) {
         /* في وضع الصفحة مفيش كروت، بس المؤقت بيفضل ظاهر كشريط صغير */
         if (rv.left > 0) {
           var pill = document.createElement('div');
-          pill.id = 'mshPro';
+          pill.id = 'mshPill';
           pill.style.cssText = 'position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:60;background:var(--teal,#2A8C70);color:#fff;font-weight:800;font-size:13px;padding:6px 14px;border-radius:20px';
           pill.textContent = TF('مراجعة {t}', { t: mmss(rv.left) });
           document.body.appendChild(pill);
@@ -203,7 +265,7 @@
       }
       var box2 = document.createElement('div');
       box2.id = 'mshPro';
-      box2.innerHTML = reviewCard() + sessionsCard() + '<div style="height:12px"></div>';
+      box2.innerHTML = reviewCardHTML('rv') + sessionsCard() + '<div style="height:12px"></div>';
       el.appendChild(box2);
     } catch (e) {}
   };

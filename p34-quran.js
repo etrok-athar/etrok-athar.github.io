@@ -173,7 +173,7 @@
       '<div class="srow"><span>' + T('الوحدة') + '</span><b>' + T(uName(p.unit)) + '</b></div>' +
       '<div class="srow"><span>' + T('المقدار اليومي') + '</span><b>' + UP(p.unit, p.amount) + '</b></div>' +
       '<div class="srow"><span>' + T('المدة') + '</span><b>' + TF('{n} يوم', { n: A.arNum(p.days) }) + '</b></div>' +
-      '<div class="srow"><span>' + T('البداية') + '</span><b dir="ltr">' + esc(p.start) + '</b></div>' +
+      '<div class="srow"><span>' + T('البداية') + '</span><b dir="ltr">' + esc(A.arDigits(p.start)) + '</b></div>' +
       '<div class="srow"><span>' + T('الإجمالي المخطط') + '</span><b>' + UP(p.unit, p.total) + '</b></div>' +
       '<div class="srow"><span>' + T('خلصت من الخطة') + '</span><b style="color:var(--teal)">' + A.arNum(st.done) + ' / ' + A.arNum(p.total) + '</b></div>' +
       '<div class="bar" style="margin-top:8px"><i style="width:' + (Math.min(1, st.done / Math.max(1, p.total)) * 100).toFixed(0) + '%"></i></div>' +
@@ -189,7 +189,7 @@
       var shown = log.slice(-8).reverse();
       for (var i = 0; i < shown.length; i++) {
         var e = shown[i];
-        h += '<div class="srow" style="align-items:center"><span>' + esc(e.d) + ' <span class="muted" dir="ltr">' + esc(e.at || '') + '</span>' +
+        h += '<div class="srow" style="align-items:center"><span>' + esc(A.arDigits(e.d)) + ' <span class="muted" dir="ltr">' + esc(A.arDigits(e.at || '')) + '</span>' +
           (e.n ? '<div class="muted" style="font-size:11.5px">' + esc(e.n) + '</div>' : '') + '</span>' +
           '<b>' + UP(e.u || p.unit, e.v) + '</b></div>';
       }
@@ -202,6 +202,9 @@
         '<div class="card-h" style="margin-bottom:2px"><h3 style="font-size:15px">' + T('آخر موضع قراءة') + '</h3><span class="pill p-low">' + T('علامة') + '</span></div>' +
         '<div style="font-size:13.5px;font-weight:700">' + A.esc(window.QURAN.s[last.s][0]) + ' · آية ' + A.arNum(last.a + 1) + '</div></div>';
     }
+
+    /* مؤقت المراجعة هنا كمان مش في صفحة المصحف بس (طلب خالد) */
+    if (App.reviewCardHTML) h += App.reviewCardHTML('rvWird');
 
     h += '<div class="card"><div class="card-h"><h3>' + T('نصيحة') + '</h3></div>' +
       '<div class="muted" style="font-size:13.5px;line-height:1.9">' + T('ورد قليل دائم خير من ورد كثير منقطع. تكفي صفحة يوميًا، وقد قال النبي ﷺ قال: «أحب الأعمال إلى الله أدومها وإن قل».') +
@@ -266,7 +269,7 @@
       '<label class="ob-lbl" style="margin-top:10px">' + T('المدة (أيام)') + '</label>' +
       '<input class="ob-in" id="wpD" type="number" inputmode="numeric" min="1" value="' + p.days + '">' +
       '<label class="ob-lbl" style="margin-top:10px">' + T('تاريخ البداية') + '</label>' +
-      '<input class="ob-in" id="wpS" type="text" dir="ltr" value="' + esc(p.start) + '" placeholder="2026-12-24">' +
+      '<input class="ob-in" id="wpS" type="text" dir="ltr" value="' + esc(p.start) + '" placeholder="٢٠٢٦-١٢-٢٤">' +
       '<div class="muted" style="font-size:11.5px;margin-top:8px">' + T('المقدار اليومي بيتحسب من الإجمالي ÷ المدة، وتقدر تعدّله بعد كده بالسحب من الفايت.') + '</div>' +
       '<button class="go" style="margin-top:12px" data-act="wirdPlanSave">' + T('حفظ الخطة') + '</button>');
   });
@@ -275,10 +278,12 @@
     var u = document.getElementById('wpU').value;
     var total = Math.round(+(document.getElementById('wpT').value || 0));
     var d = Math.round(+(document.getElementById('wpD').value || 0));
-    var start = (document.getElementById('wpS').value || '').trim();
+    /* التاريخ ممكن يتكتب بأرقام عربية-هندية زي ما هو معروض في الشاشة */
+    var start = (document.getElementById('wpS').value || '').trim()
+      .replace(/[\u0660-\u0669]/g, function (c) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(c)); });
     if (!(total > 0)) { A.toast(T('الإجمالي لازم يكون أكبر من صفر')); return; }
     if (!(d > 0)) { A.toast(T('المدة لازم تكون يوم على الأقل')); return; }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(start) || isNaN(new Date(start + 'T00:00:00'))) { A.toast(T('التاريخ بالشكل 2026-12-24')); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(start) || isNaN(new Date(start + 'T00:00:00'))) { A.toast(T('التاريخ بالشكل ٢٠٢٦-١٢-٢٤')); return; }
     p.unit = UNITS[u] ? u : 'page';
     p.total = total; p.days = d; p.start = start;
     p.amount = Math.max(1, Math.ceil(total / d));

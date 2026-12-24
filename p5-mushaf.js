@@ -1004,15 +1004,22 @@
       eng.els.push(el);
     }
   }
-  function loadInto(el, s, a, rec) {
+  function loadInto(el, s, a, rec, seek) {
     el._s = s; el._a = a; el._r = rec; el._tok = PB.tok;
     el._headTrimmedFile = null;
+    el._seekTo = seek || 0;
     try { el.muted = false; el.volume = 1; } catch (e) {}
     el._remoteRetry = false;
     var src = urlFor(rec, s, a);
     el.onloadedmetadata = function () {
       var file = el.currentSrc || el.src;
       if (el._headTrimmedFile === file) return;
+      /* بداية آية محددة جوه ملف السورة الكاملة: نضبط الموضع عليها، وما نعملش
+         قصّة مقدمة الملف لأنها بتخلي البداية قبل الآية بلحظة */
+      if (el._seekTo > 0) {
+        try { el.currentTime = el._seekTo; el._headTrimmedFile = file; } catch (e) {}
+        return;
+      }
       if (el.readyState < 1 || !(el.duration > AUDIO_HEAD_TRIM)) return;
       try {
         el.currentTime = AUDIO_HEAD_TRIM;
@@ -1090,14 +1097,14 @@
     playing = false; renderPlayer(); A.render();
     A.toast('تعذّر تحميل التلاوة — تحقّق من اتصالك بالإنترنت');
   }
-  function elementPlay(s, a, rec, mode) {
+  function elementPlay(s, a, rec, mode, seek) {
     /* one stream only: whatever the scheduler had is stopped first, and the
        idle element is silenced so two copies can never overlap */
     schStop();
     engInit();
     for (var i = 0; i < eng.els.length; i++) { try { eng.els[i].pause(); } catch (e) {} }
     eng.cur = 0; eng.tries = 0;
-    loadInto(eng.els[0], s, a, rec);
+    loadInto(eng.els[0], s, a, rec, seek);
     preloadNext(s, a, rec, mode);
     playing = true;
     try { eng.els[0].play(); } catch (e) {}
@@ -1158,12 +1165,22 @@
     lastStart.k = k; lastStart.t = now;
     stopAudio();
     if (isSurahMode(rec)) {
-      /* one file for the whole surah: no ayah to point at, no ayah repeat */
+      /* ملف واحد للسورة. القارئ المؤقّت عنده جدول أوقات، فبنبدأ من بداية الآية
+         المطلوبة نفسها بضبط موضع الملف على بدايتها في الجدول — مفتاح الجدول
+         برقم السورة زي المصحف (s + 1)، مش بترتيبها من صفر. */
       var tmap = timingMap(rec);
-      player = { s: s, a: -1, rec: rec, mode: normMode(mode), off: 0, page: page, surahMode: true, timed: !!tmap };
+      var arr = tmap ? tmap[String(s + 1)] : null;
+      if (tmap && (!arr || !arr.length)) {
+        var rc = RECITERS[rec] || {};
+        var sn = (window.QURAN && window.QURAN.s && window.QURAN.s[s]) ? window.QURAN.s[s][0] : ('رقم ' + (s + 1));
+        A.toast('توقيت الآيات مش متاح لسورة ' + sn + ' عند ' + (rc.short || rc.name || 'القارئ') + '. اختار قارئ آية آية للتلاوة من هنا.');
+        return;
+      }
+      var seek = (arr && a > 0 && arr[a] != null) ? (arr[a] / 1000) : 0;
+      player = { s: s, a: seek ? a : -1, rec: rec, mode: normMode(mode), off: 0, page: page, surahMode: true, timed: !!tmap };
       playing = true;
       savePos();
-      elementPlay(s, 0, rec, 'quran');
+      elementPlay(s, 0, rec, 'quran', seek);
       if (tmap) timedStart();
       return;
     }

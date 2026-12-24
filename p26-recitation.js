@@ -30,6 +30,12 @@
     var r = window.App.RECITERS && window.App.RECITERS[i];
     return !!(r && r.src);
   }
+  /* القارئ اللي ملفه سورة كاملة وعنده جدول أوقات آيات: المصحف نفسه بيقدر
+     ينطّ لبداية الآية، فمانقولش له «مفيش تحديد آية» */
+  function timedRec(i) {
+    var r = window.App.RECITERS && window.App.RECITERS[i];
+    return !!(r && r.timing && window.AYAH_TIMES && window.AYAH_TIMES[r.timing]);
+  }
   function surahOf(src) {
     var m = /(\d{3})\.mp3/.exec(String(src || ''));
     return m ? (+m[1] - 1) : -1;
@@ -119,7 +125,7 @@
     seekTo = null;
     var out = origMushafPlay.apply(this, arguments);
     try {
-      if (asked > 0 && isSurahRec(settings().reciter || 0)) {
+      if (asked > 0 && isSurahRec(settings().reciter || 0) && !timedRec(settings().reciter || 0)) {
         A.toast('القارئ ده ملف سورة كاملة — التشغيل بيبدأ من أول السورة، مفيش تحديد آية عنده');
       }
     } catch (e) {}

@@ -1226,7 +1226,11 @@
     if (name === 'mushaf' && typeof App.mushafOpenLast === 'function') {
       try { App.mushafOpenLast(); } catch (e) {}
     }
-    document.getElementById('fab').style.display = (name === 'tasks' || name === 'goals' || name === 'habits' || name === 'board' || name === 'library' || name === 'expenses') ? 'flex' : 'none';
+    var fabOn = (name === 'tasks' || name === 'goals' || name === 'habits' || name === 'board' || name === 'library' || name === 'expenses');
+    document.getElementById('fab').style.display = fabOn ? 'flex' : 'none';
+    /* الزرار العايم مبيغطّيش آخر عنصر: الشاشة بتاخد مساحة تحته */
+    var scr = document.getElementById('s-' + name);
+    if (scr) scr.style.paddingBottom = fabOn ? '84px' : '';
     renderNav();
     try { translateDom(); } catch (e) {}
     if (uiScroll()[name]) restoreScroll(); else window.scrollTo(0, 0);

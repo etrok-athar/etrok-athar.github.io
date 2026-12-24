@@ -832,6 +832,632 @@ window.I18N_EXTRA = window.I18N_EXTRA || {};
     "tr": "Geçerli kâri everyayah üzerinden ayet ayet okur ve indirmesi uygulamadaki kâri listesinden yapılır. Ayarlardan dosyası tam sure olan bir kâri seç (Fares Abbad veya Mustafa İsmail), sonra surelerini buradan indirebilirsin.",
     "it": "Il recitatore attuale legge versetto per versetto da everyayah e il suo download avviene dalla lista dei recitatori nell'app. Scegli nelle impostazioni un recitatore il cui file è una sura intera (Fares Abbad o Mustafa Ismail), poi puoi scaricare le sue sure qui.",
     "es": "El recitador actual lee versículo a versículo desde everyayah y su descarga se hace desde la lista de recitadores de la app. Elige en los ajustes un recitador cuyo archivo sea una sura completa (Fares Abbad o Mustafa Ismail) y luego podrás descargar sus suras aquí."
-  }
+  },
+
+  /* ---------- الأدعية والصيام والمصروفات ---------- */
+  "التاريخ الهجري من تقويم أم القرى في جهازك عند توفره، وإلا من الحساب الجدولي؛ وقد يختلف يومًا عن رؤية الهلال.": {
+    "en": "The Hijri date comes from Umm al-Qura on your device when available, otherwise from the tabular calculation; it may differ by a day from the moon sighting.",
+    "tr": "Hicri tarih cihazınızda varsa Ümmü'l-Kurâ takviminden, yoksa tablo hesabından gelir; hilal görüşünden bir gün farklı olabilir.",
+    "it": "La data hijri viene da Umm al-Qura sul dispositivo quando disponibile, altrimenti dal calcolo tabellare; può differire di un giorno dall'avvistamento lunare.",
+    "es": "La fecha hijri viene de Umm al-Qura en tu dispositivo cuando está disponible; si no, del cálculo tabular, y puede diferir un día de la visión de la luna."
+  },
+  "ضيف مصروف ثابت (إيجار، اشتراك) وتسجّله بضغطة مرة واحدة كل شهر.": {
+    "en": "Add a fixed expense (rent, subscription) and log it once a month with one tap.",
+    "tr": "Sabit bir gider ekle (kira, abonelik) ve ayda bir tek dokunuşla kaydet.",
+    "it": "Aggiungi una spesa fissa (affitto, abbonamento) e registrala una volta al mese con un tocco.",
+    "es": "Añade un gasto fijo (alquiler, suscripción) y regístralo una vez al mes con un toque."
+  },
+  "أي يوم بتختاره بيفتح لك حالته الحالية الأول قبل ما تغيّرها.": {
+    "en": "Any day you tap shows its current state first, before you change it.",
+    "tr": "Dokunduğun gün, değiştirmeden önce mevcut durumunu gösterir.",
+    "it": "Ogni giorno toccato mostra prima il suo stato attuale.",
+    "es": "Cualquier día que toques muestra primero su estado actual."
+  },
+  "العدّاد بيتعدّل بإيدك؛ الموقع مش بيفترض عدد أيام عليك.": {
+    "en": "You set the counter yourself; the site never assumes a number of days for you.",
+    "tr": "Sayacı kendin ayarlıyorsun; site senin için gün sayısı varsaymaz.",
+    "it": "Imposti tu il contatore; il sito non presume giorni per te.",
+    "es": "Tú ajustas el contador; el sitio no supone días por ti."
+  },
+  "اعمل مجموعة (مثال: أدعية السفر) وضيف فيها أدعيتك.": {
+    "en": "Make a group (e.g. travel duas) and add your duas to it.",
+    "tr": "Bir grup oluştur (örn. yolculuk duaları) ve dualarını ekle.",
+    "it": "Crea un gruppo (es. du'a di viaggio) e aggiungi le tue du'a.",
+    "es": "Crea un grupo (p. ej. du'as de viaje) y añade tus du'as."
+  },
+  "المجموعة فاضية. افتح دعاء واضغط «ضيف لمجموعة».": {
+    "en": "The group is empty. Open a dua and tap “Add to group”.",
+    "tr": "Grup boş. Bir dua aç ve “Gruba ekle”ye dokun.",
+    "it": "Il gruppo è vuoto. Apri una du'a e tocca “Aggiungi al gruppo”.",
+    "es": "El grupo está vacío. Abre una du'a y toca “Añadir al grupo”."
+  },
+  "الموقف (تقدر تختار أكتر من واحد)": {
+    "en": "Situation (you can pick more than one)",
+    "tr": "Durum (birden fazla seçebilirsin)",
+    "it": "Situazione (puoi sceglierne più di una)",
+    "es": "Situación (puedes elegir más de una)"
+  },
+  "تنبيه: تجاوزت ميزانية الشهر": {
+    "en": "Warning: you went over the month's budget",
+    "tr": "Uyarı: ayın bütçesini aştın",
+    "it": "Attenzione: hai superato il budget del mese",
+    "es": "Aviso: has superado el presupuesto del mes"
+  },
+  "صمت تطوّعًا (هذا الشهر)": {
+    "en": "Voluntary fasts (this month)",
+    "tr": "Nafile oruç (bu ay)",
+    "it": "Digiuni volontari (questo mese)",
+    "es": "Ayunos voluntarios (este mes)"
+  },
+  "صمت تطوّعًا (الإجمالي)": {
+    "en": "Voluntary fasts (total)",
+    "tr": "Nafile oruç (toplam)",
+    "it": "Digiuni volontari (totale)",
+    "es": "Ayunos voluntarios (total)"
+  },
+  "مفيش أدعية بالموقف ده.": {
+    "en": "No duas with this situation.",
+    "tr": "Bu durumda dua yok.",
+    "it": "Nessuna du'a con questa situazione.",
+    "es": "Ninguna du'a con esta situación."
+  },
+  "يوم الاستحقاق في الشهر": {
+    "en": "Due day of the month",
+    "tr": "Ayın vade günü",
+    "it": "Giorno di scadenza nel mese",
+    "es": "Día de vencimiento del mes"
+  },
+  "حدّد ميزانية الشهر تحت": {
+    "en": "Set the month's budget below",
+    "tr": "Ayın bütçesini aşağıda belirle",
+    "it": "Imposta il budget del mese sotto",
+    "es": "Fija el presupuesto del mes abajo"
+  },
+  "المعدّل اليومي المسموح": {
+    "en": "Allowed daily average",
+    "tr": "Günlük izin verilen ortalama",
+    "it": "Media giornaliera consentita",
+    "es": "Media diaria permitida"
+  },
+  "كمّل الجلسة ({a}/{b})": {
+    "en": "Resume session ({a}/{b})",
+    "tr": "Oturuma devam ({a}/{b})",
+    "it": "Riprendi sessione ({a}/{b})",
+    "es": "Continuar sesión ({a}/{b})"
+  },
+  "أيام القضاء المُدخلة": {
+    "en": "Qada days entered",
+    "tr": "Girilen kaza günleri",
+    "it": "Giorni di qada inseriti",
+    "es": "Días de qada introducidos"
+  },
+  "مفيش أدعية في الجلسة": {
+    "en": "No duas in the session",
+    "tr": "Oturumda dua yok",
+    "it": "Nessuna du'a nella sessione",
+    "es": "No hay du'as en la sesión"
+  },
+  "تجاوزت الميزانية بـ": {
+    "en": "Over budget by",
+    "tr": "Bütçe aşımı",
+    "it": "Superato il budget di",
+    "es": "Superado el presupuesto en"
+  },
+  "متبقٍّ من الميزانية": {
+    "en": "Left from the budget",
+    "tr": "Bütçeden kalan",
+    "it": "Rimasto dal budget",
+    "es": "Queda del presupuesto"
+  },
+  "ابدأ جلسة للمجموعة": {
+    "en": "Start a session for the group",
+    "tr": "Grup için oturum başlat",
+    "it": "Avvia una sessione per il gruppo",
+    "es": "Iniciar sesión para el grupo"
+  },
+  "ميزانية التصنيفات": {
+    "en": "Category budgets",
+    "tr": "Kategori bütçeleri",
+    "it": "Budget per categoria",
+    "es": "Presupuestos por categoría"
+  },
+  "مثال: أدعية السفر": {
+    "en": "e.g. travel duas",
+    "tr": "örn. yolculuk duaları",
+    "it": "es. du'a di viaggio",
+    "es": "p. ej. du'as de viaje"
+  },
+  "اعمل مجموعة الأول": {
+    "en": "Create a group first",
+    "tr": "Önce bir grup oluştur",
+    "it": "Crea prima un gruppo",
+    "es": "Crea primero un grupo"
+  },
+  "اكتب عنوان للدعاء": {
+    "en": "Write a title for the dua",
+    "tr": "Dua için bir başlık yaz",
+    "it": "Scrivi un titolo per la du'a",
+    "es": "Escribe un título para la du'a"
+  },
+  "مفيش أدعية محفوظة": {
+    "en": "No saved duas",
+    "tr": "Kayıtlı dua yok",
+    "it": "Nessuna du'a salvata",
+    "es": "No hay du'as guardadas"
+  },
+  "مفيش أيام قريبة.": {
+    "en": "No nearby days.",
+    "tr": "Yakında gün yok.",
+    "it": "Nessun giorno vicino.",
+    "es": "No hay días cercanos."
+  },
+  "اتسجّل الشهر ده": {
+    "en": "Already logged this month",
+    "tr": "Bu ay kaydedildi",
+    "it": "Già registrato questo mese",
+    "es": "Ya registrado este mes"
+  },
+  "دعاء {a} من {b}": {
+    "en": "Dua {a} of {b}",
+    "tr": "Dua {a} / {b}",
+    "it": "Du'a {a} di {b}",
+    "es": "Du'a {a} de {b}"
+  },
+  "ابدأ جلسة أدعية": {
+    "en": "Start a dua session",
+    "tr": "Dua oturumu başlat",
+    "it": "Avvia una sessione di du'a",
+    "es": "Iniciar sesión de du'as"
+  },
+  "معاملات متكررة": {
+    "en": "Recurring transactions",
+    "tr": "Tekrarlayan işlemler",
+    "it": "Transazioni ricorrenti",
+    "es": "Transacciones recurrentes"
+  },
+  "اكتب نص الدعاء": {
+    "en": "Write the dua text",
+    "tr": "Dua metnini yaz",
+    "it": "Scrivi il testo della du'a",
+    "es": "Escribe el texto de la du'a"
+  },
+  "اتضاف للمجموعة": {
+    "en": "Added to the group",
+    "tr": "Gruba eklendi",
+    "it": "Aggiunto al gruppo",
+    "es": "Añadido al grupo"
+  },
+  "المجموعة فاضية": {
+    "en": "The group is empty",
+    "tr": "Grup boş",
+    "it": "Il gruppo è vuoto",
+    "es": "El grupo está vacío"
+  },
+  "{n} دعاء محفوظ": {
+    "en": "{n} saved duas",
+    "tr": "{n} kayıtlı dua",
+    "it": "{n} du'a salvate",
+    "es": "{n} du'as guardadas"
+  },
+  "مثال: الإيجار": {
+    "en": "e.g. rent",
+    "tr": "örn. kira",
+    "it": "es. affitto",
+    "es": "p. ej. alquiler"
+  },
+  "مسجّل حاليًا:": {
+    "en": "Currently logged:",
+    "tr": "Şu an kayıtlı:",
+    "it": "Attualmente registrato:",
+    "es": "Registrado ahora:"
+  },
+  "اتمسح التسجيل": {
+    "en": "Entry removed",
+    "tr": "Kayıt silindi",
+    "it": "Voce rimossa",
+    "es": "Registro borrado"
+  },
+  "عنوان الدعاء…": {
+    "en": "Dua title…",
+    "tr": "Dua başlığı…",
+    "it": "Titolo della du'a…",
+    "es": "Título de la du'a…"
+  },
+  "فيمَ أُنفِق؟": {
+    "en": "What was it for?",
+    "tr": "Ne için?",
+    "it": "Per cosa?",
+    "es": "¿Para qué?"
+  },
+  "مواقف الدعاء": {
+    "en": "Dua situations",
+    "tr": "Dua durumları",
+    "it": "Situazioni della du'a",
+    "es": "Situaciones de la du'a"
+  },
+  "جلسة الأدعية": {
+    "en": "Dua session",
+    "tr": "Dua oturumu",
+    "it": "Sessione di du'a",
+    "es": "Sesión de du'as"
+  },
+  "مسجّلة قضاءً": {
+    "en": "Logged as qada",
+    "tr": "Kaza olarak kayıtlı",
+    "it": "Registrati come qada",
+    "es": "Registrados como qada"
+  },
+  "اتحفظ الدعاء": {
+    "en": "Dua saved",
+    "tr": "Dua kaydedildi",
+    "it": "Du'a salvata",
+    "es": "Du'a guardada"
+  },
+  "سجّل المستحق": {
+    "en": "Log the due",
+    "tr": "Vadesi geleni kaydet",
+    "it": "Registra la scadenza",
+    "es": "Registrar lo vencido"
+  },
+  "اتشال الدعاء": {
+    "en": "Dua deleted",
+    "tr": "Dua silindi",
+    "it": "Du'a eliminata",
+    "es": "Du'a eliminada"
+  },
+  "امسح التسجيل": {
+    "en": "Clear the entry",
+    "tr": "Kaydı sil",
+    "it": "Cancella la voce",
+    "es": "Borrar el registro"
+  },
+  "اكتب الدعاء…": {
+    "en": "Write the dua…",
+    "tr": "Duayı yaz…",
+    "it": "Scrivi la du'a…",
+    "es": "Escribe la du'a…"
+  },
+  "صمت تطوّعًا": {
+    "en": "Fasted voluntarily",
+    "tr": "Nafile oruç tuttum",
+    "it": "Digiunato volontariamente",
+    "es": "Ayuné voluntariamente"
+  },
+  "رصيد القضاء": {
+    "en": "Qada balance",
+    "tr": "Kaza bakiyesi",
+    "it": "Saldo del qada",
+    "es": "Saldo del qada"
+  },
+  "ضيف لمجموعة": {
+    "en": "Add to a group",
+    "tr": "Gruba ekle",
+    "it": "Aggiungi a un gruppo",
+    "es": "Añadir a un grupo"
+  },
+  "خلصت الجلسة": {
+    "en": "Session finished",
+    "tr": "Oturum bitti",
+    "it": "Sessione finita",
+    "es": "Sesión terminada"
+  },
+  "مصروف متكرر": {
+    "en": "Recurring expense",
+    "tr": "Tekrarlayan gider",
+    "it": "Spesa ricorrente",
+    "es": "Gasto recurrente"
+  },
+  "اتسجّل: {x}": {
+    "en": "Logged: {x}",
+    "tr": "Kaydedildi: {x}",
+    "it": "Registrato: {x}",
+    "es": "Registrado: {x}"
+  },
+  "اكتب المبلغ": {
+    "en": "Enter the amount",
+    "tr": "Tutarı gir",
+    "it": "Inserisci l'importo",
+    "es": "Escribe el importe"
+  },
+  "طريقة الدفع": {
+    "en": "Payment method",
+    "tr": "Ödeme yöntemi",
+    "it": "Metodo di pagamento",
+    "es": "Método de pago"
+  },
+  "ست من شوال": {
+    "en": "Six of Shawwal",
+    "tr": "Şevval'in altı günü",
+    "it": "Sei di Shawwal",
+    "es": "Seis de Shawwal"
+  },
+  "تم التسجيل": {
+    "en": "Saved",
+    "tr": "Kaydedildi",
+    "it": "Registrato",
+    "es": "Registrado"
+  },
+  "اتسجّل {n}": {
+    "en": "{n} logged",
+    "tr": "{n} kaydedildi",
+    "it": "{n} registrato",
+    "es": "{n} registrado"
+  },
+  "مصروف جديد": {
+    "en": "New expense",
+    "tr": "Yeni gider",
+    "it": "Nuova spesa",
+    "es": "Gasto nuevo"
+  },
+  "تجاوزت حد": {
+    "en": "Over the limit by",
+    "tr": "Sınır aşımı",
+    "it": "Superato il limite di",
+    "es": "Superado el límite en"
+  },
+  "آخر تسجيل": {
+    "en": "Last entry",
+    "tr": "Son kayıt",
+    "it": "Ultima voce",
+    "es": "Último registro"
+  },
+  "{n} عملية": {
+    "en": "{n} entries",
+    "tr": "{n} işlem",
+    "it": "{n} voci",
+    "es": "{n} movimientos"
+  },
+  "صمت قضاءً": {
+    "en": "Fasted as qada",
+    "tr": "Kaza orucu tuttum",
+    "it": "Digiunato come qada",
+    "es": "Ayuné como qada"
+  },
+  "يوم عرفة": {
+    "en": "Day of Arafah",
+    "tr": "Arefe günü",
+    "it": "Giorno di Arafah",
+    "es": "Día de Arafah"
+  },
+  "مجموعاتي": {
+    "en": "My groups",
+    "tr": "Gruplarım",
+    "it": "I miei gruppi",
+    "es": "Mis grupos"
+  },
+  "اكتب اسم": {
+    "en": "Write a name",
+    "tr": "Bir ad yaz",
+    "it": "Scrivi un nome",
+    "es": "Escribe un nombre"
+  },
+  "استخارة": {
+    "en": "Istikhara",
+    "tr": "İstihare",
+    "it": "Istikhara",
+    "es": "Istijara"
+  },
+  "التاريخ": {
+    "en": "Date",
+    "tr": "Tarih",
+    "it": "Data",
+    "es": "Fecha"
+  },
+  "المواقف": {
+    "en": "Situations",
+    "tr": "Durumlar",
+    "it": "Situazioni",
+    "es": "Situaciones"
+  },
+  "طلب علم": {
+    "en": "Seeking knowledge",
+    "tr": "İlim talebi",
+    "it": "Ricerca del sapere",
+    "es": "Búsqueda de conocimiento"
+  },
+  "يوم {d}": {
+    "en": "day {d}",
+    "tr": "gün {d}",
+    "it": "giorno {d}",
+    "es": "día {d}"
+  },
+  "عاشوراء": {
+    "en": "Ashura",
+    "tr": "Aşure",
+    "it": "Ashura",
+    "es": "Ashura"
+  },
+  "مواصلات": {
+    "en": "Transport",
+    "tr": "Ulaşım",
+    "it": "Trasporti",
+    "es": "Transporte"
+  },
+  "التصنيف": {
+    "en": "Category",
+    "tr": "Kategori",
+    "it": "Categoria",
+    "es": "Categoría"
+  },
+  "+ متكرر": {
+    "en": "+ Recurring",
+    "tr": "+ Tekrarlayan",
+    "it": "+ Ricorrente",
+    "es": "+ Recurrente"
+  },
+  "المبلغ": {
+    "en": "Amount",
+    "tr": "Tutar",
+    "it": "Importo",
+    "es": "Importe"
+  },
+  "السابق": {
+    "en": "Previous",
+    "tr": "Önceki",
+    "it": "Precedente",
+    "es": "Anterior"
+  },
+  "لا شيء": {
+    "en": "Nothing",
+    "tr": "Hiçbiri",
+    "it": "Niente",
+    "es": "Nada"
+  },
+  "اتسجّل": {
+    "en": "Logged",
+    "tr": "Kaydedildi",
+    "it": "Registrato",
+    "es": "Registrado"
+  },
+  "تحويل": {
+    "en": "Transfer",
+    "tr": "Havale",
+    "it": "Bonifico",
+    "es": "Transferencia"
+  },
+  "اتحفظ": {
+    "en": "Saved",
+    "tr": "Kaydedildi",
+    "it": "Salvato",
+    "es": "Guardado"
+  },
+  "بطاقة": {
+    "en": "Card",
+    "tr": "Kart",
+    "it": "Carta",
+    "es": "Tarjeta"
+  },
+  "إنهاء": {
+    "en": "End",
+    "tr": "Bitir",
+    "it": "Termina",
+    "es": "Terminar"
+  },
+  "موجود": {
+    "en": "already there",
+    "tr": "zaten var",
+    "it": "già presente",
+    "es": "ya está"
+  },
+  "اتحذف": {
+    "en": "Deleted",
+    "tr": "Silindi",
+    "it": "Eliminato",
+    "es": "Eliminado"
+  },
+  "تطوّع": {
+    "en": "Voluntary",
+    "tr": "Nafile",
+    "it": "Volontario",
+    "es": "Voluntario"
+  },
+  "متبقي": {
+    "en": "left",
+    "tr": "kalan",
+    "it": "rimasti",
+    "es": "restantes"
+  },
+  "محفظة": {
+    "en": "Wallet",
+    "tr": "Cüzdan",
+    "it": "Portafoglio",
+    "es": "Monedero"
+  },
+  "تاني": {
+    "en": "Other",
+    "tr": "Diğer",
+    "it": "Altro",
+    "es": "Otro"
+  },
+  "رجوع": {
+    "en": "Back",
+    "tr": "Geri",
+    "it": "Indietro",
+    "es": "Atrás"
+  },
+  "تم ✓": {
+    "en": "Done ✓",
+    "tr": "Tamam ✓",
+    "it": "Fatto ✓",
+    "es": "Hecho ✓"
+  },
+  "جلسة": {
+    "en": "Session",
+    "tr": "Oturum",
+    "it": "Sessione",
+    "es": "Sesión"
+  },
+  "منزل": {
+    "en": "Home",
+    "tr": "Ev",
+    "it": "Casa",
+    "es": "Casa"
+  },
+  "أخرى": {
+    "en": "Other",
+    "tr": "Diğer",
+    "it": "Altro",
+    "es": "Otra"
+  },
+  "شهري": {
+    "en": "Monthly",
+    "tr": "Aylık",
+    "it": "Mensile",
+    "es": "Mensual"
+  },
+  "ج.م": {
+    "en": "EGP",
+    "tr": "EGP",
+    "it": "EGP",
+    "es": "EGP"
+  },
+  "عمل": {
+    "en": "Work",
+    "tr": "İş",
+    "it": "Lavoro",
+    "es": "Trabajo"
+  },
+  "أكل": {
+    "en": "Food",
+    "tr": "Yemek",
+    "it": "Cibo",
+    "es": "Comida"
+  },
+  "بيت": {
+    "en": "Home",
+    "tr": "Ev",
+    "it": "Casa",
+    "es": "Casa"
+  },
+  "كرب": {
+    "en": "Distress",
+    "tr": "Sıkıntı",
+    "it": "Angoscia",
+    "es": "Angustia"
+  },
+  "كاش": {
+    "en": "Cash",
+    "tr": "Nakit",
+    "it": "Contanti",
+    "es": "Efectivo"
+  },
+  "شغل": {
+    "en": "Work",
+    "tr": "İş",
+    "it": "Lavoro",
+    "es": "Trabajo"
+  },
+  "سفر": {
+    "en": "Travel",
+    "tr": "Yolculuk",
+    "it": "Viaggio",
+    "es": "Viaje"
+  },
+  "مرض": {
+    "en": "Illness",
+    "tr": "Hastalık",
+    "it": "Malattia",
+    "es": "Enfermedad"
+  },
 
 });

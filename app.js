@@ -1159,6 +1159,14 @@
   window.App = App;
   App.go = go; App.openSheet = openSheet; App.closeSheet = closeSheet; App.toast = toast;
   App.backdropClose = backdropClose;
+  /* حالة فاضية موحّدة: عنوان + سطر + زرار فعل (بيستخدم الترجمة) */
+  function emptyAct(title, sub, btn, action) {
+    return '<div class="empty empty-act">' + t(title) +
+      (sub ? '<br>' + t(sub) : '') +
+      (btn ? '<br><button class="ea-b" onclick="' + action + '">' + t(btn) + '</button>' : '') + '</div>';
+  }
+  App.emptyAct = emptyAct;
+
   App.state = function () { return state; };
   App.save = save; App.render = render; App.fab = function () {};
 
@@ -1580,6 +1588,7 @@
 
   /* expose internals used by later parts */
   App._ = {
+    emptyAct: emptyAct,
     state: function () { return state; }, setState: function (s) { state = s; },
     defaults: defaults, applyState: function (n) { state = n; save(); },
     save: save, id: id, ymd: ymd, today: today, addDays: addDays, dateLabel: dateLabel, arNum: arNum,
@@ -1711,7 +1720,7 @@
     var s = S();
     var list = s.tasks.filter(function (t) { return t.d === 'today'; }).slice(0, 4);
     var h = '<div class="card"><div class="card-h"><h3>مهام اليوم</h3><a onclick="App.go(\'tasks\')">عرض الكل</a></div>';
-    if (!list.length) h += '<div class="empty">لا توجد مهام اليوم.<br>اضغط + لإضافة مهمة.</div>';
+    if (!list.length) h += App.emptyAct('لا توجد مهام اليوم.', '', 'إضافة مهمة', "App.go('tasks')");
     for (var i = 0; i < list.length; i++) h += App._.taskRow(list[i], true);
     return h + '</div>';
   }
@@ -1915,7 +1924,9 @@
       body += '</div>';
     }
     if (!body) {
-      body = '<div class="card"><div class="empty">' + (sq || tagFilter ? 'لم يُعثر على نتائج لهذا البحث.<br>جرّب كلمة أخرى أو أزِل عامل التصفية.' : 'لا توجد مهام هنا.<br>اضغط + لإضافة مهمة.') + '</div></div>';
+      body = '<div class="card">' + (sq || tagFilter
+        ? App.emptyAct('لم يُعثر على نتائج لهذا البحث.', 'جرّب كلمة أخرى أو أزِل عامل التصفية.')
+        : App.emptyAct('لا توجد مهام هنا.', '', 'إضافة مهمة', 'App.fab()')) + '</div>';
     }
 
     el.innerHTML =
@@ -2135,7 +2146,7 @@
     var h = '<div class="hdr"><div><div class="sub">' + A.arNum(s.goals.length) + ' أهداف قيد الإنجاز</div><h1>أهدافي</h1></div>' +
       '<div class="round-btn">' + A.IC.target + '</div></div>';
     if (!s.goals.length) {
-      h += '<div class="card"><div class="empty">لا توجد أهداف بعد.<br>اضغط + لإضافة هدف، ثم قسّمه إلى خطوات صغيرة.</div></div>';
+      h += '<div class="card">' + App.emptyAct('لا توجد أهداف بعد.', 'اضغط + لإضافة هدف، ثم قسّمه إلى خطوات صغيرة.', 'إضافة هدف', 'App.fab()') + '</div>';
     }
     for (var i = 0; i < s.goals.length; i++) {
       var g = s.goals[i];

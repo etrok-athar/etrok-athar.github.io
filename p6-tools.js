@@ -72,7 +72,7 @@
       '<div class="round-btn">' + A.IC.flame + '</div></div>';
 
     if (!s.habits.length) {
-      h += '<div class="card"><div class="empty">لا توجد عادات بعد.<br>اضغط + لإضافة عادة مثل «قرآن» أو «رياضة».</div></div>';
+      h += '<div class="card">' + A.emptyAct('لا توجد عادات بعد.', 'اضغط + لإضافة عادة مثل «قرآن» أو «رياضة».', 'إضافة عادة', 'App.fab()') + '</div>';
     }
 
     for (var i = 0; i < s.habits.length; i++) {
@@ -415,7 +415,7 @@
           '<button class="btn-line" style="padding:8px 12px;font-size:13px" onclick="App.boardDelete(' + i + ')">حذف</button>' +
         '</div></div>';
     }
-    if (!body) body = '<div class="card"><div class="empty">لا توجد عناصر هنا.<br>اضغط + لإضافة فكرة فيديو.</div></div>';
+    if (!body) body = '<div class="card">' + A.emptyAct('لا توجد عناصر هنا.', 'اضغط + لإضافة فكرة فيديو.', 'إضافة فكرة', 'App.fab()') + '</div>';
 
     document.getElementById('s-board').innerHTML =
       '<div class="hdr"><div><div class="sub">' + A.arNum(s.board.length) + ' فكرة · من الفكرة للنشر</div><h1>لوحة المحتوى</h1></div>' +

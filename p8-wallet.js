@@ -66,7 +66,7 @@
           '<button class="btn-line" style="padding:8px 12px;font-size:13px" onclick="App.bookDelete(' + i + ')">حذف</button>' +
         '</div></div>';
     }
-    if (!body) body = '<div class="card"><div class="empty">لا توجد كتب في هذا القسم.<br>اضغط + لإضافة كتاب.</div></div>';
+    if (!body) body = '<div class="card">' + A.emptyAct('لا توجد كتب في هذا القسم.', 'اضغط + لإضافة كتاب.', 'إضافة كتاب', 'App.fab()') + '</div>';
 
     document.getElementById('s-library').innerHTML =
       '<div class="hdr"><div><div class="sub">' + A.arNum(all.length) + ' كتاب · أقرأ الآن ' + A.arNum(reading) + ' · أُنجز ' + A.arNum(done) + '</div><h1>المكتبة</h1></div>' +
@@ -288,7 +288,7 @@
         '<button class="task-more" onclick="App.expDelete(' + j + ')" aria-label="حذف">×</button>' +
         '</div>';
     }
-    if (!rows) rows = '<div class="empty">لا توجد مصروفات في هذا الشهر.<br>اضغط + لتسجيل أول مصروف.</div>';
+    if (!rows) rows = A.emptyAct('لا توجد مصروفات في هذا الشهر.', 'اضغط + لتسجيل أول مصروف.', 'تسجيل مصروف', 'App.fab()');
 
     document.getElementById('s-expenses').innerHTML =
       '<div class="hdr"><div><div class="sub">' + A.arNum(ex.length) + ' عملية · ' + A.esc(arMonth(vm)) + '</div><h1>المصروفات</h1></div>' +

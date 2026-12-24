@@ -21,7 +21,7 @@
         '<div class="muted" style="font-size:13px;line-height:1.8">' +
         A.esc(String(x.body || '').slice(0, 90)) + (String(x.body || '').length > 90 ? '…' : '') + '</div></div>';
     }
-    if (!body) body = '<div class="card"><div class="empty">مفيش أدعية محفوظة بعد.<br>اضغط «دعاء جديد» واكتب دعاءك.</div></div>';
+    if (!body) body = '<div class="card">' + A.emptyAct('مفيش أدعية محفوظة بعد.', 'اضغط «دعاء جديد» واكتب دعاءك.', 'دعاء جديد', 'App.duaNew()') + '</div>';
 
     document.getElementById('s-duas').innerHTML =
       '<div class="hdr"><div><div class="sub">' + A.arNum(d.length) + ' دعاء محفوظ</div><h1>أدعيتي</h1></div>' +

@@ -1638,3 +1638,55 @@ html[dir="ltr"] .search{padding-right:78px}
 /* LTR: مساحة زيادة تحت آخر كارت عشان الزرار العايم يعدّي جنب المحتوى مش فوقه */
 html[dir="ltr"] #app{padding-bottom:110px}
 html[dir="ltr"] .screen{padding-bottom:120px}
+
+/* ================= نظام التصميم الموحّد (توكنز) ================= */
+:root{
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px; --sp-7:32px;
+  --r-xs:8px; --r-sm:12px; --r-md:16px; --r-lg:22px; --r-xl:28px; --r-pill:999px;
+  --fs-xs:11px; --fs-sm:12.5px; --fs-md:14px; --fs-lg:16.5px; --fs-xl:20px; --fs-2xl:24px;
+  --sh-1:0 1px 2px rgba(23,36,31,.05);
+  --sh-2:0 6px 18px rgba(23,36,31,.06);
+  --sh-3:0 14px 34px rgba(23,36,31,.10);
+  --ease:cubic-bezier(.22,.61,.36,1);
+  --dur:180ms;
+  --tap:44px;
+}
+/* الحواف والتباعد والظل من التوكنز */
+.card{border-radius:var(--r-lg);padding:var(--sp-4);box-shadow:var(--sh-2)}
+.card-h{margin-bottom:var(--sp-3)}
+.card-h h3{font-size:var(--fs-lg)}
+.hdr{padding:var(--sp-4) var(--sp-4) var(--sp-3)}
+.pill{border-radius:var(--r-pill);padding:3px 9px;font-size:var(--fs-xs)}
+.task{padding:var(--sp-2) 0;transition:background var(--dur) var(--ease)}
+.task:active{background:var(--soft)}
+.dhikr-card{border-radius:var(--r-lg);padding:var(--sp-4);box-shadow:var(--sh-2)}
+.sheet{border-radius:var(--r-xl) var(--r-xl) 0 0}
+/* ضغطات وأزرار */
+.btn-teal,.btn-line{transition:transform var(--dur) var(--ease),box-shadow var(--dur) var(--ease),background var(--dur) var(--ease)}
+.btn-teal:active,.btn-line:active{transform:scale(.97)}
+.tile{transition:transform var(--dur) var(--ease),box-shadow var(--dur) var(--ease)}
+.tile:active{transform:scale(.985)}
+button{min-height:var(--tap)}
+.nav button,.nav .nico{min-height:0}
+/* انتقال بين الشاشات */
+.screen{animation:scrIn var(--dur) var(--ease)}
+@keyframes scrIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* وصولية: تركيز واضح */
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:var(--r-sm)}
+/* حالة فاضية موحّدة: أيقونة + نص */
+.empty{text-align:center;color:var(--muted);font-size:var(--fs-sm);padding:var(--sp-6) var(--sp-3);line-height:1.9}
+.empty::before{
+  content:"";display:block;width:46px;height:46px;margin:0 auto var(--sp-3);border-radius:var(--r-md);
+  background:var(--teal-tint) no-repeat center/22px 22px;
+  background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232A8C70' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5 12 4l9 4.5-9 4.5-9-4.5Z'/%3E%3Cpath d='M3 8.5V16l9 4.5V13'/%3E%3Cpath d='M21 8.5V16l-9 4.5'/%3E%3C/svg%3E");
+}
+/* حالة فاضية بزرار فعل */
+.empty-act .ea-b{margin-top:var(--sp-3);display:inline-flex;align-items:center;gap:6px;border:0;cursor:pointer;
+  background:var(--teal);color:#fff;font-family:inherit;font-weight:800;font-size:var(--fs-sm);
+  padding:10px 18px;border-radius:var(--r-pill);box-shadow:0 6px 14px rgba(42,140,112,.22)}
+.empty-act .ea-b:active{transform:scale(.97)}
+/* هيكل تحميل */
+.skel{background:linear-gradient(90deg,var(--soft) 25%,#fff 50%,var(--soft) 75%);background-size:200% 100%;
+  animation:skel 1.2s var(--ease) infinite;border-radius:var(--r-sm);height:14px;margin:8px 0}
+@keyframes skel{0%{background-position:100% 0}100%{background-position:-100% 0}}
+@media (prefers-reduced-motion:reduce){.screen{animation:none}.skel{animation:none}*{transition:none!important}}

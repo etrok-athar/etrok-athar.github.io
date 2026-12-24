@@ -1143,7 +1143,7 @@
     cardSound.attach();
     startCountdown();
     fitLoc();
-    try { translateDom(); } catch (e) {}
+    try { translateDom(); } catch (e) { window.__trErr = String(e && e.stack || e); }
     /* شاشات بتبني محتواها بعد الرسم بميكروتاسك — بنترجم تاني بعد لحظة */
     if (!isRtl()) {
       setTimeout(function () { try { translateDom(); } catch (e) {} }, 150);
@@ -1192,8 +1192,9 @@
   function numSkeletons(L) {
     var D = (window.I18N || {})[L] || {};
     function tr(x) { return D[x] || x; }
+    function wd(x) { return (LTR_WORDS[L] || {})[x] || D[x] || x; }
     var T = {
-    en: { adh: function (m, t) { return t(m[1]) + ' adhkar · ' + m[2] + ' of ' + m[3] + ' done'; },
+    en: { left: function (n, w) { return n + ' ' + w + ' left'; }, adh: function (m, t) { return t(m[1]) + ' adhkar · ' + m[2] + ' of ' + m[3] + ' done'; },
             dhikr: function (m) { return 'Dhikr ' + m[1] + ' of ' + m[2]; },
             steps: function (m) { return 'Steps (' + m[1] + ' of ' + m[2] + ')'; },
             of: function (m) { return 'of ' + m[1]; },
@@ -1210,7 +1211,7 @@
             budgetLeft: function (m) { return m[1] + ' EGP left of the budget'; },
             budgetOver: function (m) { return 'Over budget by ' + m[1] + ' EGP'; },
             perDay: function (m) { return 'You can spend ' + m[1] + ' EGP a day for the rest of the month'; } },
-    tr: { adh: function (m, t) { return t(m[1]) + ' zikirleri · ' + m[2] + ' / ' + m[3]; },
+    tr: { left: function (n, w) { return n + ' ' + w + ' kaldı'; }, adh: function (m, t) { return t(m[1]) + ' zikirleri · ' + m[2] + ' / ' + m[3]; },
             dhikr: function (m) { return 'Zikir ' + m[1] + ' / ' + m[2]; },
             steps: function (m) { return 'Adımlar (' + m[1] + ' / ' + m[2] + ')'; },
             of: function (m) { return '/ ' + m[1]; },
@@ -1227,7 +1228,7 @@
             budgetLeft: function (m) { return 'Bütçeden ' + m[1] + ' EGP kaldı'; },
             budgetOver: function (m) { return 'Bütçe ' + m[1] + ' EGP aşıldı'; },
             perDay: function (m) { return 'Ayın kalanında günde ' + m[1] + ' EGP harcayabilirsin'; } },
-    it: { adh: function (m, t) { return 'adhkar ' + t(m[1]) + ' · ' + m[2] + ' di ' + m[3]; },
+    it: { left: function (n, w) { return n + ' ' + w + ' rimasti'; }, adh: function (m, t) { return 'adhkar ' + t(m[1]) + ' · ' + m[2] + ' di ' + m[3]; },
             dhikr: function (m) { return 'Dhikr ' + m[1] + ' di ' + m[2]; },
             steps: function (m) { return 'Passi (' + m[1] + ' di ' + m[2] + ')'; },
             of: function (m) { return 'di ' + m[1]; },
@@ -1239,12 +1240,12 @@
             streak: function (m) { return m[1] + ' giorni di fila'; },
             est: function (m) { return 'circa dalle ' + m[1] + ' alle ' + m[2]; },
             monthOps: function (m) { return m[1] + ' voci · ' + ((LTR_WORDS.it || {})[String(m[2]).replace(/\s*\d+$/, '').trim()] || m[2]); },
-            saved: function (m, tr) { return m[1] + ' ' + tr(m[2]) + ' salvati'; },
+            saved: function (m) { return m[1] + ' ' + wd(m[2]) + ' salvati'; },
             adhSummary: function (m) { return m[1] + ' di ' + m[2] + ' adhkar nei quattro momenti del giorno'; },
             budgetLeft: function (m) { return m[1] + ' EGP rimasti nel budget'; },
             budgetOver: function (m) { return 'Budget superato di ' + m[1] + ' EGP'; },
             perDay: function (m) { return 'Puoi spendere ' + m[1] + ' EGP al giorno per il resto del mese'; } },
-    es: { adh: function (m, t) { return 'adhkar ' + t(m[1]) + ' · ' + m[2] + ' de ' + m[3]; },
+    es: { left: function (n, w) { return n + ' ' + w + ' restantes'; }, adh: function (m, t) { return 'adhkar ' + t(m[1]) + ' · ' + m[2] + ' de ' + m[3]; },
             dhikr: function (m) { return 'Dhikr ' + m[1] + ' de ' + m[2]; },
             steps: function (m) { return 'Pasos (' + m[1] + ' de ' + m[2] + ')'; },
             of: function (m) { return 'de ' + m[1]; },
@@ -1256,7 +1257,7 @@
             streak: function (m) { return 'racha de ' + m[1] + ' días'; },
             est: function (m) { return 'aprox. de ' + m[1] + ' a ' + m[2]; },
             monthOps: function (m) { return m[1] + ' movimientos · ' + ((LTR_WORDS.es || {})[String(m[2]).replace(/\s*\d+$/, '').trim()] || m[2]); },
-            saved: function (m, tr) { return m[1] + ' ' + tr(m[2]) + ' guardados'; },
+            saved: function (m) { return m[1] + ' ' + wd(m[2]) + ' guardados'; },
             adhSummary: function (m) { return m[1] + ' de ' + m[2] + ' adhkar en cuatro momentos del día'; },
             budgetLeft: function (m) { return 'Quedan ' + m[1] + ' EGP del presupuesto'; },
             budgetOver: function (m) { return 'Presupuesto superado en ' + m[1] + ' EGP'; },
@@ -1264,6 +1265,10 @@
     }[L] || null;
     if (!T) return [];
     return [
+      /* «متبقٍّ ٢ صفحتين» و«٣ أهداف» و«الفجر 5:15 AM»: رقم + كلمة أو كلمة + وقت */
+      [new RegExp('^متبقٍّ (' + N + ') (\\S+)$'), function (m) { var w = wd(m[2]); return w !== m[2] ? T.left(m[1], w) : null; }],
+      [new RegExp('^(' + N + ') (\\S+)$'), function (m) { var w = wd(m[2]); return w !== m[2] ? m[1] + ' ' + w : null; }],
+      [new RegExp('^(\\S+) (' + N + ':[\\d]+ ?(?:[AP]M|[صم]))$'), function (m) { var w = wd(m[1]); return w !== m[1] ? w + ' ' + m[2] : null; }],
       [new RegExp('^أذكار (\\S+) · أُنجز (' + N + ') من (' + N + ')$'), function (m) { return T.adh(m, tr); }],
       [new RegExp('^(\\S+) (' + N + ')\\/(\\d+)$'), function (m) { return (tr(m[1])) + ' ' + m[2] + '/' + m[3]; }],
       [new RegExp('^(\\S+) (' + N + ')$'), function (m) { var w = tr(m[1]); return w !== m[1] ? w + ' ' + m[2] : null; }],
@@ -1278,7 +1283,7 @@
       [new RegExp('^(' + N + ') يوم متتابع$'), T.streak],
       [new RegExp('^تقديريًا من (' + N + ':[\\d\\u0660-\\u0669]+(?: [صم]| ?[AP]M)) إلى (' + N + ':[\\d\\u0660-\\u0669]+(?: [صم]| ?[AP]M))$'), T.est],
       [new RegExp('^(' + N + ') عملية · (.*)$'), T.monthOps],
-      [new RegExp('^(' + N + ') (اقتباس|كلمة|دعاء|ملاحظة) محفوظ.*$'), T.saved],
+      [new RegExp('^(' + N + ') (اقتباس|كلمة|دعاء|ملاحظة) محفوظ.*$'), function (m) { return T.saved(m, tr); }],
       [new RegExp('^أُنجز (' + N + ') من (' + N + ') ذكرًا موزّعة على أربعة أوقات$'), function (m) { return T.adhSummary(m); }],
       [new RegExp('^متبقٍّ من الميزانية (' + N + ') ج$'), T.budgetLeft],
       [new RegExp('^تجاوزت الميزانية بـ (' + N + ') ج$'), T.budgetOver],
@@ -1287,7 +1292,7 @@
   }
   /* كلمات بتتكرر ورا الأرقام (وحدات وأيام وشهور) — بتترجم لوحدها */
   var LTR_WORDS = {
-    en: { 'تسجيلات': 'recordings', 'فصل': 'chapters', 'أفكار': 'ideas', 'عادات': 'habits', 'عملية': 'entries',
+    en: { 'تسجيلات': 'recordings', 'أهداف': 'goals', 'صفحتين': 'pages', 'متتابع': 'streak', 'فصل': 'chapters', 'أفكار': 'ideas', 'عادات': 'habits', 'عملية': 'entries',
       'كتب': 'books', 'كتاب': 'book', 'صفحة': 'pages', 'صفحتان': 'pages', 'يوم': 'days', 'أيام': 'days',
       'كلمة': 'words', 'ذكر': 'dhikr', 'دعاء': 'duas', 'ملاحظة': 'notes', 'اقتباس': 'quotes', 'فكرة': 'ideas',
       'مهمة': 'tasks', 'مهام': 'tasks', 'آية': 'verses', 'هدف': 'goals', 'هدفًا': 'goals', 'جلسة': 'sessions',
@@ -1296,7 +1301,7 @@
       'يناير': 'January', 'فبراير': 'February', 'مارس': 'March', 'أبريل': 'April', 'مايو': 'May', 'يونيو': 'June',
       'يوليو': 'July', 'أغسطس': 'August', 'سبتمبر': 'September', 'أكتوبر': 'October', 'نوفمبر': 'November', 'ديسمبر': 'December',
       'أكل': 'Food', 'طعام': 'Food', 'تنقّل': 'Transport', 'مشوار': 'Trip', 'فطار': 'Breakfast' },
-    tr: { 'تسجيلات': 'kayıt', 'فصل': 'bölüm', 'أفكار': 'fikir', 'عادات': 'alışkanlık', 'عملية': 'işlem',
+    tr: { 'تسجيلات': 'kayıt', 'أهداف': 'hedef', 'صفحتين': 'sayfa', 'متتابع': 'seri', 'فصل': 'bölüm', 'أفكار': 'fikir', 'عادات': 'alışkanlık', 'عملية': 'işlem',
       'كتب': 'kitap', 'كتاب': 'kitap', 'صفحة': 'sayfa', 'صفحتان': 'sayfa', 'يوم': 'gün', 'أيام': 'gün',
       'كلمة': 'kelime', 'ذكر': 'zikir', 'دعاء': 'dua', 'ملاحظة': 'not', 'اقتباس': 'alıntı', 'فكرة': 'fikir',
       'مهمة': 'görev', 'مهام': 'görev', 'آية': 'ayet', 'هدف': 'hedef', 'هدفًا': 'hedef', 'جلسة': 'oturum',
@@ -1305,7 +1310,7 @@
       'يناير': 'Ocak', 'فبراير': 'Şubat', 'مارس': 'Mart', 'أبريل': 'Nisan', 'مايو': 'Mayıs', 'يونيو': 'Haziran',
       'يوليو': 'Temmuz', 'أغسطس': 'Ağustos', 'سبتمبر': 'Eylül', 'أكتوبر': 'Ekim', 'نوفمبر': 'Kasım', 'ديسمبر': 'Aralık',
       'أكل': 'Yemek', 'طعام': 'Yemek', 'تنقّل': 'Ulaşım', 'مشوار': 'Yol', 'فطار': 'Kahvaltı' },
-    it: { 'تسجيلات': 'registrazioni', 'فصل': 'capitoli', 'أفكار': 'idee', 'عادات': 'abitudini', 'عملية': 'voci',
+    it: { 'تسجيلات': 'registrazioni', 'أهداف': 'obiettivi', 'صفحتين': 'pagine', 'متتابع': 'serie', 'فصل': 'capitoli', 'أفكار': 'idee', 'عادات': 'abitudini', 'عملية': 'voci',
       'كتب': 'libri', 'كتاب': 'libro', 'صفحة': 'pagine', 'صفحتان': 'pagine', 'يوم': 'giorni', 'أيام': 'giorni',
       'كلمة': 'parole', 'ذكر': 'dhikr', 'دعاء': 'duʿāʾ', 'ملاحظة': 'note', 'اقتباس': 'citazioni', 'فكرة': 'idee',
       'مهمة': 'attività', 'مهام': 'attività', 'آية': 'versetti', 'هدف': 'obiettivi', 'هدفًا': 'obiettivi', 'جلسة': 'sessioni',
@@ -1314,7 +1319,7 @@
       'يناير': 'gennaio', 'فبراير': 'febbraio', 'مارس': 'marzo', 'أبريل': 'aprile', 'مايو': 'maggio', 'يونيو': 'giugno',
       'يوليو': 'luglio', 'أغسطس': 'agosto', 'سبتمبر': 'settembre', 'أكتوبر': 'ottobre', 'نوفمبر': 'novembre', 'ديسمبر': 'dicembre',
       'أكل': 'Cibo', 'طعام': 'Cibo', 'تنقّل': 'Trasporti', 'مشوار': 'Spostamento', 'فطار': 'Colazione' },
-    es: { 'تسجيلات': 'grabaciones', 'فصل': 'capítulos', 'أفكار': 'ideas', 'عادات': 'hábitos', 'عملية': 'movimientos',
+    es: { 'تسجيلات': 'grabaciones', 'أهداف': 'metas', 'صفحتين': 'páginas', 'متتابع': 'racha', 'فصل': 'capítulos', 'أفكار': 'ideas', 'عادات': 'hábitos', 'عملية': 'movimientos',
       'كتب': 'libros', 'كتاب': 'libro', 'صفحة': 'páginas', 'صفحتان': 'páginas', 'يوم': 'días', 'أيام': 'días',
       'كلمة': 'palabras', 'ذكر': 'dhikr', 'دعاء': 'duas', 'ملاحظة': 'notas', 'اقتباس': 'citas', 'فكرة': 'ideas',
       'مهمة': 'tareas', 'مهام': 'tareas', 'آية': 'versos', 'هدف': 'metas', 'هدفًا': 'metas', 'جلسة': 'sesiones',
@@ -1339,13 +1344,61 @@
       [/^(\d+) ج$/, '$1 EGP'],
       [/^(\d+) كلمة محفوظة$/, '$1 saved words'],
       [/^كلمة كل يوم · (.+)$/, 'Word of the day · $1'],
-      [/^معنى «(.+)» ما\?$/, 'What does “$1” mean?'],
+      [/^معنى «(.+)» ما[?؟]$/, 'What does “$1” mean?'],
       [/^(\d+) صفحة$/, '$1 pages'],
       [/^(\d+) فصل$/, '$1 chapters']
     ],
-    tr: [[/^باقي (\d+) من (\d+)$/, '$1 / $2 kaldı'], [/^فاضل صفحتين من (\d+)$/, '$1 sayfa kaldı'], [/^المتبقّ?ي: (\d+)$/, '$1 kaldı'], [/^(\d+) من (\d+)$/, '$1 / $2'], [/^الجزء (\d+)$/, 'Cüz $1']],
-    it: [[/^باقي (\d+) من (\d+)$/, '$1 di $2 rimasti'], [/^فاضل صفحتين من (\d+)$/, '$1 pagine rimaste'], [/^المتبقّ?ي: (\d+)$/, '$1 rimasti'], [/^(\d+) من (\d+)$/, '$1 di $2'], [/^الجزء (\d+)$/, 'Juz $1']],
-    es: [[/^باقي (\d+) من (\d+)$/, 'Quedan $1 de $2'], [/^فاضل صفحتين من (\d+)$/, '$1 páginas restantes'], [/^المتبقّ?ي: (\d+)$/, 'Quedan $1'], [/^(\d+) من (\d+)$/, '$1 de $2'], [/^الجزء (\d+)$/, 'Yuz $1']]
+    tr: [[/^باقي (\d+) من (\d+)$/, '$1 / $2 kaldı'], [/^فاضل صفحتين من (\d+)$/, '$1 sayfa kaldı'], [/^المتبقّ?ي: (\d+)$/, '$1 kaldı'], [/^(\d+) من (\d+)$/, '$1 / $2'], [/^الجزء (\d+)$/, 'Cüz $1'],
+      [/^(\d+) عادات? · آخر (\d+) يوم (\d+)%$/, '$1 alışkanlık · son $2 gün $3%'],
+      [/^(\d+) كتاب · أقرأ الآن (\d+) · أُنجز (\d+)$/, '$1 kitap · okunuyor $2 · bitti $3'],
+      [/^(\d+) من (\d+) صفحة · متبقٍّ (\d+)$/, '$1 / $2 sayfa · $3 kaldı'],
+      [/^(\d+) اقتباس محفوظ$/, '$1 kayıtlı alıntı'],
+      [/^(\d+) فكرة · من الفكرة للنشر$/, '$1 fikir · fikirden yayına'],
+      [/^اليوم: (\d+) جنيه$/, 'Bugün: $1 EGP'],
+      [/^(\d+) ج$/, '$1 EGP'],
+      [/^(\d+) كلمة محفوظة$/, '$1 kayıtlı kelime'],
+      [/^كلمة كل يوم · (.+)$/, 'Günün kelimesi · $1'],
+      [/^معنى «(.+)» ما[?؟]$/, '“$1” ne demek?'],
+      [/^(\d+) صفحة$/, '$1 sayfa'],
+      [/^(\d+) فصل$/, '$1 bölüm'],
+      [/^(\d+) ملاحظة · على جهازك فقط$/, '$1 not · yalnızca cihazınızda'],
+
+      [/^(.+) · متتابع (\d+) يوم$/, '$1 · $2 günlük seri'],
+      [/^(\d+) مهام اليوم$/, '$1 görev']],
+    it: [[/^باقي (\d+) من (\d+)$/, '$1 di $2 rimasti'], [/^فاضل صفحتين من (\d+)$/, '$1 pagine rimaste'], [/^المتبقّ?ي: (\d+)$/, '$1 rimasti'], [/^(\d+) من (\d+)$/, '$1 di $2'], [/^الجزء (\d+)$/, 'Juz $1'],
+      [/^(\d+) عادات? · آخر (\d+) يوم (\d+)%$/, '$1 abitudini · ultimi $2 giorni $3%'],
+      [/^(\d+) كتاب · أقرأ الآن (\d+) · أُنجز (\d+)$/, '$1 libri · in lettura $2 · finiti $3'],
+      [/^(\d+) من (\d+) صفحة · متبقٍّ (\d+)$/, '$1 di $2 pagine · $3 rimaste'],
+      [/^(\d+) اقتباس محفوظ$/, '$1 citazioni salvate'],
+      [/^(\d+) فكرة · من الفكرة للنشر$/, "$1 idee · dall'idea alla pubblicazione"],
+      [/^اليوم: (\d+) جنيه$/, 'Oggi: $1 EGP'],
+      [/^(\d+) ج$/, '$1 EGP'],
+      [/^(\d+) كلمة محفوظة$/, '$1 parole salvate'],
+      [/^كلمة كل يوم · (.+)$/, 'Parola del giorno · $1'],
+      [/^معنى «(.+)» ما[?؟]$/, 'Cosa significa “$1”?'],
+      [/^(\d+) صفحة$/, '$1 pagine'],
+      [/^(\d+) فصل$/, '$1 capitoli'],
+      [/^(\d+) ملاحظة · على جهازك فقط$/, '$1 note · solo sul tuo dispositivo'],
+
+      [/^(.+) · متتابع (\d+) يوم$/, '$1 · serie di $2 giorni'],
+      [/^(\d+) مهام اليوم$/, '$1 görev']],
+    es: [[/^باقي (\d+) من (\d+)$/, 'Quedan $1 de $2'], [/^فاضل صفحتين من (\d+)$/, '$1 páginas restantes'], [/^المتبقّ?ي: (\d+)$/, 'Quedan $1'], [/^(\d+) من (\d+)$/, '$1 de $2'], [/^الجزء (\d+)$/, 'Yuz $1'],
+      [/^(\d+) عادات? · آخر (\d+) يوم (\d+)%$/, '$1 hábitos · últimos $2 días $3%'],
+      [/^(\d+) كتاب · أقرأ الآن (\d+) · أُنجز (\d+)$/, '$1 libros · leyendo $2 · terminados $3'],
+      [/^(\d+) من (\d+) صفحة · متبقٍّ (\d+)$/, '$1 de $2 páginas · $3 restantes'],
+      [/^(\d+) اقتباس محفوظ$/, '$1 citas guardadas'],
+      [/^(\d+) فكرة · من الفكرة للنشر$/, '$1 ideas · de la idea a publicar'],
+      [/^اليوم: (\d+) جنيه$/, 'Hoy: $1 EGP'],
+      [/^(\d+) ج$/, '$1 EGP'],
+      [/^(\d+) كلمة محفوظة$/, '$1 palabras guardadas'],
+      [/^كلمة كل يوم · (.+)$/, 'Palabra del día · $1'],
+      [/^معنى «(.+)» ما[?؟]$/, '¿Qué significa “$1”?'],
+      [/^(\d+) صفحة$/, '$1 páginas'],
+      [/^(\d+) فصل$/, '$1 capítulos'],
+      [/^(\d+) ملاحظة · على جهازك فقط$/, '$1 notas · solo en tu dispositivo'],
+
+      [/^(.+) · متتابع (\d+) يوم$/, '$1 · racha de $2 días'],
+      [/^(\d+) tareas de hoy$/, '$1 görev']]
   };
   /* بيترجم النصوص الظاهرة اللي في القاموس بالظبط، ويسيب أي حاجة تانية
      (خصوصًا النصوص الدينية) زي ما هي */

@@ -5,6 +5,7 @@ window.I18N_LANGS = [
 ];
 window.I18N = {};
 window.I18N['en'] = {
+  "أذكار الصباح": "Morning adhkar",
   "مهام اليوم": "Today's tasks",
   "لا توجد مهام اليوم.": "No tasks today.",
   "اضغط + لإضافة مهمة.": "Tap + to add a task.",
@@ -385,6 +386,7 @@ window.I18N['en'] = {
   "ملخصات توضيحية مكتوبة بأسلوبنا، مش منقولة حرفيًا من المصادر تحت.": "Explanatory summaries in our own words, not quoted verbatim from the sources below."
 };
 window.I18N['tr'] = {
+  "أذكار الصباح": "Sabah zikirleri",
   "مهام اليوم": "Bugünün görevleri",
   "لا توجد مهام اليوم.": "Bugün görev yok.",
   "اضغط + لإضافة مهمة.": "Görev eklemek için + simgesine dokun.",
@@ -753,6 +755,7 @@ window.I18N['tr'] = {
   "ملخصات توضيحية مكتوبة بأسلوبنا، مش منقولة حرفيًا من المصادر تحت.": "Aşağıdaki kaynaklardan birebir alınmamış, kendi ifademizle açıklayıcı özetler."
 };
 window.I18N['it'] = {
+  "أذكار الصباح": "Adhkar del mattino",
   "مهام اليوم": "Attività di oggi",
   "لا توجد مهام اليوم.": "Nessuna attività oggi.",
   "اضغط + لإضافة مهمة.": "Tocca + per aggiungere un'attività.",
@@ -1121,6 +1124,7 @@ window.I18N['it'] = {
   "ملخصات توضيحية مكتوبة بأسلوبنا، مش منقولة حرفيًا من المصادر تحت.": "Riassunti esplicativi con parole nostre, non citati alla lettera dalle fonti sotto."
 };
 window.I18N['es'] = {
+  "أذكار الصباح": "Adhkar de la mañana",
   "مهام اليوم": "Tareas de hoy",
   "لا توجد مهام اليوم.": "No hay tareas hoy.",
   "اضغط + لإضافة مهمة.": "Toca + para añadir una tarea.",

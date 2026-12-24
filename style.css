@@ -4,7 +4,7 @@
 @font-face{font-family:Tajawal;src:url('fonts/Tajawal-ExtraBold.ttf');font-weight:800}
 
 :root{
-  --teal:var(--alt-accent,#2A8C70);
+  --teal:var(--alt-accent,#2E7D5B);
   --teal-d:#1F6B54;
   --teal-dd:#15543F;
   --gold:#F2C96D;
@@ -18,7 +18,7 @@
   --red:#E06B5B;
   --shadow:0 6px 18px rgba(var(--alt-accent-rgb,23,36,31),.06);
   --card:#fff;
-  --gold2:#C69B35;
+  --gold2:#C9A227;
   --bg1:#FDF9F1;--bg2:#F7F1E4;--bg3:#F3EDDF;
   --soft:#FBF6EA;
   --field:#FDFBF6;
@@ -1749,3 +1749,26 @@ html[dir="ltr"] .screen{padding-bottom:120px}
 /* زرار الإظهار/الإخفاء في شيت التخصيص: ظاهر = أخضر مليان، مخفي = بيج */
 .mini-ic.tgl{background:var(--teal);color:#fff;border-color:var(--teal)}
 .mini-ic.tgl.off{background:#E9DFCB;color:#54635B;border-color:#D2C4A9}
+
+/* ---------- الشاشات الكبيرة: عمود بعرض التطبيق في النص ----------
+   الموقع كان بيمدّ كل حاجة على عرض الشاشة (صورة الصلاة بقت ٦٤٠px طويلة،
+   والحقول ممدودة على ١٢٠٠px). دلوقتي كل حاجة جوه عمود ٥٢٠px في النص،
+   والموبايل زي ما هو ١٠٠٪. */
+@media (min-width: 760px){
+  #app{max-width:520px;margin:0 auto;min-height:100vh;
+    background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 45%,var(--bg3) 100%);
+    box-shadow:0 0 0 1px rgba(23,36,31,.05),0 20px 70px rgba(23,36,31,.10)}
+  nav{max-width:520px;margin:0 auto}
+  .fab{left:calc(50% - 260px + 18px)}
+  .toast{max-width:420px}
+  .sheet-wrap{align-items:flex-end;justify-content:center}
+  .sheet{max-width:520px;margin:0 auto;border-radius:26px 26px 0 0}
+  /* كارت الصلاة: الباند بتاع الصورة بارتفاع محدود، والباقي بيبان تحته */
+  .hero.has-vid .vid-band{aspect-ratio:auto;height:320px}
+  .hero.has-vid .vid-band video,.hero.has-vid .vid-band img{width:100%;height:100%;object-fit:cover;display:block}
+  .hero.has-scene{min-height:0}
+}
+@media (min-width: 1200px){
+  body{background:#F1EBDD}
+  #app{box-shadow:0 0 0 1px rgba(23,36,31,.06),0 24px 80px rgba(23,36,31,.14)}
+}

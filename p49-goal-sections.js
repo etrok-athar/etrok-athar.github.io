@@ -116,7 +116,7 @@
 
     if (tab === 'log') {
       var rows = data.log.slice().sort(function (a, b) { return b.ts - a.ts; }).slice(0, 80);
-      h += '<div class="card"><div class="card-h"><h3>' + T('سجل القسم') + '</h3><span class="muted" style="font-size:12px">' + an(data.log.length) + '</span></div>';
+      h += '<div class="card"><div class="card-h"><h3>' + T('سجل القسم') + '</h3><span class="muted" style="font-size:12px">' + an(data.log.length) + ' · ' + T('الأحدث أولًا') + '</span></div>';
       if (!rows.length) {
         h += '<div class="muted" style="font-size:13px;line-height:1.9">' + T('مفيش أحداث بعد. أي تقدّم أو مرحلة أو هدف جديد بيتسجل هنا بتاريخه.') + '</div>';
       } else {

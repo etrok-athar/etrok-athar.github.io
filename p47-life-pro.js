@@ -340,7 +340,8 @@
 
   /* ---------- أفعال الأهداف ---------- */
   function logProgress(g, before, after) {
-    pushLog(typeOf(g), 'progress', T('الهدف') + ' «' + g.title + '»: ' + an(before) + ' ← ' + an(after) + ' ' + T('من') + ' ' + an(g.target || 0));
+    /* بالكلام مش بسهم: السهم في RTL بيتقري بالعكس */
+    pushLog(typeOf(g), 'progress', T('الهدف') + ' «' + g.title + '»: ' + T('من') + ' ' + an(before) + ' ' + T('إلى') + ' ' + an(after) + ' (' + T('من') + ' ' + an(g.target || 0) + ')');
   }
   App.goalStep = function (gid, d) {
     var g = goalById(gid);

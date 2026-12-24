@@ -5,7 +5,7 @@
   var A = App._, S = function () { return A.state(); };
   if (!A || !window.App || !App.screens) return;
 
-  var search = '', cat = '', editing = -1, saveT = null;
+  var search = '', cat = '', tagSel = '', editing = -1, saveT = null;
 
   function nowStamp() {
     var d = new Date();
@@ -38,12 +38,27 @@
     if (!el) return;
     var q = search.trim();
     var list = '';
-    for (var i = 0; i < s.notes.length; i++) {
+    /* المثبت الأول، وبعده الباقي بترتيبه */
+    var order = [];
+    for (var oi = 0; oi < s.notes.length; oi++) order.push(oi);
+    order.sort(function (x, y) {
+      var px = s.notes[x].pin ? 1 : 0, py = s.notes[y].pin ? 1 : 0;
+      return py - px;
+    });
+    for (var oi2 = 0; oi2 < order.length; oi2++) {
+      var i = order[oi2];
       var n = s.notes[i];
       var isVoice = !!n.path;
       var text = plain(noteHtml(n));
       if (cat && n.cat !== cat) continue;
       if (q && (n.t || '').indexOf(q) < 0 && text.indexOf(q) < 0) continue;
+      var tagList = n.tags || [];
+      if (tagSel && tagList.indexOf(tagSel) < 0) continue;
+      var tagsH = tagList.length
+        ? '<div class="chips" style="margin-top:6px">' + tagList.map(function (tg) {
+            return '<span class="chip" style="pointer-events:none;font-size:11px">#' + esc(tg) + '</span>';
+          }).join('') + '</div>'
+        : '';
       var linked = '';
       if (n.taskId) {
         var tt = null;
@@ -59,17 +74,29 @@
           '<div style="font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(n.t || (isVoice ? 'تسجيل' : 'ملاحظة')) + '</div>' +
           '<div class="muted" style="font-size:12px">' + esc(n.date) + (n.cat ? ' · ' + esc(n.cat) : '') + (isVoice ? ' · ' + A.arNum(n.dur || 0) + ' ثانية' : '') + '</div>' +
         '</div>' +
+        '<button class="btn-line mini" data-act="notePin" data-arg="' + App._.esc(JSON.stringify([i])) + '" aria-label="تثبيت">' + (n.pin ? 'مثبتة' : 'تثبيت') + '</button>' +
         '<button class="btn-line mini" data-act="noteDelete" data-arg="' + App._.esc(JSON.stringify([i])) + '">حذف</button></div>' +
         (text ? '<div class="muted" style="font-size:13px;line-height:1.8;margin-top:8px;max-height:56px;overflow:hidden">' + esc(text.slice(0, 220)) + '</div>' : '') +
-        linked + '</div>';
+        linked + tagsH + '</div>';
     }
     if (!list) list = '<div class="card"><div class="empty">' + (q || cat ? 'لا توجد نتائج لهذا البحث.' : 'لا توجد ملاحظات بعد.<br>اضغط + لإضافة ملاحظة، أو اضغط الزر الأحمر للتسجيل الصوتي.') + '</div></div>';
 
+    var tagChips = '';
+    var tagSet = {};
+    for (var ti = 0; ti < s.notes.length; ti++) (s.notes[ti].tags || []).forEach(function (x) { tagSet[x] = 1; });
+    var tagKeys = Object.keys(tagSet);
+    if (tagKeys.length) {
+      tagChips = '<div class="chips">' +
+        '<button class="chip' + (tagSel === '' ? ' on' : '') + '" data-act="noteTag" data-arg="[&quot;&quot;]">كل الوسوم</button>' +
+        tagKeys.map(function (k2) {
+          return '<button class="chip' + (tagSel === k2 ? ' on' : '') + '" data-act="noteTag" data-arg="' + App._.esc(JSON.stringify([k2])) + '">#' + esc(k2) + '</button>';
+        }).join('') + '</div>';
+    }
     var catChips = '';
     var cs = cats();
     if (cs.length) {
       catChips = '<div class="chips">' +
-        '<button class="chip' + (cat === '' ? ' on' : '') + '" data-act="noteCat" data-arg="[&quot;&quot;]">كل التصنيفات</button>' +
+        '<button class="chip' + (cat === '' ? ' on' : '') + '" data-act="noteCat" data-arg="[&quot;&quot;]">كل المجلدات</button>' +
         cs.map(function (c) {
           return '<button class="chip' + (cat === c ? ' on' : '') + '" data-act="noteCat" data-arg="[&quot;' + esc(c).replace(/'/g, '&#39;') + '&quot;]">' + esc(c) + '</button>';
         }).join('') + '</div>';
@@ -79,7 +106,7 @@
       '<div class="hdr"><div><div class="sub">' + A.arNum(s.notes.length) + ' ملاحظة · على جهازك فقط</div><h1>المفكرة</h1></div>' +
       '<div class="round-btn">' + A.IC.mic + '</div></div>' +
       '<div style="padding:0 18px 6px"><input class="search" placeholder="ابحث في الصفحات…" value="' + esc(search) + '" oninput="App.noteSearch(this.value)"></div>' +
-      catChips +
+      catChips + tagChips +
       '<div class="card" style="text-align:center;padding:18px 16px">' +
         '<button class="rec-btn" data-act="noteToggle" data-arg="[]"><span class="rec-dot"></span>سجّل بصوتك</button>' +
         '<div class="muted" style="font-size:12.5px;margin-top:10px" id="recState">يُحفظ التسجيل على جهازك ولا يُرسل إلى أي جهة</div>' +
@@ -89,6 +116,14 @@
 
   App.noteSearch = function (v) { search = v; App.screens.notes(); };
   App.noteCat = function (c) { cat = c; App.screens.notes(); };
+  App.noteTag = function (t) { tagSel = t; App.screens.notes(); };
+  App.notePin = function (i) {
+    var n = S().notes[i];
+    if (!n) return;
+    n.pin = !n.pin;
+    A.save(); App.screens.notes();
+    A.toast(n.pin ? 'تم التثبيت' : 'أُلغي التثبيت');
+  };
 
   /* ---------- المحرر ---------- */
   var TOOLS = [
@@ -154,6 +189,8 @@
     var tEl = document.getElementById('nEdT'), bEl = document.getElementById('nEd'), cEl = document.getElementById('nEdC');
     if (tEl) n.t = (tEl.value || '').trim() || 'صفحة';
     if (cEl) n.cat = (cEl.value || '').trim();
+    var tgEl = document.getElementById('nEdTags');
+    if (tgEl) n.tags = (tgEl.value || '').split(/[،,]/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 12);
     if (bEl) { n.html = bEl.innerHTML; n.body = plain(n.html).slice(0, 4000); }
     n.date = n.date || nowStamp();
     A.save();
@@ -173,7 +210,8 @@
     }
     A.openSheet('<input type="text" id="nEdT" value="' + esc(n.t || '') + '" placeholder="عنوان الصفحة" style="font-size:17px;font-weight:800" oninput="App.noteTouch()">' +
       '<div class="chips" style="margin:8px 0">' +
-        '<input id="nEdC" class="chip" style="min-width:120px" placeholder="تصنيف" value="' + esc(n.cat || '') + '" oninput="App.noteTouch()">' +
+        '<input id="nEdC" class="chip" style="min-width:110px" placeholder="مجلد" value="' + esc(n.cat || '') + '" oninput="App.noteTouch()">' +
+        '<input id="nEdTags" class="chip" style="min-width:130px" placeholder="وسوم، بفاصلة" value="' + esc((n.tags || []).join('، ')) + '" oninput="App.noteTouch()">' +
         linkTask +
       '</div>' +
       '<div class="ntool">' +

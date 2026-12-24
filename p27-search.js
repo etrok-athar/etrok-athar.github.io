@@ -29,6 +29,15 @@
       out.push({ type: T('ملاحظة'), t: x.t || '', body: x.body || '', q: norm((x.t || '') + ' ' + (x.body || '')),
         go: function () { App.go('notes'); } });
     });
+    var jn = st.journal || {};
+    Object.keys(jn).forEach(function (k) {
+      var e = jn[k] || {}, txt = String(e.text || '').trim();
+      if (!txt) return;
+      var lbl = k;
+      try { lbl = A.dateLabel(new Date(k + 'T12:00:00')); } catch (e2) {}
+      out.push({ type: T('يومية'), t: lbl, body: txt, q: norm(k + ' ' + lbl + ' ' + txt),
+        go: function () { App.go('journal'); try { App.journalGo(k); } catch (e3) {} } });
+    });
     (st.books || []).forEach(function (x) {
       out.push({ type: T('كتاب'), t: x.t || x.title || '', body: x.a || x.author || '', q: norm((x.t || '') + ' ' + (x.a || '')),
         go: function () { App.go('library'); } });

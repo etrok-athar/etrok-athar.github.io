@@ -17,11 +17,11 @@ window.I18N_EXTRA = window.I18N_EXTRA || {};
     "it": "Hai completato il wird di oggi, che Allah ti benedica",
     "es": "Has completado el wird de hoy, que Allah te bendiga"
   },
-  "متبقٍّ {n} {u} لإتمام الورد": {
-    "en": "{n} {u} left to finish the wird",
-    "tr": "Virdi bitirmek için {n} {u} kaldı",
-    "it": "Mancano {n} {u} per completare il wird",
-    "es": "Quedan {n} {u} para completar el wird"
+  "متبقٍّ {u} لإتمام الورد": {
+    "en": "{u} left to finish the wird",
+    "tr": "Virdi bitirmek için {u} kaldı",
+    "it": "Mancano {u} per completare il wird",
+    "es": "Quedan {u} para completar el wird"
   },
   "سجّل قراءة": {
     "en": "Log reading",
@@ -47,17 +47,17 @@ window.I18N_EXTRA = window.I18N_EXTRA || {};
     "it": "{n} giorni",
     "es": "{n} días"
   },
-  "فايت عليك {n} {u} من أول الخطة.": {
-    "en": "You are {n} {u} behind since the plan started.",
-    "tr": "Plan başlayalı {n} {u} geridesin.",
-    "it": "Sei in ritardo di {n} {u} dall'inizio del piano.",
-    "es": "Llevas {n} {u} de retraso desde el inicio del plan."
+  "فايت عليك {u} من أول الخطة.": {
+    "en": "You are {u} behind since the plan started.",
+    "tr": "Plan başlayalı {u} geridesin.",
+    "it": "Sei in ritardo di {u} dall'inizio del piano.",
+    "es": "Llevas {u} de retraso desde el inicio del plan."
   },
-  "لو وزّعتها على الـ {d} يوم الباقية، تبقى {s} {u} في اليوم.": {
-    "en": "Spread over the {d} days left, that is {s} {u} a day.",
-    "tr": "Kalan {d} güne yayarsan günde {s} {u} olur.",
-    "it": "Distribuito sui {d} giorni rimasti, sono {s} {u} al giorno.",
-    "es": "Repartido en los {d} días que quedan, son {s} {u} al día."
+  "لو وزّعتها على الـ {d} يوم الباقية، تبقى {u} في اليوم.": {
+    "en": "Spread over the {d} days left, that is {u} a day.",
+    "tr": "Kalan {d} güne yayarsan günde {u} olur.",
+    "it": "Distribuito sui {d} giorni rimasti, sono {u} al giorno.",
+    "es": "Repartido en los {d} días que quedan, son {u} al día."
   },
   "وزّع الفايت على الباقي": {
     "en": "Spread the missed amount",
@@ -198,11 +198,11 @@ window.I18N_EXTRA = window.I18N_EXTRA || {};
     "it": "Inserisci una quantità maggiore di zero",
     "es": "Escribe una cantidad mayor que cero"
   },
-  "اتسجل {n} {u}": {
-    "en": "Logged {n} {u}",
-    "tr": "{n} {u} kaydedildi",
-    "it": "Registrati {n} {u}",
-    "es": "Registrados {n} {u}"
+  "اتسجل {u}": {
+    "en": "Logged {u}",
+    "tr": "{u} kaydedildi",
+    "it": "Registrati {u}",
+    "es": "Registrados {u}"
   },
   "المدة (أيام)": {
     "en": "Duration (days)",
@@ -258,11 +258,11 @@ window.I18N_EXTRA = window.I18N_EXTRA || {};
     "it": "Nessun arretrato",
     "es": "Nada pendiente"
   },
-  "بقى الورد {n} {u} في اليوم": {
-    "en": "The wird is now {n} {u} a day",
-    "tr": "Vird artık günde {n} {u}",
-    "it": "Ora il wird è {n} {u} al giorno",
-    "es": "Ahora el wird es {n} {u} al día"
+  "بقى الورد {u} في اليوم": {
+    "en": "The wird is now {u} a day",
+    "tr": "Vird artık günde {u}",
+    "it": "Ora il wird è {u} al giorno",
+    "es": "Ahora el wird es {u} al día"
   },
 
   /* وحدات الورد */

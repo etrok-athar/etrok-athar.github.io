@@ -1,4 +1,4 @@
-const CACHE = 'atr-athar-v95';
+const CACHE = 'atr-athar-v96';
 const SHELL = [
   "./",
   "./app.js",

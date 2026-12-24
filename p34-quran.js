@@ -147,7 +147,7 @@
       A.ring(pct, 150, 11, 'var(--alt-accent,#2A8C70)', 'var(--line)', inner).replace('class="ring"', 'class="ring" style="width:150px;height:150px"') +
       '</div>' +
       '<div style="font-size:15px;font-weight:700;margin-top:14px">' +
-        (w.pages >= target ? T('أتممت ورد اليوم، بارك الله فيك') : TF('متبقٍّ {n} {u} لإتمام الورد', { n: A.arNum(Math.max(0, target - w.pages)), u: UP(p.unit, Math.max(0, target - w.pages)) })) + '</div>' +
+        (w.pages >= target ? T('أتممت ورد اليوم، بارك الله فيك') : TF('متبقٍّ {u} لإتمام الورد', { u: UP(p.unit, Math.max(0, target - w.pages)) })) + '</div>' +
       '<div style="display:flex;gap:10px;margin-top:16px">' +
         '<button class="btn-line" style="flex:1" data-act="wirdStep" data-arg="[-1]">− ' + T(uShort(p.unit)) + '</button>' +
         '<button class="btn-teal" style="flex:1.4" data-act="wirdStep" data-arg="[1]">+ ' + T(uShort(p.unit)) + '</button>' +
@@ -161,8 +161,8 @@
       h += '<div class="card" style="background:var(--teal-tint)">' +
         '<div class="card-h" style="margin-bottom:4px"><h3 style="font-size:15px">' + T('فايت من الورد') + '</h3><span class="pill p-mid">' + TF('{n} يوم', { n: A.arNum(st.missedDays) }) + '</span></div>' +
         '<div style="font-size:13.5px;line-height:1.9">' +
-          TF('فايت عليك {n} {u} من أول الخطة.', { n: A.arNum(st.deficit), u: UP(p.unit, st.deficit) }) +
-        '<br>' + TF('لو وزّعتها على الـ {d} يوم الباقية، تبقى {s} {u} في اليوم.', { d: A.arNum(st.remain), s: A.arNum(st.sug), u: UP(p.unit, st.sug) }) + '</div>' +
+          TF('فايت عليك {u} من أول الخطة.', { u: UP(p.unit, st.deficit) }) +
+        '<br>' + TF('لو وزّعتها على الـ {d} يوم الباقية، تبقى {u} في اليوم.', { d: A.arNum(st.remain), u: UP(p.unit, st.sug) }) + '</div>' +
         '<button class="btn-teal" style="width:100%;margin-top:10px" data-act="wirdRedistribute">' + T('وزّع الفايت على الباقي') + '</button>' +
       '</div>';
     }
@@ -249,7 +249,7 @@
     addLog(v);
     if (note) { var log = logOf(); log[log.length - 1].n = note; }
     A.save(); A.closeSheet(); A.render();
-    A.toast(TF('اتسجل {n} {u}', { n: A.arNum(v), u: UP(planOf().unit, v) }));
+    A.toast(TF('اتسجل {u}', { u: UP(planOf().unit, v) }));
   });
 
   /* تعديل الخطة */
@@ -293,7 +293,7 @@
     st.p.amount = st.sug;
     st.p.since = A.today();
     A.save(); A.render();
-    A.toast(TF('بقى الورد {n} {u} في اليوم', { n: A.arNum(st.sug), u: UP(st.p.unit, st.sug) }));
+    A.toast(TF('بقى الورد {u} في اليوم', { u: UP(st.p.unit, st.sug) }));
   });
 
 })();

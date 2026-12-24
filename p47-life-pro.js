@@ -186,7 +186,7 @@
         '</div>' +
         '<div style="flex:1;min-width:0">' +
           '<div style="font-size:16.5px;font-weight:800;line-height:1.4">' + esc(g.t) + '</div>' +
-          '<div style="font-size:12.5px;opacity:.82;margin-top:4px">' + T('وصلت فيه لحد') + ' <b style="color:#F2C96D">' + A.arNum(g.now || 0) + '</b> ' + T('من') + ' ' + A.arNum(g.target || 0) + (g.unit ? ' ' + esc(g.unit) : '') + '</div>' +
+          '<div style="font-size:12.5px;opacity:.82;margin-top:4px">' + A.tf('وصلت فيه لحد {a} من {b}', { a: '<b style="color:#F2C96D">' + A.arNum(g.now || 0) + '</b>', b: A.arNum(g.target || 0) + (g.unit ? ' ' + esc(g.unit) : '') }) + '</div>' +
           (nextStage ? '<div style="font-size:12px;opacity:.7;margin-top:3px">' + T('المرحلة الجاية:') + ' ' + esc(nextStage.t) + '</div>' : '') +
         '</div></div>' +
       (st.length ? '<div style="margin-top:12px;border-top:1px solid rgba(244,235,214,.14);padding-top:6px">' +

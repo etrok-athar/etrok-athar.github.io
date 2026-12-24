@@ -2323,7 +2323,12 @@
        the screen width. The two 8-line opening pages keep the print's own
        larger type, which the pitch of their own box sets. */
     var GOLDEN_SIZE_VW = 0.0590;
-    var size = (window.innerWidth || 393) * GOLDEN_SIZE_VW;
+    /* القياس من عرض الصفحة نفسها، مش من عرض الشاشة: على شاشة كبيرة الصفحة
+       بتقعد في عمود ٥٢٠px، وكان الحساب من innerWidth بيكبّر الحرف لـ٧٥px
+       جوه عمود ٤٨٤px فالسطور تتراكب. */
+    var size = (availW || window.innerWidth || 393) * GOLDEN_SIZE_VW;
+    /* وسقف أمان: الحرف ما يعدّيش المقاس اللي بيخلّي أعرض سطر يدخل في العرض */
+    if (widthFit > 0 && size > widthFit) size = widthFit;
     var baseSize = size;   /* the basmalah keeps the base size on every page */
     /* The two opening pages carry 9 rows where the grid carries 15, and the
        print sets their type larger: measured on the Golden page the widest
@@ -2355,6 +2360,14 @@
        والصفحة بتطول وبتتمرّر رأسيًا. */
     var flow = f > 1.02;
     var lh = pitch;
+    /* خط المصحف محتاج مسافة سطر ≈ ١٫٦× حجم الحرف. لو الحساب طلّع الحرف أكبر
+       من كده بالنسبة لارتفاع السطر، الحرف هو اللي ينزل — عشان السطور ما
+       تتراكبش على أي شاشة. */
+    var MIN_LH_RATIO = 1.55;
+    if (size > lh / MIN_LH_RATIO) {
+      size = lh / MIN_LH_RATIO;
+      if (baseSize > size) baseSize = size;
+    }
 
     bodyEl.style.fontSize = size.toFixed(2) + 'px';
     bodyEl.style.lineHeight = lh.toFixed(2) + 'px';

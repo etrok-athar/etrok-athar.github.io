@@ -457,8 +457,9 @@ nav button.on:after{content:"";position:absolute;bottom:-4px;width:4px;height:4p
 @font-face{font-family:QuranPage;src:url('fonts/QuranText-Regular.ttf') format('truetype');font-display:block}
 
 /* the page: cream by day, near-black by night, no frame and no border */
-.mpage{--pg-bg:var(--white);--pg-ink:#221D19;--pg-gold:var(--gold-ink);--pg-gold2:#C9A24A;
-  --pg-pill:rgba(90,64,20,.075);--pg-pill-ink:#4A3A1E;
+.mpage{--pg-bg:#FCF6E9;--pg-ink:#221D19;--pg-gold:#A9822A;--pg-gold2:#C9A24A;
+  /* ألوان صفحة المصحف: نفس أرقام التطبيق حرفيًا (SPEC) */
+  --pg-pill:#F2E8D6;--pg-pill-ink:#804E1B;--pg-folio-ink:#715628;
   /* the ink of the ayah text, measured off the printed page: the reference's
      strokes bottom out near #0C0703 while ours stopped at #221D19, which is why
      our page read as washed out next to it */
@@ -639,12 +640,19 @@ nav button.on:after{content:"";position:absolute;bottom:-4px;width:4px;height:4p
 
 /* layout tuned to the printed/«المصحف الذهبي» page: dense text, small folio,
    nothing on screen while reading */
-.mpage .mbody{padding:0 3.2% 20px}
-.mfoot{display:flex;justify-content:flex-start;padding:0 0 6px 3.4%;height:18px}
-.mfoot .mfolio{font-family:Tajawal,sans-serif;font-size:12.5px;font-weight:600;color:var(--pg-gold);opacity:.75;letter-spacing:.5px}
+.mpage .mbody{padding:0 2.9% 20px}
+.mfoot{display:flex;justify-content:flex-start;padding:0 9px;height:24px;bottom:12px;align-items:center}
+.mfoot .mfolio{font-family:Tajawal,sans-serif;font-size:15px;font-weight:600;color:var(--pg-folio-ink,#715628);opacity:1;letter-spacing:.5px}
 .mslider{opacity:0;transition:opacity .25s ease;pointer-events:none}
 .mwrap.showbar ~ .mslider{opacity:1;pointer-events:auto}
-.mtop{gap:0;padding:6px 0 4px}
+.mtop{gap:0;padding:0;height:36px;box-sizing:border-box;min-width:0}
+/* كل عنصر في الشريط بيلزم مقاسه: البيل بيتقصّ من الشمال في RTL فكان بيخفي
+   أول رقم («الجزء ٢٦» كانت بتظهر «الجزء ٦»). الاسم بس هو اللي بيقبل يقصر. */
+.mtop .mpill,.mtop .mchev,.mtop .micon{flex:0 0 auto}
+.mtop .mpill span{white-space:nowrap;display:block;min-width:0}
+.mtop .mpill.sur{flex:0 1 auto;min-width:0;max-width:38%;overflow:hidden}
+.mtop .mpill.sur span{overflow:hidden;text-overflow:ellipsis}
+.mfoot .mfolio{flex:0 0 auto;white-space:nowrap}
 .mtop .mpill{padding:3px 8px;font-size:11.5px;gap:3px}
 .mtop .micon{width:26px;height:26px;padding:4px}
 .mtop .micon + .micon{margin-inline-start:8.4%}
@@ -657,7 +665,7 @@ nav button.on:after{content:"";position:absolute;bottom:-4px;width:4px;height:4p
 .mslider{position:fixed;left:0;right:0;bottom:62px;z-index:40;background:transparent;padding:0 6px}
 .mslider .mslab{background:var(--soft);box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .mpage{height:calc(100vh - 66px)}
-.mbody{padding:0 3.2% 0}
+.mbody{padding:0 2.9% 0}
 .mfoot{margin-top:auto;padding:0 0 24px 3.4%}
 .mpage{padding-top:34px}
 #tbody .w.tr-ok{color:var(--alt-accent,#1E8E5A) !important;transition:color .18s ease}

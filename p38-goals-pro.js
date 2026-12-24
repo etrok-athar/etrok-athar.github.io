@@ -70,9 +70,9 @@
             (st.crit ? '<div class="muted" style="font-size:11.5px;margin-top:2px">المعيار: ' + esc(st.crit) + '</div>' : '') +
             (st.due ? '<div class="muted" style="font-size:11.5px">الموعد: ' + esc(st.due) + '</div>' : '') +
           '</div>' +
-          '<button class="cb small' + (st.done ? ' on' : '') + '" data-act="goalStepToggle" data-arg="[&quot; + i + &quot;, &quot; + k + &quot;]">' + A.IC.check + '</button>' +
-          '<button class="task-more" data-act="goalStageEdit" data-arg="[&quot; + i + &quot;, &quot; + k + &quot;]">✎</button>' +
-          '<button class="task-more" data-act="goalStepDel" data-arg="[&quot; + i + &quot;, &quot; + k + &quot;]">×</button></div>';
+          '<button class="cb small' + (st.done ? ' on' : '') + '" data-act="goalStepToggle" data-arg="' + App._.esc(JSON.stringify([i,k])) + '">' + A.IC.check + '</button>' +
+          '<button class="task-more" data-act="goalStageEdit" data-arg="' + App._.esc(JSON.stringify([i,k])) + '">✎</button>' +
+          '<button class="task-more" data-act="goalStepDel" data-arg="' + App._.esc(JSON.stringify([i,k])) + '">×</button></div>';
       }
       h += '<div class="card"><div class="card-h" style="margin-bottom:6px">' +
         '<h3 style="font-size:15.5px">' + esc(g.t) + '</h3>' +
@@ -80,11 +80,11 @@
         '<div class="bar"><i style="width:' + (pct * 100).toFixed(0) + '%"></i></div>' +
         '<div style="margin-top:10px">' + spark(g.log, g.unit || '') + '</div>' +
         '<div style="display:flex;gap:8px;margin-top:12px">' +
-          '<button class="btn-line" style="flex:1;padding:9px" data-act="goalStep" data-arg="[&quot; + i + &quot;, -1]">−</button>' +
-          '<button class="btn-teal" style="flex:1;padding:9px" data-act="goalStep" data-arg="[&quot; + i + &quot;, 1]">+</button>' +
-          '<button class="btn-line" style="padding:9px 12px" data-act="goalAddStep" data-arg="[&quot; + i + &quot;]">+ مرحلة</button>' +
-          '<button class="btn-line" style="padding:9px 12px" data-act="goalReview" data-arg="[&quot; + i + &quot;]">مراجعة</button>' +
-          '<button class="btn-line" style="padding:9px 12px;color:#C4574A" data-act="goalDelete" data-arg="[&quot; + i + &quot;]">حذف</button>' +
+          '<button class="btn-line" style="flex:1;padding:9px" data-act="goalStep" data-arg="' + App._.esc(JSON.stringify([i,-1])) + '">−</button>' +
+          '<button class="btn-teal" style="flex:1;padding:9px" data-act="goalStep" data-arg="' + App._.esc(JSON.stringify([i,1])) + '">+</button>' +
+          '<button class="btn-line" style="padding:9px 12px" data-act="goalAddStep" data-arg="' + App._.esc(JSON.stringify([i])) + '">+ مرحلة</button>' +
+          '<button class="btn-line" style="padding:9px 12px" data-act="goalReview" data-arg="' + App._.esc(JSON.stringify([i])) + '">مراجعة</button>' +
+          '<button class="btn-line" style="padding:9px 12px;color:#C4574A" data-act="goalDelete" data-arg="' + App._.esc(JSON.stringify([i])) + '">حذف</button>' +
         '</div>' +
         (g.steps.length ? '<div style="margin-top:10px"><div class="muted" style="font-size:11.5px;font-weight:700;margin-bottom:2px">المراحل (' +
           A.arNum(stepsDone) + ' من ' + A.arNum(g.steps.length) + ')</div>' + stepsH + '</div>' : '') +
@@ -140,7 +140,7 @@
 
   /* المراجعة الأسبوعية: ٣ أسئلة بتاريخ */
   App.action('goalReview', function (arg) {
-    var i = +arg;
+    var i = +App._.arg1(arg);
     var g = S().goals[i];
     if (!g) return;
     A.openSheet('<h3>مراجعة أسبوعية</h3>' +

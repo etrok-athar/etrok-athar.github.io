@@ -53,13 +53,13 @@
       list += '<div class="card" style="padding:12px 16px">' +
         '<div style="display:flex;align-items:center;gap:10px">' +
         (isVoice
-          ? '<button class="pb-play" data-act="notePlay" data-arg="[&quot; + i + &quot;]">' + A.IC.play + '</button>'
+          ? '<button class="pb-play" data-act="notePlay" data-arg="' + App._.esc(JSON.stringify([i])) + '">' + A.IC.play + '</button>'
           : '<div class="snum" style="background:var(--gold-tint);color:#C99A34">' + A.IC.note + '</div>') +
-        '<div style="flex:1;min-width:0" data-act="noteEdit" data-arg="[&quot; + i + &quot;]">' +
+        '<div style="flex:1;min-width:0" data-act="noteEdit" data-arg="' + App._.esc(JSON.stringify([i])) + '">' +
           '<div style="font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(n.t || (isVoice ? 'تسجيل' : 'ملاحظة')) + '</div>' +
           '<div class="muted" style="font-size:12px">' + esc(n.date) + (n.cat ? ' · ' + esc(n.cat) : '') + (isVoice ? ' · ' + A.arNum(n.dur || 0) + ' ثانية' : '') + '</div>' +
         '</div>' +
-        '<button class="btn-line mini" data-act="noteDelete" data-arg="[&quot; + i + &quot;]">حذف</button></div>' +
+        '<button class="btn-line mini" data-act="noteDelete" data-arg="' + App._.esc(JSON.stringify([i])) + '">حذف</button></div>' +
         (text ? '<div class="muted" style="font-size:13px;line-height:1.8;margin-top:8px;max-height:56px;overflow:hidden">' + esc(text.slice(0, 220)) + '</div>' : '') +
         linked + '</div>';
     }

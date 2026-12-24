@@ -277,7 +277,7 @@
       var dt = new Date(now.getFullYear(), now.getMonth(), d);
       var t = A.timesFor(dt);
       var isToday = A.ymd(dt) === A.today();
-      h += '<div data-act="daySheet" data-arg="[&quot; + d + &quot;]" style="display:flex;gap:6px;font-size:12px;font-weight:700;padding:7px 2px;' +
+      h += '<div data-act="daySheet" data-arg="' + App._.esc(JSON.stringify([d])) + '" style="display:flex;gap:6px;font-size:12px;font-weight:700;padding:7px 2px;' +
         'border-top:1px solid var(--line);' + (isToday ? 'background:var(--teal-tint);border-radius:9px;' : '') + '">' +
         '<span style="flex:.7;color:' + (isToday ? 'var(--teal)' : 'inherit') + '">' + A.arNum(d) + '</span>' +
         ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'].map(function (k) {
@@ -410,13 +410,13 @@
       list += '<div class="card" style="padding:12px 16px">' +
         '<div style="display:flex;align-items:center;gap:10px">' +
         (isVoice
-          ? '<button class="pb-play" data-act="notePlay" data-arg="[&quot; + i + &quot;]">' + A.IC.play + '</button>'
+          ? '<button class="pb-play" data-act="notePlay" data-arg="' + App._.esc(JSON.stringify([i])) + '">' + A.IC.play + '</button>'
           : '<div class="snum" style="background:var(--gold-tint);color:#C99A34">' + A.IC.note + '</div>') +
-        '<div style="flex:1;min-width:0" data-act="noteOpen" data-arg="[&quot; + i + &quot;]">' +
+        '<div style="flex:1;min-width:0" data-act="noteOpen" data-arg="' + App._.esc(JSON.stringify([i])) + '">' +
           '<div style="font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + A.esc(n.t || (isVoice ? 'تسجيل' : 'ملاحظة')) + '</div>' +
           '<div class="muted" style="font-size:12px">' + A.esc(n.date) + (isVoice ? ' · ' + A.arNum(n.dur || 0) + ' ثانية' : '') + '</div>' +
         '</div>' +
-        '<button class="btn-line mini" data-act="noteDelete" data-arg="[&quot; + i + &quot;]">حذف</button></div>' +
+        '<button class="btn-line mini" data-act="noteDelete" data-arg="' + App._.esc(JSON.stringify([i])) + '">حذف</button></div>' +
         (n.body ? '<div class="muted" style="font-size:13px;line-height:1.8;margin-top:8px;max-height:56px;overflow:hidden">' + A.esc(n.body) + '</div>' : '') +
         '</div>';
     }
@@ -463,7 +463,7 @@
       '<textarea id="nEdit" style="width:100%;height:180px;border:1px solid var(--line);border-radius:14px;padding:12px;' +
       'font-family:inherit;font-size:15px;background:var(--field);color:var(--ink);margin-bottom:10px">' + A.esc(n.body || '') + '</textarea>' +
       '<input type="text" id="nEditT" value="' + A.esc(n.t || '') + '" placeholder="العنوان">' +
-      '<button class="go" data-act="saveNoteEdit" data-arg="[&quot; + i + &quot;]">حفظ التعديل</button>' +
+      '<button class="go" data-act="saveNoteEdit" data-arg="' + App._.esc(JSON.stringify([i])) + '">حفظ التعديل</button>' +
       '<button class="go ghost" style="margin-top:8px" data-act="closeSheet" data-arg="[]">إغلاق</button>');
   };
 

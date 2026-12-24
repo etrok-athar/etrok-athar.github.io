@@ -156,11 +156,11 @@
 
   function chipsHTML(m) {
     var all = PRESETS.map(function (p, i) {
-      return '<button class="chip' + (m.idx === i ? ' on' : '') + '" data-act="msbPick" data-arg="[&quot; + i + &quot;]">' + A.esc(p.x) + '</button>';
+      return '<button class="chip' + (m.idx === i ? ' on' : '') + '" data-act="msbPick" data-arg="' + App._.esc(JSON.stringify([i])) + '">' + A.esc(p.x) + '</button>';
     });
     for (var c = 0; c < m.custom.length; c++) {
       var ci = PRESETS.length + c;
-      all.push('<button class="chip' + (m.idx === ci ? ' on' : '') + '" data-act="msbPick" data-arg="[&quot; + ci + &quot;]">' + A.esc(m.custom[c]) + '</button>');
+      all.push('<button class="chip' + (m.idx === ci ? ' on' : '') + '" data-act="msbPick" data-arg="' + App._.esc(JSON.stringify([ci])) + '">' + A.esc(m.custom[c]) + '</button>');
     }
     return '<div class="chips msb-chips">' + all.join('') +
       '<button class="chip" data-act="msbAdd" data-arg="[]">+ ذكر جديد</button></div>';
@@ -170,7 +170,7 @@
     var vibOk = (window.App && window.App.canVibrate) ? window.App.canVibrate() : !!navigator.vibrate;
     var m = st(), id = dhikrId(), n = countNow(), g = goalOf(id);
     var goals = GOALS.map(function (x) {
-      return '<button class="chip' + (g === x ? ' on' : '') + '" data-act="msbGoal" data-arg="[&quot; + x + &quot;]">' + A.arNum(x) + '</button>';
+      return '<button class="chip' + (g === x ? ' on' : '') + '" data-act="msbGoal" data-arg="' + App._.esc(JSON.stringify([x])) + '">' + A.arNum(x) + '</button>';
     }).join('');
 
     var h = '<div class="hdr"><div><div class="sub">عدّاد التسبيح</div><h1>المسبحة</h1></div>' +

@@ -15,7 +15,7 @@
     var d = list(), body = '';
     for (var i = d.length - 1; i >= 0; i--) {
       var x = d[i];
-      body += '<div class="card" style="padding:14px 16px;cursor:pointer" data-act="duaOpen" data-arg="[&quot; + i + &quot;]">' +
+      body += '<div class="card" style="padding:14px 16px;cursor:pointer" data-act="duaOpen" data-arg="' + App._.esc(JSON.stringify([i])) + '">' +
         '<div class="card-h" style="margin-bottom:3px"><h3 style="font-size:15.5px">' + A.esc(x.t) + '</h3>' +
         '<span class="pill p-low">' + (x.date || '') + '</span></div>' +
         '<div class="muted" style="font-size:13px;line-height:1.8">' +
@@ -51,8 +51,8 @@
     A.openSheet('<h3>' + A.esc(x.t) + '</h3>' +
       '<div style="font-size:15px;line-height:2;white-space:pre-wrap;margin:6px 0 12px">' + A.esc(x.body) + '</div>' +
       '<div style="display:flex;gap:8px">' +
-        '<button class="btn-line" style="flex:1" data-act="duaEdit" data-arg="[&quot; + i + &quot;]">تعديل</button>' +
-        '<button class="btn-line" style="flex:1" data-act="duaDelete" data-arg="[&quot; + i + &quot;]">حذف</button>' +
+        '<button class="btn-line" style="flex:1" data-act="duaEdit" data-arg="' + App._.esc(JSON.stringify([i])) + '">تعديل</button>' +
+        '<button class="btn-line" style="flex:1" data-act="duaDelete" data-arg="' + App._.esc(JSON.stringify([i])) + '">حذف</button>' +
       '</div>' +
       '<button class="go" style="margin-top:10px" data-act="closeSheet" data-arg="[]">تم</button>');
   };
@@ -62,7 +62,7 @@
     A.openSheet('<h3>تعديل الدعاء</h3>' +
       '<input type="text" id="dqt" value="' + A.esc(x.t) + '">' +
       '<textarea id="dqb" rows="6" style="width:100%;margin-top:10px;font-family:inherit;font-size:14px;line-height:1.9;border:1px solid var(--line);border-radius:14px;padding:11px;background:var(--field);color:var(--ink)">' + A.esc(x.body) + '</textarea>' +
-      '<button class="go" style="margin-top:10px" data-act="duaUpdate" data-arg="[&quot; + i + &quot;]">حفظ التعديل</button>');
+      '<button class="go" style="margin-top:10px" data-act="duaUpdate" data-arg="' + App._.esc(JSON.stringify([i])) + '">حفظ التعديل</button>');
   };
 
   App.duaUpdate = function (i) {
@@ -80,7 +80,7 @@
       '<div class="muted" style="font-size:14px;line-height:1.9;margin-bottom:14px">«' + A.esc(x.t) + '» هيتشال من القائمة.</div>' +
       '<div style="display:flex;gap:8px">' +
         '<button class="btn-line" style="flex:1" data-act="closeSheet" data-arg="[]">إلغاء</button>' +
-        '<button class="btn-teal" style="flex:1" data-act="duaDeleteNow" data-arg="[&quot; + i + &quot;]">حذف</button>' +
+        '<button class="btn-teal" style="flex:1" data-act="duaDeleteNow" data-arg="' + App._.esc(JSON.stringify([i])) + '">حذف</button>' +
       '</div>');
   };
 

@@ -1850,6 +1850,10 @@
     t: t, lang: lang, isRtl: isRtl, dayLetter: dayLetter, zoneNow: zoneNow, countryTz: countryTz,
     toast: toast, openSheet: openSheet, closeSheet: closeSheet, render: render, current: function () { return current; },
     validState: validShape,
+    /* أول وسيط من data-arg: بيقبل [x] أو x */
+    arg1: function (a) {
+      try { var v = JSON.parse(a); return Array.isArray(v) ? v[0] : v; } catch (e) { return a; }
+    },
     prayerHero: prayerHero, cdText: cdText, startCountdown: startCountdown, nearestPlace: nearestPlace
   };
 
@@ -2087,7 +2091,7 @@
   function ayahCard() {
     var t = ayahToday();
     if (!t) return '';
-    return '<div class="card" style="cursor:pointer" data-act="mushafOpenAt" data-arg="[&quot; + t.s + &quot;, &quot; + t.a + &quot;]">' +
+    return '<div class="card" style="cursor:pointer" data-act="mushafOpenAt" data-arg="' + App._.esc(JSON.stringify([t.s,t.a])) + '">' +
       '<div class="card-h" style="margin-bottom:6px"><h3 style="font-size:15px">آية اليوم</h3>' +
       '<span style="display:flex;align-items:center;gap:8px"><span class="pill p-tag">' + A.esc(t.name) + ' ' + A.arNum(t.a + 1) + '</span>' +
       '<button class="mini-ic" aria-label="' + A.esc(A.t('مشاركة كصورة')) + '" data-act="shareAyahCard" data-arg="' + A.esc(JSON.stringify([t.text, t.name + ' ' + (t.a + 1)])) + '">' + A.IC.share + '</button></span></div>' +
@@ -2379,18 +2383,18 @@
       for (var k = 0; k < g.steps.length; k++) {
         stepsH += '<div class="task" style="padding:7px 0">' +
           '<div class="txt" style="font-size:13.5px' + (g.steps[k].done ? ';text-decoration:line-through;color:var(--muted2)' : '') + '">' + A.esc(g.steps[k].t) + '</div>' +
-          '<button class="cb small' + (g.steps[k].done ? ' on' : '') + '" data-act="goalStepToggle" data-arg="[&quot; + i + &quot;, &quot; + k + &quot;]">' + A.IC.check + '</button>' +
-          '<button class="task-more" data-act="goalStepDel" data-arg="[&quot; + i + &quot;, &quot; + k + &quot;]">×</button></div>';
+          '<button class="cb small' + (g.steps[k].done ? ' on' : '') + '" data-act="goalStepToggle" data-arg="' + App._.esc(JSON.stringify([i,k])) + '">' + A.IC.check + '</button>' +
+          '<button class="task-more" data-act="goalStepDel" data-arg="' + App._.esc(JSON.stringify([i,k])) + '">×</button></div>';
       }
       h += '<div class="card"><div class="card-h" style="margin-bottom:6px">' +
         '<h3 style="font-size:15.5px">' + A.esc(g.t) + '</h3>' +
         '<span dir="ltr" style="font-size:13.5px;font-weight:800;color:var(--teal)">' + g.now + ' / ' + g.target + '</span></div>' +
         '<div class="bar"><i style="width:' + (pct * 100).toFixed(0) + '%"></i></div>' +
         '<div style="display:flex;gap:8px;margin-top:12px">' +
-          '<button class="btn-line" style="flex:1;padding:9px" data-act="goalStep" data-arg="[&quot; + i + &quot;, -1]">−</button>' +
-          '<button class="btn-teal" style="flex:1;padding:9px" data-act="goalStep" data-arg="[&quot; + i + &quot;, 1]">+</button>' +
-          '<button class="btn-line" style="padding:9px 12px" data-act="goalAddStep" data-arg="[&quot; + i + &quot;]">+ خطوة</button>' +
-          '<button class="btn-line" style="padding:9px 12px;color:#C4574A" data-act="goalDelete" data-arg="[&quot; + i + &quot;]">حذف</button>' +
+          '<button class="btn-line" style="flex:1;padding:9px" data-act="goalStep" data-arg="' + App._.esc(JSON.stringify([i,-1])) + '">−</button>' +
+          '<button class="btn-teal" style="flex:1;padding:9px" data-act="goalStep" data-arg="' + App._.esc(JSON.stringify([i,1])) + '">+</button>' +
+          '<button class="btn-line" style="padding:9px 12px" data-act="goalAddStep" data-arg="' + App._.esc(JSON.stringify([i])) + '">+ خطوة</button>' +
+          '<button class="btn-line" style="padding:9px 12px;color:#C4574A" data-act="goalDelete" data-arg="' + App._.esc(JSON.stringify([i])) + '">حذف</button>' +
         '</div>' +
         (g.steps.length ? '<div style="margin-top:10px"><div class="muted" style="font-size:11.5px;font-weight:700;margin-bottom:2px">الخطوات (' +
           A.arNum(stepsDone) + ' من ' + A.arNum(g.steps.length) + ')</div>' + stepsH + '</div>' : '') +
@@ -2412,7 +2416,7 @@
   App.goalAddStep = function (i) {
     var g = S().goals[i]; if (!g) return;
     A.openSheet('<h3>خطوة جديدة</h3><input type="text" id="gst" placeholder="خطوة صغيرة تقرّبك من الهدف…">' +
-      '<button class="go" data-act="saveGoalStep" data-arg="[&quot; + i + &quot;]">حفظ</button>');
+      '<button class="go" data-act="saveGoalStep" data-arg="' + App._.esc(JSON.stringify([i])) + '">حفظ</button>');
     setTimeout(function () { var el = document.getElementById('gst'); if (el) el.focus(); }, 60);
   };
   App.saveGoalStep = function (i) {
@@ -2427,7 +2431,7 @@
     var g = S().goals[i]; if (!g) return;
     A.openSheet('<h3>حذف هدف</h3><div class="muted" style="font-size:14px;line-height:1.9;margin-bottom:14px">سيؤدي هذا إلى حذف «' +
       A.esc(g.t) + '» وكل خطواته.</div>' +
-      '<button class="go" style="background:#C4574A" data-act="goalDeleteYes" data-arg="[&quot; + i + &quot;]">احذف</button>' +
+      '<button class="go" style="background:#C4574A" data-act="goalDeleteYes" data-arg="' + App._.esc(JSON.stringify([i])) + '">احذف</button>' +
       '<button class="go ghost" style="margin-top:8px" data-act="closeSheet" data-arg="[]">إلغاء</button>');
   };
   App.goalDeleteYes = function (i) {
@@ -2593,7 +2597,7 @@
     h += '<div class="card" style="padding:8px 16px"><div class="card-h" style="margin:10px 0 4px"><h3 style="font-size:15px">' + A.t('كل الأذكار') + ' ' + catName + '</h3></div>';
     for (var i = 0; i < items.length; i++) {
       var dn = rec.done.indexOf(i) >= 0;
-      h += '<div class="task" data-act="adhkarOpen" data-arg="[&quot; + i + &quot;]" style="cursor:pointer">' +
+      h += '<div class="task" data-act="adhkarOpen" data-arg="' + App._.esc(JSON.stringify([i])) + '" style="cursor:pointer">' +
         '<div class="txt" style="font-size:13.5px;color:' + (dn ? '#B4BDB8' : '#17241F') + '">' +
         (function () {
           var quran = isQuranDhikr(c, i);

@@ -98,7 +98,7 @@
     App.searchHits = res.map(function (r) { return r[1]; });
     for (var i = 0; i < res.length; i++) {
       var it = res[i][1];
-      h += '<div class="task" style="cursor:pointer" data-act="searchGo" data-arg="[&quot; + i + &quot;]">' +
+      h += '<div class="task" style="cursor:pointer" data-act="searchGo" data-arg="' + App._.esc(JSON.stringify([i])) + '">' +
         '<div class="txt"><span class="pill p-low" style="margin-left:6px">' + A.esc(it.type) + '</span>' +
         '<span style="font-size:13.5px">' + A.esc(String(it.t || '').slice(0, 80)) + '</span>' +
         (it.body ? '<div class="muted" style="font-size:11.5px">' + A.esc(String(it.body).slice(0, 70)) + '</div>' : '') +

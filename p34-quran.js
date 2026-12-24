@@ -186,7 +186,7 @@
     h += '</div>';
 
     if (last && window.QURAN && window.QURAN.s) {
-      h += '<div class="card" style="background:var(--teal-tint);cursor:pointer" data-act="mushafOpenAt" data-arg="[&quot; + last.s + &quot;, &quot; + last.a + &quot;]">' +
+      h += '<div class="card" style="background:var(--teal-tint);cursor:pointer" data-act="mushafOpenAt" data-arg="' + App._.esc(JSON.stringify([last.s,last.a])) + '">' +
         '<div class="card-h" style="margin-bottom:2px"><h3 style="font-size:15px">آخر موضع قراءة</h3><span class="pill p-low">علامة</span></div>' +
         '<div style="font-size:13.5px;font-weight:700">' + A.esc(window.QURAN.s[last.s][0]) + ' · آية ' + A.arNum(last.a + 1) + '</div></div>';
     }

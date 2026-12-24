@@ -516,7 +516,7 @@
         '<span>' + A.arNum(s2) + ' · غير متاحة لدى هذا القارئ</span></div></div>';
     }
     var on = !!(player && playing && player.rec === rec && player.s === (s2 - 1));
-    var play = '<button class="dlplay' + (on ? ' on' : '') + '" data-act="dlPlay" data-arg="[&quot; + rec + &quot;, &quot; + s2 + &quot;]">' +
+    var play = '<button class="dlplay' + (on ? ' on' : '') + '" data-act="dlPlay" data-arg="' + App._.esc(JSON.stringify([rec,s2])) + '">' +
       (on ? A.IC.pause : A.IC.play) + '</button>';
     var job = dlJobs[dir + '|' + s2];
     var state;
@@ -524,11 +524,11 @@
       var bytes = surahBytes(rec,s2);
       var pct = bytes ? Math.min(99, Math.round(100 * (job.bytes || 0) / bytes)) : 0;
       state = '<div class="dlp" role="progressbar" aria-label="تقدّم التحميل" aria-valuenow="' + pct + '"><div class="dlbar"><i style="width:' + pct + '%"></i></div><span>' + A.arNum(pct) + '٪</span></div>' +
-        '<button class="dlb" data-act="dlCancelOne" data-arg="[&quot; + rec + &quot;, &quot; + s2 + &quot;]"' + (job.cancelled ? ' disabled>جارٍ الإيقاف…' : '>إيقاف') + '</button>';
+        '<button class="dlb" data-act="dlCancelOne" data-arg="' + App._.esc(JSON.stringify([rec,s2])) + '"' + (job.cancelled ? ' disabled>جارٍ الإيقاف…' : '>إيقاف') + '</button>';
     } else {
-      var del = '<button class="dlb" data-act="dlDel" data-arg="[&quot; + rec + &quot;, &quot; + s2 + &quot;]" aria-label="حذف التنزيل">حذف</button>';
+      var del = '<button class="dlb" data-act="dlDel" data-arg="' + App._.esc(JSON.stringify([rec,s2])) + '" aria-label="حذف التنزيل">حذف</button>';
       if (have >= need) state = '<span class="dlb ok">' + A.IC.check + (full ? ' محفوظة' : ' المتاح محفوظ') + '</span>' + del;
-      else state = '<button class="dlb" data-act="dlStart" data-arg="[&quot; + rec + &quot;, &quot; + s2 + &quot;]">' + A.IC.dl + (have ? ' متابعة' : ' تحميل') + '</button>' + (have ? del : '');
+      else state = '<button class="dlb" data-act="dlStart" data-arg="' + App._.esc(JSON.stringify([rec,s2])) + '">' + A.IC.dl + (have ? ' متابعة' : ' تحميل') + '</button>' + (have ? del : '');
     }
     return '<div class="dlrow"><div class="dln"><b>' + A.esc(surahName(s2 - 1)) + '</b><span>' + meta + '</span></div>' +
       '<div class="dlacts">' + play + state + '</div></div>';
@@ -639,14 +639,14 @@
         '<button class="btn-teal" style="width:100%;margin-top:8px" data-act="dlWebOpen">افتح مدير التنزيل</button></div>'
       : '';
     var head = webDl + '<div class="chips" style="margin-top:4px">' + RECITERS.map(function (r, i) {
-      return '<button class="chip' + (dlRec === i ? ' on' : '') + '" data-act="dlPick" data-arg="[&quot; + i + &quot;]">' + r.short + '</button>';
+      return '<button class="chip' + (dlRec === i ? ' on' : '') + '" data-act="dlPick" data-arg="' + App._.esc(JSON.stringify([i])) + '">' + r.short + '</button>';
     }).join('') + '</div>' +
       '<div class="card"><div class="dlsum"><div><div class="dlhname">' + RECITERS[dlRec].name + '</div>' +
       '<div class="dlhsub" id="dl-rec-count">' + dlSummary(dlRec) + '</div>' +
       '<div class="dlhsub">حجم ' + (dlCoverage(dlRec) === 114 ? 'المصحف الكامل' : 'التلاوات المتاحة') + ': ' + humanSize(recBytes(dlRec)) + '</div></div>' +
-      '<button class="dlb" id="dl-rec-all" data-act="dlAll" data-arg="[&quot; + dlRec + &quot;]"' + (!dlPending(dlRec) && !dlAnyJob(dlRec) ? ' disabled' : '') + '>' + (dlAnyJob(dlRec) ? 'إيقاف التحميل' : dlAllLabel(dlRec)) + '</button></div>' +
+      '<button class="dlb" id="dl-rec-all" data-act="dlAll" data-arg="' + App._.esc(JSON.stringify([dlRec])) + '"' + (!dlPending(dlRec) && !dlAnyJob(dlRec) ? ' disabled' : '') + '>' + (dlAnyJob(dlRec) ? 'إيقاف التحميل' : dlAllLabel(dlRec)) + '</button></div>' +
       '<div class="dlsum" style="margin-top:8px"><div class="muted" style="font-size:12px">القارئ الذي يبدأ به تشغيل التلاوة</div>' +
-      '<button class="chip' + ((S().settings.reciter === dlRec) ? ' on' : '') + '" data-act="dlDefault" data-arg="[&quot; + dlRec + &quot;]">' +
+      '<button class="chip' + ((S().settings.reciter === dlRec) ? ' on' : '') + '" data-act="dlDefault" data-arg="' + App._.esc(JSON.stringify([dlRec])) + '">' +
         ((S().settings.reciter === dlRec) ? '✓ افتراضي' : 'عيّنه قارئًا افتراضيًا') + '</button></div>' +
       '<div class="muted" style="font-size:11.5px;margin-top:6px">يُفضّل التنزيل عبر واي فاي. تُشغّل التلاوات المحفوظة من الجهاز، وتُبثّ التلاوات الأخرى عند الاتصال بالإنترنت إن توفّرت.</div></div>';
     var rows = '';
@@ -1255,7 +1255,7 @@
     bar.innerHTML =
       '<div class="pbar">' +
         '<button class="pb-btn" data-act="mushafStop" data-arg="[]">' + A.IC.close + '</button>' +
-        '<div class="pb-info" data-act="mushafOpenAt" data-arg="[&quot; + s + &quot;, &quot; + Math.max(0, a) + &quot;]">' +
+        '<div class="pb-info" data-act="mushafOpenAt" data-arg="' + App._.esc(JSON.stringify([s,Math.max(0, a)])) + '">' +
           '<div class="pb-t">' + title + '</div>' +
           '<div class="pb-s">' + RECITERS[player.rec].short + ' · ' + (MODE_LABEL[player.mode] || '') + '</div>' +
         '</div>' +
@@ -1494,7 +1494,7 @@
       '<button class="ov-back" id="ovback"' + (ovBackPage ? '' : ' hidden') + ' data-act="ovlBack" data-arg="[]">' +
         (ovBackPage ? '<span>' + A.arNum(ovBackPage) + '</span>' + OV.arrow : '') + '</button>' +
       '<div class="ovl-panel">' +
-        '<div class="op-h" data-act="mushafOpenAt" data-arg="[&quot; + (cur >= 0 ? cur : 0) + &quot;, 0]">' +
+        '<div class="op-h" data-act="mushafOpenAt" data-arg="' + App._.esc(JSON.stringify([(cur >= 0 ? cur : 0),0])) + '">' +
           '<div><b>\u0627\u0633\u062a\u0645\u0627\u0639</b><i>' + A.esc(surahName(cur >= 0 ? cur : ps - 1)) + '</i></div>' + OV.up + '</div>' +
         '<div class="op-c">' +
           '<button class="op-rep' + (repeatMode() ? ' on' : '') + '" data-act="mushafRepeat" data-arg="[]">' + OV.rep + (repeatMode() ? '<b>' + (repeatMode() === 1 ? '١' : '٢') + '</b>' : '') + '</button>' +
@@ -1566,7 +1566,7 @@
     h += (App.contCard ? App.contCard() : '');
     var last = savedPos();
     if (last) {
-      h += '<div class="card" style="background:var(--teal-tint);cursor:pointer" data-act="openPage" data-arg="[&quot; + last + &quot;]">' +
+      h += '<div class="card" style="background:var(--teal-tint);cursor:pointer" data-act="openPage" data-arg="' + App._.esc(JSON.stringify([last])) + '">' +
         '<div class="card-h" style="margin-bottom:2px"><h3 style="font-size:15px">متابعة القراءة من آخر موضع</h3>' +
         '<span class="pill p-low">آخر موضع</span></div>' +
         '<div style="font-size:13.5px;font-weight:700">صفحة ' + A.arNum(last) + '</div>' +
@@ -1580,9 +1580,14 @@
     } else {
       for (var i = 0; i < marks.length; i++) {
         var mm = marks[i];
-        h += '<div class="srow" style="gap:8px">' +
-          '<span data-act="openPage" data-arg="[&quot; + mm.pageNumber + &quot;]" style="flex:1;font-weight:700;cursor:pointer">صفحة ' + A.arNum(mm.pageNumber) + '</span>' +
-          '<button class="btn-line mini" data-act="unmarkPage" data-arg="[&quot; + mm.pageNumber + &quot;]">شيل</button></div>';
+        h += '<div class="srow" style="gap:8px;align-items:flex-start">' +
+          '<span data-act="openPage" data-arg="' + App._.esc(JSON.stringify([mm.pageNumber])) + '" style="flex:1;cursor:pointer">' +
+            '<span style="font-weight:700">' + A.esc(mm.name || ('صفحة ' + A.arNum(mm.pageNumber))) + '</span>' +
+            '<span class="muted" style="font-size:11.5px;font-weight:600"> · صفحة ' + A.arNum(mm.pageNumber) + '</span>' +
+            (mm.note ? '<div class="muted" style="font-size:11.5px;line-height:1.7">' + A.esc(mm.note) + '</div>' : '') +
+          '</span>' +
+          '<button class="btn-line mini" data-act="markEdit" data-arg="' + App._.esc(JSON.stringify([mm.pageNumber])) + '">تعديل</button>' +
+          '<button class="btn-line mini" data-act="unmarkPage" data-arg="' + App._.esc(JSON.stringify([mm.pageNumber])) + '">شيل</button></div>';
       }
     }
     h += '</div>';
@@ -1612,7 +1617,7 @@
       /* الأسماء في الملف مشكولة («سُورَةُ الكَهْفِ»)، فالبحث بيتطابق بعد
          تجريد التشكيل وتوحيد الهمزات، عشان الكتابة العادية تلاقي السورة */
       if (q && norm(nm).indexOf(norm(q)) < 0 && String(i + 1) !== q) continue;
-      list += '<div class="srow2" data-act="openPage" data-arg="[&quot; + pages().s[i] + &quot;]">' +
+      list += '<div class="srow2" data-act="openPage" data-arg="' + App._.esc(JSON.stringify([pages().s[i]])) + '">' +
         '<div class="snum">' + A.arNum(i + 1) + '</div>' +
         '<div style="flex:1"><div class="snm">' + A.esc(nm) + '</div>' +
         '<div class="ssub">' + window.QURAN.s[i][3] + ' · ' + A.arNum(window.QURAN.s[i][2]) + ' آية · صفحة ' + A.arNum(pages().s[i]) + '</div></div></div>';
@@ -1627,7 +1632,7 @@
     for (var i = 1; i <= 30; i++) {
       if (q && qn && qn !== i) continue;
       if (q && !qn && String(i).indexOf(q) < 0) continue;
-      list += '<div class="srow2" data-act="openPage" data-arg="[&quot; + pages().j[i - 1] + &quot;]">' +
+      list += '<div class="srow2" data-act="openPage" data-arg="' + App._.esc(JSON.stringify([pages().j[i - 1]])) + '">' +
         '<div class="snum">' + A.arNum(i) + '</div>' +
         '<div style="flex:1"><div class="snm">الجزء ' + A.arNum(i) + '</div>' +
         '<div class="ssub">يبدأ من صفحة ' + A.arNum(pages().j[i - 1]) + '</div></div></div>';
@@ -1652,7 +1657,7 @@
       for (k = 0; k < hitsP.length; k++) {
         g += '<button class="pgbtn' + (hitsP[k] === page ? ' on' : '') + '"' +
           (hitsP[k] === page ? ' aria-current="page"' : '') +
-          ' data-act="openPage" data-arg="[&quot; + hitsP[k] + &quot;]">' + A.arNum(hitsP[k]) + '</button>';
+          ' data-act="openPage" data-arg="' + App._.esc(JSON.stringify([hitsP[k]])) + '">' + A.arNum(hitsP[k]) + '</button>';
       }
       return '<div class="card"><div class="card-h"><h3>نتيجة البحث</h3><span class="pill p-mid">' +
         A.arNum(hitsP.length) + '</span></div>' + g + '</div></div>';
@@ -1664,14 +1669,14 @@
     for (b = 0; b < blocks; b++) {
       var a1 = b * per + 1, a2 = Math.min(TOTAL_PAGES, (b + 1) * per);
       h += '<button class="pgblk' + (pgBlock === b ? ' on' : '') + '" aria-pressed="' + (pgBlock === b) + '" ' +
-        'data-act="pgPick" data-arg="[&quot; + b + &quot;]">' + A.arNum(a1) + '–' + A.arNum(a2) + '</button>';
+        'data-act="pgPick" data-arg="' + App._.esc(JSON.stringify([b])) + '">' + A.arNum(a1) + '–' + A.arNum(a2) + '</button>';
     }
     h += '</div><div class="pgrid">';
     var s1 = pgBlock * per + 1, s2 = Math.min(TOTAL_PAGES, (pgBlock + 1) * per);
     for (var pp = s1; pp <= s2; pp++) {
       var cur = pp === page;
       h += '<button class="pgbtn' + (cur ? ' on' : '') + '"' + (cur ? ' aria-current="page"' : '') +
-        ' data-act="openPage" data-arg="[&quot; + pp + &quot;]">' + A.arNum(pp) + '</button>';
+        ' data-act="openPage" data-arg="' + App._.esc(JSON.stringify([pp])) + '">' + A.arNum(pp) + '</button>';
     }
     return h + '</div></div>';
   }
@@ -1684,7 +1689,7 @@
     var rows = '';
     for (var i = 0; i < hits.length; i++) {
       var h = hits[i];
-      rows += '<div class="srow2" style="align-items:flex-start" data-act="mushafOpenAt" data-arg="[&quot; + h.s + &quot;, &quot; + h.a + &quot;]">' +
+      rows += '<div class="srow2" style="align-items:flex-start" data-act="mushafOpenAt" data-arg="' + App._.esc(JSON.stringify([h.s,h.a])) + '">' +
         '<div class="snum">' + A.arNum(h.a + 1) + '</div>' +
         '<div style="flex:1"><div class="ssub" style="margin:0 0 2px">' + A.esc(surahName(h.s)) + ' · صفحة ' + A.arNum(pageOfVerse((h.s + 1) + ':' + (h.a + 1))) + '</div>' +
         '<div class="quran-text" style="font-size:15.5px;line-height:1.95">' + A.esc(window.QURAN.a[h.s][h.a]) + '</div></div></div>';
@@ -1819,7 +1824,7 @@
        reciter, so nothing looks like a photo of a person when it is not. */
     var recChips = '<div class="rlist">' + RECITERS.map(function (r, i) {
       var fav = isFav(r.dir);
-      return '<div class="rrow' + (rec === i ? ' on' : '') + '" data-act="recOpen" data-arg="[&quot; + i + &quot;]">' +
+      return '<div class="rrow' + (rec === i ? ' on' : '') + '" data-act="recOpen" data-arg="' + App._.esc(JSON.stringify([i])) + '">' +
         '<span class="rpic">' + (r.img ? '<img src="' + r.img + '" alt="">' : OV.book) + '</span>' +
         '<span class="rnm">' + A.esc(r.name) +
           (r.src && r.have ? '<i style="display:block;font-style:normal;font-size:11.5px;font-weight:600;opacity:.7">' +
@@ -1943,7 +1948,7 @@
         '<div class="dln"><b>' + A.esc(list[i].t) + '</b><span>' +
         (list[i].t.indexOf(list[i].r) >= 0 ? '' : A.esc(list[i].r) + ' \u00b7 ') + A.esc(list[i].d) + '</span></div>' +
         '<div class="dlacts"><button class="dlplay' + ((duaEl && !duaEl.paused && duaIdx === i) ? ' on' : '') + '" ' +
-        'data-act="duaPlay" data-arg="[&quot; + i + &quot;]">' + ((duaEl && !duaEl.paused && duaIdx === i) ? A.IC.pause : A.IC.play) + '</button></div></div>';
+        'data-act="duaPlay" data-arg="' + App._.esc(JSON.stringify([i])) + '">' + ((duaEl && !duaEl.paused && duaIdx === i) ? A.IC.pause : A.IC.play) + '</button></div></div>';
     }
     h += '</div>';
     A.openSheet('<h3>' + A.t('الأدعية') + '</h3>' + h);
@@ -1966,7 +1971,7 @@
     var list = '';
     for (var i = 0; i < 114; i++) {
       list += '<button class="srow2" style="width:100%;border:0;background:transparent;font-family:inherit;text-align:right" ' +
-        'data-act="audioSurahPlay" data-arg="[&quot; + i + &quot;]">' +
+        'data-act="audioSurahPlay" data-arg="' + App._.esc(JSON.stringify([i])) + '">' +
         '<div class="snum">' + A.arNum(i + 1) + '</div>' +
         '<div style="flex:1"><div class="snm">' + A.esc(surahName(i)) + '</div></div></button>';
     }
@@ -2072,7 +2077,7 @@
   }
 
   function navRow(p, num, name, sub, cur, aria) {
-    return '<button class="mnav-row' + (cur ? ' cur' : '') + '" data-act="mnavGo" data-arg="[&quot; + p + &quot;]"' +
+    return '<button class="mnav-row' + (cur ? ' cur' : '') + '" data-act="mnavGo" data-arg="' + App._.esc(JSON.stringify([p])) + '"' +
       (aria ? ' aria-label="' + A.esc(aria) + '"' : '') + '>' +
       '<span class="mnav-num">' + A.arNum(num) + '</span>' +
       '<span class="mnav-txt"><b>' + A.esc(name) + '</b>' + (sub ? '<i>' + A.esc(sub) + '</i>' : '') + '</span>' +
@@ -3550,7 +3555,7 @@
       (marks.length
         ? '<div style="max-height:34vh;overflow:auto">' + marks.map(function (m) {
             return '<div class="srow"><span data-act="closeOpenPage" data-arg="' + m.pageNumber + '" style="flex:1;font-weight:700;cursor:pointer">صفحة ' + A.arNum(m.pageNumber) + '</span>' +
-              '<button class="btn-line mini" data-act="unmarkPage" data-arg="[&quot; + m.pageNumber + &quot;]">شيل</button></div>';
+              '<button class="btn-line mini" data-act="unmarkPage" data-arg="' + App._.esc(JSON.stringify([m.pageNumber])) + '">شيل</button></div>';
           }).join('') + '</div>'
         : '<div class="muted" style="font-size:14px;line-height:1.9;margin-bottom:10px">مفيش صفحات محفوظة.</div>') +
       '<button class="go ghost" style="margin-top:10px" data-act="closeSheet" data-arg="[]">إغلاق</button>');
@@ -3600,7 +3605,7 @@
       h += '<div style="max-height:52vh;overflow:auto">';
       for (var i = 0; i < marks.length; i++) {
         h += '<div class="srow"><span data-act="closeOpenPage" data-arg="' + marks[i].pageNumber + '" style="flex:1;font-weight:700;cursor:pointer">صفحة ' + A.arNum(marks[i].pageNumber) + '</span>' +
-          '<button class="btn-line mini" data-act="unmarkPage" data-arg="[&quot; + marks[i].pageNumber + &quot;]">شيل</button></div>';
+          '<button class="btn-line mini" data-act="unmarkPage" data-arg="' + App._.esc(JSON.stringify([marks[i].pageNumber])) + '">شيل</button></div>';
       }
       h += '</div>';
     }
@@ -3739,9 +3744,9 @@
     A.openSheet('<h3>' + A.esc(surahName(s)) + ' · آية ' + A.arNum(a + 1) + '</h3>' +
       '<div class="ayah-prev quran-text" style="font-size:19px;line-height:2.15;max-height:170px">' + A.esc(window.QURAN.a[s][a]) + '</div>' +
       '<div class="am-audio">' +
-        '<button class="go" data-act="mushafPlay" data-arg="[&quot; + s + &quot;, &quot; + a + &quot;, &quot;one&quot;]">شغّل من هنا</button>' +
-        '<button class="go ghost" data-act="mushafPlay" data-arg="[&quot; + s + &quot;, &quot; + a + &quot;, &quot;surah&quot;]">من هذه الآية إلى نهاية السورة</button>' +
-        '<button class="go ghost" data-act="mushafPlay" data-arg="[&quot; + s + &quot;, &quot; + a + &quot;, &quot;quran&quot;]">من هذه الآية إلى نهاية المصحف</button>' +
+        '<button class="go" data-act="mushafPlay" data-arg="' + App._.esc(JSON.stringify([s,a,'one'])) + '">شغّل من هنا</button>' +
+        '<button class="go ghost" data-act="mushafPlay" data-arg="' + App._.esc(JSON.stringify([s,a,'surah'])) + '">من هذه الآية إلى نهاية السورة</button>' +
+        '<button class="go ghost" data-act="mushafPlay" data-arg="' + App._.esc(JSON.stringify([s,a,'quran'])) + '">من هذه الآية إلى نهاية المصحف</button>' +
       '</div>' +
       '<details class="ams"><summary>القارئ</summary><div id="recOpts" style="padding-bottom:6px">' +
         RECITERS.map(function (r, i) {
@@ -3758,8 +3763,8 @@
       menuSec('المقاصد', '', GAP_MAQASID, false) +
       menuSec('أسباب النزول', asbabSrc(s, a), asbabBody(s, a), false) +
       '<div class="row2" style="margin-top:12px">' +
-        '<button class="opt" data-act="setMark" data-arg="[&quot; + s + &quot;, &quot; + a + &quot;]">علّم آخر موضع</button>' +
-        '<button class="opt" data-act="shareAyah" data-arg="[&quot; + s + &quot;, &quot; + a + &quot;]">شارك الآية</button>' +
+        '<button class="opt" data-act="setMark" data-arg="' + App._.esc(JSON.stringify([s,a])) + '">علّم آخر موضع</button>' +
+        '<button class="opt" data-act="shareAyah" data-arg="' + App._.esc(JSON.stringify([s,a])) + '">شارك الآية</button>' +
       '</div>');
   }
 
@@ -3809,7 +3814,7 @@
   App.mTapRecSheet = function () {
     var rec = S().settings.reciter || 0;
     A.openSheet('<h3>\u0627\u0644\u0642\u0627\u0631\u0626</h3>' + RECITERS.map(function (r, i) {
-      return '<button class="opt wide' + (i === rec ? ' on' : '') + '" data-act="mTapRec" data-arg="[&quot; + i + &quot;]">' + r.name + '</button>';
+      return '<button class="opt wide' + (i === rec ? ' on' : '') + '" data-act="mTapRec" data-arg="' + App._.esc(JSON.stringify([i])) + '">' + r.name + '</button>';
     }).join(''));
   };
   App.mTapRec = function (i) {
@@ -3882,6 +3887,12 @@
     A.render();
   };
 
+  /* للمراجعة والمؤقت: الصفحة اللي على الشاشة، وإيقاف صوتي حقيقي */
+  App.mushafPage = function () { return view === 'page' ? validPage(page) : 0; };
+  App.mushafStopAudio = function () {
+    try { stopAudio(); } catch (e) {}
+    try { renderPlayer(); } catch (e) {}
+  };
   App.mushafToggle = function () {
     if (!player) return;
     if (playing) {

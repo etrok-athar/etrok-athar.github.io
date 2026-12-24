@@ -95,9 +95,9 @@
     var sounds = adhans.map(function (a) {
       return '<div class="srow" style="border-bottom:1px solid var(--line)">' +
         '<span style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600">' +
-          '<button class="radio' + (st.adhanSound === a.id ? ' on' : '') + '" data-act="setAdhan" data-arg="[&quot; + a.id + &quot;]"></button>' +
+          '<button class="radio' + (st.adhanSound === a.id ? ' on' : '') + '" data-act="setAdhan" data-arg="' + App._.esc(JSON.stringify([a.id])) + '"></button>' +
           a.name + '</span>' +
-        '<button class="btn-line mini" data-act="testAdhan" data-arg="[&quot; + a.id + &quot;]">اسمع</button></div>';
+        '<button class="btn-line mini" data-act="testAdhan" data-arg="' + App._.esc(JSON.stringify([a.id])) + '">اسمع</button></div>';
     }).join('');
 
     var locState = st.locating ? 'locating' : (st.locState || (st.gps ? 'fixed' : ''));

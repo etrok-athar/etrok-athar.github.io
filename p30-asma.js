@@ -34,7 +34,7 @@
     } else {
       h += '<div class="asma-grid">';
       for (var i = 0; i < list.length; i++) {
-        h += '<button class="asma-cell" data-act="asmaOpen" data-arg="[&quot; + i + &quot;]">' +
+        h += '<button class="asma-cell" data-act="asmaOpen" data-arg="' + App._.esc(JSON.stringify([i])) + '">' +
           '<span class="asma-n">' + A.esc(list[i].a) + '</span>' +
           '<span class="asma-i">' + A.arNum(list[i].n) + '</span></button>';
       }
@@ -53,8 +53,8 @@
       var hid = (st.home.hidden || []).indexOf(d.k) >= 0;
       return '<div class="hc-row"><span class="hc-n">' + A.esc(d.label) + '</span>' +
         '<span class="hc-btns">' +
-        '<button class="mini-ic" data-act="homeMove" data-arg="[&quot; + i + &quot;, -1]" aria-label="' + A.esc(A.t('أعلى')) + '">↑</button>' +
-        '<button class="mini-ic" data-act="homeMove" data-arg="[&quot; + i + &quot;, 1]" aria-label="' + A.esc(A.t('أسفل')) + '">↓</button>' +
+        '<button class="mini-ic" data-act="homeMove" data-arg="' + App._.esc(JSON.stringify([i,-1])) + '" aria-label="' + A.esc(A.t('أعلى')) + '">↑</button>' +
+        '<button class="mini-ic" data-act="homeMove" data-arg="' + App._.esc(JSON.stringify([i,1])) + '" aria-label="' + A.esc(A.t('أسفل')) + '">↓</button>' +
         '<button class="mini-ic tgl' + (hid ? ' off' : '') + '" data-act="homeToggle" data-arg="[&quot;' + d.k + '&quot;]" aria-label="' + A.esc(A.t('إظهار أو إخفاء')) + '">' + (hid ? '◻' : '✓') + '</button>' +
         '</span></div>';
     }

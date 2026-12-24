@@ -147,7 +147,7 @@
         '<div class="quran-text" style="font-size:14px;line-height:2">' + A.esc(p.q) + '</div>' +
         '<div class="muted" style="font-size:11.5px;margin-top:6px">' + A.esc(p.ref) + '</div>' +
         '<div class="muted" style="font-size:12px;margin-top:6px">' + p.t.map(function (x) { return A.esc(x[0]); }).join(' · ') + '</div>' +
-        '<button class="btn-teal" style="width:100%;margin-top:10px" data-act="addPreset" data-arg="[&quot; + i + &quot;]">أضف مهام المجموعة</button>' +
+        '<button class="btn-teal" style="width:100%;margin-top:10px" data-act="addPreset" data-arg="' + App._.esc(JSON.stringify([i])) + '">أضف مهام المجموعة</button>' +
         '</div>';
     }).join('');
     A.openSheet('<h3>مجموعات جاهزة</h3><div class="muted" style="font-size:12.5px;margin-bottom:10px">الاقتباسات من نص المصحف داخل التطبيق.</div>' + rows +

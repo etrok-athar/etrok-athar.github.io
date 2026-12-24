@@ -201,7 +201,7 @@
         (isT ? 'color:var(--teal)' : 'color:var(--ink2)') + '"><span dir="ltr">' + an(d) + '</span></span></div></div>';
     }
     return '<div class="card" style="margin:0 18px 10px"><div class="card-h"><h3>' + T('إنجاز الشهر') + '</h3>' +
-      '<span class="muted" style="font-size:12px">' + an(maxN) + ' ' + T('في أفضل يوم') + '</span></div>' +
+      '<span class="muted" style="font-size:12px">' + (App.arBestDayLabel ? App.arBestDayLabel(maxN) : an(maxN) + ' ' + T('في أفضل يوم')) + '</span></div>' +
       '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center">' +
       [0, 1, 2, 3, 4, 5, 6].map(function (w) {
         return '<div class="muted" style="font-size:10px;font-weight:700">' + A.dayLetter(w) + '</div>';

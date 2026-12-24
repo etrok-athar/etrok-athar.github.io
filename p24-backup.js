@@ -73,6 +73,8 @@
         arDate(b.at) + ' · ' + sizeText(b.t) + '</b></div>' +
       '<div class="hint" style="margin:0 0 8px">نص واحد بيشيل كل بياناتك. انسخه واحفظه في مكان آمن، وارجع ألزقه في أي وقت — ونفس النص بيشتغل في التطبيق والعكس.</div>' +
       '<button class="btn-teal" style="width:100%" onclick="App.backupCopy()">انسخ النسخة</button>' +
+      '<button class="btn-line" style="width:100%;margin-top:8px" onclick="App.backupExportFile()">حفظ كملف JSON</button>' +
+      '<button class="btn-line" style="width:100%;margin-top:8px" onclick="App.backupImportFile()">استيراد من ملف</button>' +
       '<button class="btn-line" style="width:100%;margin-top:8px" onclick="App.backupRestore()">استعادة من نص</button>';
   }
 
@@ -147,6 +149,7 @@
 
   App.backupDoRestore = function () {
     if (!pending) { A.toast('مفيش نص للاستعادة'); return; }
+    keepUndo();
     /* بنمرّر النص على مسار الاستعادة الموجود نفسه (نفس التحقق والحفظ)،
        فمفيش منطق استعادة تاني بيتفرّع عنه */
     var box = document.createElement('textarea');
@@ -161,6 +164,108 @@
     }
     /* بعد الاستعادة النسخة المحفوظة بقت هي نفسها البيانات المستعادة */
     setTimeout(function () { refresh(); paint(); }, 300);
+  };
+
+
+  /* ---------- ملف JSON: تصدير واستيراد ---------- */
+  var UNDO_KEY = 'atr_pre_restore_v1';   /* آخر حالة قبل أي استعادة */
+
+  function stamp() {
+    var d = new Date();
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes());
+  }
+
+  App.backupExportFile = function () {
+    refresh();
+    var b = read();
+    var text = b ? b.t : snapshot();
+    var n = null;
+    try { n = JSON.parse(text); } catch (e) { n = null; }
+    if (!n) { A.toast('مش قادر أجهّز النسخة — جرّب تاني'); return; }
+    var payload = { app: 'atr-athar', kind: 'backup', version: 1, savedAt: new Date().toISOString(), data: n };
+    try {
+      var blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'atr-athar-' + stamp() + '.json';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) {} }, 400);
+      A.toast('اتحفظ ملف النسخة على جهازك');
+    } catch (e) {
+      A.toast('المتصفح مش سامح بالتنزيل — استخدم «انسخ النسخة»');
+    }
+  };
+
+  /* كل استعادة بتتحفظ قبلها الحالة الحالية، فلو غلط فيها رجوع بضغطة */
+  function keepUndo() {
+    try { localStorage.setItem(UNDO_KEY, JSON.stringify({ at: Date.now(), t: snapshot() })); } catch (e) {}
+  }
+  App.backupHasUndo = function () {
+    try { return !!localStorage.getItem(UNDO_KEY); } catch (e) { return false; }
+  };
+  App.backupUndo = function () {
+    var raw = '';
+    try { raw = localStorage.getItem(UNDO_KEY) || ''; } catch (e) {}
+    var o = null;
+    try { o = raw ? JSON.parse(raw) : null; } catch (e) { o = null; }
+    if (!o || !o.t) { A.toast('مفيش حالة سابقة محفوظة'); return; }
+    var n = null;
+    try { n = JSON.parse(o.t); } catch (e) { n = null; }
+    if (!n || !A.validState(n)) { A.toast('الحالة السابقة مش صالحة'); return; }
+    try { A.setState(n); A.save(); } catch (e) {}
+    try { localStorage.removeItem(UNDO_KEY); } catch (e) {}
+    A.closeSheet();
+    A.toast('رجعت للبيانات اللي قبل الاستعادة');
+    setTimeout(function () { try { A.render(); } catch (e) {} refresh(); paint(); }, 200);
+  };
+
+  function counts(n) {
+    function c(k) { return (n && n[k] && n[k].length) || 0; }
+    return [
+      ['مهمة', c('tasks')], ['هدف', c('goals')], ['عادة', c('habits')],
+      ['ملاحظة', c('notes')], ['كتاب', c('books')], ['مصروف', c('expenses')], ['فكرة', c('board')]
+    ];
+  }
+
+  function askImport(obj, rawText) {
+    var n = obj && obj.data ? obj.data : obj;
+    if (!n || !A.validState(n)) { A.toast('الملف مش نسخة صالحة — بياناتك كما هي'); return; }
+    var rows = counts(n).filter(function (x) { return x[1]; })
+      .map(function (x) { return '<span class="pill p-low" style="margin:0 4px 4px 0">' + A.arNum(x[1]) + ' ' + A.t(x[0]) + '</span>'; }).join('');
+    pending = JSON.stringify(n);
+    A.openSheet('<h3>استيراد نسخة</h3>' +
+      '<div class="muted" style="font-size:13.5px;line-height:1.9;margin-bottom:8px">الملف فيه:</div>' +
+      '<div style="margin-bottom:10px">' + (rows || '<span class="muted">بيانات أساسية بس</span>') + '</div>' +
+      '<div class="hint" style="margin:0 0 12px">الاستيراد بيستبدل البيانات الحالية. هنحفظ نسخة من الحالية قبلها، وتقدر ترجع لها بضغطة.</div>' +
+      '<button class="go" style="background:#C4574A" onclick="App.backupDoRestore()">استورد واستبدل</button>' +
+      '<button class="go ghost" style="margin-top:8px" onclick="App.closeSheet()">إلغاء</button>');
+  }
+
+  App.backupImportFile = function () {
+    var inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = '.json,application/json';
+    inp.style.position = 'fixed';
+    inp.style.top = '-1000px';
+    document.body.appendChild(inp);
+    inp.addEventListener('change', function () {
+      var f = inp.files && inp.files[0];
+      try { document.body.removeChild(inp); } catch (e) {}
+      if (!f) return;
+      var r = new FileReader();
+      r.onload = function () {
+        var obj = null;
+        try { obj = JSON.parse(String(r.result || '')); } catch (e) { obj = null; }
+        if (!obj) { A.toast('الملف مش JSON صالح — بياناتك كما هي'); return; }
+        askImport(obj, String(r.result || ''));
+      };
+      r.onerror = function () { A.toast('مش قادر أقرأ الملف'); };
+      r.readAsText(f);
+    });
+    inp.click();
   };
 
   /* الشاشة بتترسم من جديد مع كل تنقّل: نملّي الكارت أول ما تظهر */

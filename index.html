@@ -109,10 +109,32 @@
 <script src="p24-backup.js"></script>
 <script src="p25-qibla.js"></script>
 <script src="p26-recitation.js"></script>
+<script src="p27-search.js"></script>
 <script>
+/* مش بنعمل reload تحت إيد المستخدم: لو بيكتب أو شيت مفتوح، بنعرض زرار تحديث */
+function __atrBusy() {
+  var a = document.activeElement;
+  if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
+  var w = document.getElementById('sheetWrap');
+  return !!(w && w.classList && w.classList.contains('on'));
+}
+function __atrPill(id, text, onClick) {
+  var el = document.getElementById(id);
+  if (!el) {
+    el = document.createElement('button');
+    el.id = id;
+    el.className = 'atr-pill';
+    document.body.appendChild(el);
+  }
+  el.textContent = text;
+  el.onclick = onClick || null;
+  el.style.display = 'block';
+  return el;
+}
+function __atrHide(id) { var el = document.getElementById(id); if (el) el.style.display = 'none'; }
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js').then(function (reg) {
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
       /* a new build must land on the next load, not the one after it: when the
          old worker is replaced while this page is already running, its scripts
          are the old ones, so reload once the new worker takes control */
@@ -121,12 +143,22 @@ if ('serviceWorker' in navigator) {
       navigator.serviceWorker.addEventListener('controllerchange', function () {
         if (done) return;
         done = true;
+        if (__atrBusy()) { __atrPill('atr-update', 'فيه نسخة جديدة — اضغط للتحديث', function () { location.reload(); }); return; }
         location.reload();
       });
       try { reg.update(); } catch (e) {}
     }).catch(function (e) { console.warn('SW', e); });
   });
 }
+/* حالة الاتصال: بنقولها بوضوح بدل ما الشاشة تبان بايظة */
+function __atrNet() {
+  if (navigator.onLine === false) {
+    __atrPill('atr-net', 'مفيش اتصال — الموقع شغال من النسخة المحفوظة', null);
+  } else { __atrHide('atr-net'); }
+}
+window.addEventListener('online', __atrNet);
+window.addEventListener('offline', __atrNet);
+setTimeout(__atrNet, 1500);
 </script>
 </body>
 </html>

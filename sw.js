@@ -1,4 +1,4 @@
-const CACHE = 'atr-athar-v66';
+const CACHE = 'atr-athar-v67';
 const SHELL = [
   "./",
   "./app.js",
@@ -78,6 +78,7 @@ const SHELL = [
   "./p24-backup.js",
   "./p25-qibla.js",
   "./p26-recitation.js",
+  "./p27-search.js",
   "./audio/adhan5.mp3",   /* الافتراضي — الباقي بيتكاش عند أول تشغيل */
   "./p5-mushaf.js",
   "./p6-tools.js",

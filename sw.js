@@ -1,4 +1,4 @@
-const CACHE = 'atr-athar-v117';
+const CACHE = 'atr-athar-v118';
 const SHELL = [
   "./",
   "./app.js",
@@ -102,6 +102,7 @@ const SHELL = [
   "./p46-expenses-pro.js",
   "./data/ayah-times.js",
   "./audio/adhan5.mp3",   /* الافتراضي — الباقي بيتكاش عند أول تشغيل */
+  "./audio/tadhkir.mp3",  /* نغمة التذكير قبل الصلاة (٩ ثواني) */
   "./p50-tasks-pro.js",
   "./p51-tasks-stats.js",
   "./p52-ar-fields.js",

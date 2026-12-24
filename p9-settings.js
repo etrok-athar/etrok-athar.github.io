@@ -140,14 +140,14 @@
       '<div class="card" id="pwa-card"><div class="srow" style="border:0;padding-bottom:6px"><span>' + A.t('التطبيق على جهازك') + '</span></div>' +
         '<div id="pwa-row"><div class="muted" style="font-size:12.5px">' + A.t('جارٍ التحقق…') + '</div></div>' +
         '<div class="hint" style="margin:8px 0 0">' + A.t('التطبيق بيشتغل من غير إنترنت بعد أول فتح.') + '</div></div>' +
-      '<div class="card">' +
+      App.ui.card(
         '<div class="srow" style="border:0;padding-bottom:6px"><span>' + A.t('اللغة') + '</span></div>' +
         '<div class="chips" style="margin:0;padding:0 0 4px;flex-wrap:wrap;overflow:visible">' +
           (window.I18N_LANGS || [['ar', 'العربية']]).map(function (L) {
             return '<button class="chip' + ((A.state().settings.lang || 'ar') === L[0] ? ' on' : '') +
               '" data-act="setLang" data-arg="[&quot;' + L[0] + '&quot;]">' + L[1] + '</button>';
-          }).join('') +
-        '</div>' +
+          }).join('') 
+      ) +
         '<div class="hint" style="margin-top:0">' + A.t('الترجمة للواجهة والمحتوى. القرآن والتفسير بيفضلوا عربي في كل لغة، والسيرة النبوية عربي وإنجليزي.') + '</div>' +
         '<div class="srow" style="border:0;padding-bottom:6px;margin-top:10px"><span>وضع الشاشة</span></div>' +
         seg([['auto', 'حسب النظام'], ['light', 'فاتح'], ['dark', 'داكن']], st.theme || 'auto', 'setTheme') +
@@ -159,7 +159,7 @@
       '</div>' +
 
       '<div class="grp">الصلاة والمواقيت</div>' +
-      '<div class="card">' +
+      App.ui.card(
         '<div class="srow"><span>المدينة (تُستخدم لو تعذّر تحديد الموقع)</span><select onchange="App.setCity(this.value)">' +
         '<option value=""' + ((!st.city || !A.CITIES[st.city]) ? ' selected' : '') + '>' + autoCityLabel() + '</option>' +
         Object.keys(A.CITIES).map(function (k) {
@@ -170,11 +170,11 @@
           return '<option value="' + k + '"' + (st.method === k ? ' selected' : '') + '>' + window.Prayer.METHODS[k].name + '</option>';
         }).join('') + '</select></div>' +
         gpsRow +
-        '<div class="srow"><span>نظام ٢٤ ساعة</span>' + sw(!!st.h24, 'toggle24') + '</div>' +
-      '</div>' +
+        '<div class="srow"><span>نظام ٢٤ ساعة</span>' + sw(!!st.h24, 'toggle24') + '</div>' 
+      ) +
 
       '<div class="grp">التاريخ الهجري</div>' +
-      '<div class="card">' +
+      App.ui.card(
         '<div class="srow"><span>تاريخ اليوم</span>' +
           '<b style="font-size:13px">' + A.hijriLabel(new Date()) + '</b></div>' +
         '<div class="srow"><span>' + A.t('ضبط التاريخ الهجري يدوي') + '</span>' +
@@ -184,11 +184,11 @@
             '<button class="btn-line mini" style="white-space:nowrap" data-act="hijriStep" data-arg="[1]">+ يوم</button>' +
           '</span></div>' +
         (hijriShiftNow() ? '<button class="btn-line" style="width:100%;margin-top:8px" data-act="hijriStep" data-arg="[0]">' + A.t('إرجاع لتقويم أم القرى') + '</button>' : '') +
-        '<div class="hint">' + A.t('التقويم أم القرى. لو بلدك متقدم أو متأخر يوم، ظبّطه من هنا وبيتطبّق في كل التطبيق.') + '</div>' +
-      '</div>' +
+        '<div class="hint">' + A.t('التقويم أم القرى. لو بلدك متقدم أو متأخر يوم، ظبّطه من هنا وبيتطبّق في كل التطبيق.') + '</div>' 
+      ) +
 
       '<div class="grp">الأذان والتنبيهات</div>' +
-      '<div class="card">' +
+      App.ui.card(
         '<div class="srow"><span>الأذان مفعّل</span>' + sw(!!st.adhanOn, 'toggleAdhan') + '</div>' +
         '<div class="hint">' + A.t('يوقف هذا المفتاح الأذان لجميع الصلوات. يمكنك إيقافه لصلاة معيّنة من الخيارات أدناه.') + '</div>' +
         '<div style="font-size:13px;font-weight:800;margin:12px 0 0">الصلوات التي يُفعّل لها الأذان؟</div>' +
@@ -202,35 +202,35 @@
         '<div class="srow"><span>إشعارات التطبيق</span>' +
           '<span class="dot-badge' + (ok ? '' : ' bad') + '"><i></i>' + (ok ? 'مفعّلة' : 'غير مفعّلة') + '</span></div>' +
         (ok ? '' : '<button class="btn-teal" style="width:100%;margin-top:8px" data-act="askNotif" data-arg="[]">اسمح بالإشعارات</button>') +
-        '<button class="btn-line" style="width:100%;margin-top:8px" data-act="stopAdhan" data-arg="[]">إيقاف الأذان إذا كان جاريًا</button>' +
-      '</div>' +
+        '<button class="btn-line" style="width:100%;margin-top:8px" data-act="stopAdhan" data-arg="[]">إيقاف الأذان إذا كان جاريًا</button>' 
+      ) +
 
       '<div class="grp">المصحف والتلاوة</div>' +
-      '<div class="card">' +
+      App.ui.card(
         '<div class="rowlink" data-act="mushafSettings" data-arg="[]"><span>إعدادات المصحف</span><span class="val">حجم الخط · القارئ · المرجعيات</span></div>' +
         '<div class="hint">' + A.t('إعدادات القراءة نفسها موجودة جوّه المصحف كمان، من الترس اللي في شريط القارئ.') + '</div>' +
         '<div class="srow" style="border:0;padding-bottom:6px"><span>حجم خط المصحف</span></div>' +
         seg(SIZES.map(function (s, i) { return [i, s.n]; }), sizeIdx, 'App.setMushafSize') +
         '<div class="mushafPrev" style="font-size:' + SIZES[sizeIdx].px + 'px">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>' +
-        '<div class="hint">' + A.t('نص المصحف متاح من دون إنترنت. تتطلب التلاوات غير المحفوظة اتصالًا بالإنترنت.') + '</div>' +
-      '</div>' +
+        '<div class="hint">' + A.t('نص المصحف متاح من دون إنترنت. تتطلب التلاوات غير المحفوظة اتصالًا بالإنترنت.') + '</div>' 
+      ) +
 
       '<div class="grp">البيانات</div>' +
-      '<div class="card">' +
+      App.ui.card(
         /* كارت النسخة الاحتياطية بالنص بيتملّى من p24-backup.js، عشان الصيغة
            تفضل نفس اللي التطبيق بيصدرها (JSON للحالة كلها) */
         '<div id="bk-card"></div>' +
         '<div class="rowlink" data-act="resetAll" data-arg="[]"><span class="danger">حذف كل البيانات</span>' + A.IC.chev + '</div>' +
-        '<div class="hint">' + A.t('تشمل النسخة جميع المهام والأهداف والأذكار والمكتبة والمصروفات والإعدادات.') + '</div>' +
-      '</div>' +
+        '<div class="hint">' + A.t('تشمل النسخة جميع المهام والأهداف والأذكار والمكتبة والمصروفات والإعدادات.') + '</div>' 
+      ) +
 
       '<div class="grp">عن التطبيق</div>' +
-      '<div class="card">' +
+      App.ui.card(
         '<div class="srow"><span>الاسم</span><b>خالد يسري</b></div>' +
         '<div class="srow"><span>الإصدار</span><b>' + VERSION + '</b></div>' +
         '<div class="muted" style="font-size:13px;line-height:1.9;margin-top:10px">' +
-        '' + A.t('تُحفظ بياناتك على جهازك من دون حساب أو تتبّع. الأذكار من حصن المسلم، وتُحسب المواقيت على جهازك.') + '' +
-        '</div>' +
+        '' + A.t('تُحفظ بياناتك على جهازك من دون حساب أو تتبّع. الأذكار من حصن المسلم، وتُحسب المواقيت على جهازك.') + '' 
+      ) +
       '</div>' +
       '<div style="height:18px"></div>';
   };

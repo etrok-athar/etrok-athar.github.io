@@ -628,7 +628,13 @@
 
   function dlHTML() {
     if (!fontUi.st) App.fontRefresh();
-    var head = '<div class="chips" style="margin-top:4px">' + RECITERS.map(function (r, i) {
+    /* على الويب مفيش جسر أندرويد: التنزيل بيمشي بكاش المتصفح */
+    var webDl = (typeof bridge === 'function' && !bridge() && App.dlWeb)
+      ? '<div class="card" style="background:var(--teal-tint)"><div style="font-size:13.5px;font-weight:800;margin-bottom:4px">تنزيل للأوفلاين على الويب</div>' +
+        '<div class="muted" style="font-size:12px;line-height:1.8">بنحفظ التلاوة في المتصفح نفسه، وتشتغل بعدها من غير إنترنت. القارئ اللي ملفه سورة كاملة بس.</div>' +
+        '<button class="btn-teal" style="width:100%;margin-top:8px" data-act="dlWebOpen">افتح مدير التنزيل</button></div>'
+      : '';
+    var head = webDl + '<div class="chips" style="margin-top:4px">' + RECITERS.map(function (r, i) {
       return '<button class="chip' + (dlRec === i ? ' on' : '') + '" data-act="dlPick" data-arg="[&quot; + i + &quot;]">' + r.short + '</button>';
     }).join('') + '</div>' +
       '<div class="card"><div class="dlsum"><div><div class="dlhname">' + RECITERS[dlRec].name + '</div>' +

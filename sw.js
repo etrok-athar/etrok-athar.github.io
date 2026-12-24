@@ -1,4 +1,4 @@
-const CACHE = 'atr-athar-v87';
+const CACHE = 'atr-athar-v88';
 const SHELL = [
   "./",
   "./app.js",
@@ -88,6 +88,7 @@ const SHELL = [
   "./p33-ui.js",
   "./p34-quran.js",
   "./p35-voice.js",
+  "./p36-downloads.js",
   "./data/ayah-times.js",
   "./audio/adhan5.mp3",   /* الافتراضي — الباقي بيتكاش عند أول تشغيل */
   "./p5-mushaf.js",
@@ -193,7 +194,20 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
-  if (url.origin !== self.location.origin) return;   // recitation audio and links go to the network
+  /* الصوت اللي المستخدم نزّله بنفسه: بيتقدّم من كاش التنزيل لو موجود */
+  if (url.origin !== self.location.origin) {
+    if (/\.mp3$/i.test(url.pathname)) {
+      event.respondWith((async function () {
+        try {
+          const c = await caches.open('atr-offline-audio');
+          const hit = await c.match(req.url);
+          if (hit) return hit;
+        } catch (e) {}
+        return fetch(req);
+      })());
+    }
+    return;
+  }
 
   if (req.mode === 'navigate') {
     event.respondWith((async function () {

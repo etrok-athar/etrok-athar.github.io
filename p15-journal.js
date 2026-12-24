@@ -159,6 +159,7 @@
     if (!el) return;
     var st = jStore();
     var entry = st[day] || { html: '', text: '' };
+    if (!entry.tags) entry.tags = [];
     var s = A.state();
     var doneToday = (s.tasks || []).filter(function (t) { return t.done && t.doneDate === day; });
     var isToday = day === A.today();
@@ -190,6 +191,7 @@
       (jSearch.trim() ? hits :
         '<div class="card" style="padding:14px">' +
           '<div style="font-size:13px;font-weight:800;margin-bottom:8px">' + (isToday ? 'اكتب عن يومك' : 'هذا اليوم') + '</div>' +
+          moodRow(entry) + tagsRow(entry) +
           '<div id="jEd" class="nedit" contenteditable="true" oninput="App.journalTouch()" style="min-height:180px">' + (entry.html || '') + '</div>' +
           '<div class="muted" style="font-size:11.5px;margin-top:6px">يُحفظ تلقائيًا.</div>' +
         '</div>' +
@@ -216,6 +218,38 @@
     if (jT) clearTimeout(jT);
     jT = setTimeout(function () { App.journalSave(); }, 700);
   };
+  /* مزاج اليوم: اختيار واحد، بيتخزن مع الصفحة */
+  var MOODS = [['sad', 'متعَب'], ['ok', 'عادي'], ['good', 'كويس'], ['great', 'ممتاز']];
+  function moodRow(entry) {
+    return '<div class="chips" style="margin-bottom:8px">' +
+      MOODS.map(function (m) {
+        return '<button class="chip' + (entry.mood === m[0] ? ' on' : '') + '" data-act="journalMood" data-arg="' + App._.esc(JSON.stringify([m[0]])) + '">' + m[1] + '</button>';
+      }).join('') + '</div>';
+  }
+  function tagsRow(entry) {
+    return '<input id="jTags" class="search" style="margin-bottom:8px" placeholder="وسوم اليوم، بفاصلة" value="' +
+      A.esc((entry.tags || []).join('، ')) + '" onchange="App.journalTags(this.value)">';
+  }
+  App.journalMood = function (m) {
+    var st = jStore();
+    if (!st[day]) st[day] = { html: '', text: '', tags: [] };
+    st[day].mood = (st[day].mood === m) ? '' : m;
+    A.save(); App.screens.journal();
+  };
+  App.journalTags = function (v) {
+    var st = jStore();
+    if (!st[day]) st[day] = { html: '', text: '', tags: [] };
+    st[day].tags = String(v || '').split(/[،,]/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 10);
+    A.save(); A.toast('حُفظت الوسوم');
+  };
+  /* عرض المزاج والوسوم في ملخص اليوم */
+  App.journalMeta = function (dstr) {
+    var e = jStore()[dstr] || {};
+    var m = '';
+    for (var i = 0; i < MOODS.length; i++) if (MOODS[i][0] === e.mood) m = MOODS[i][1];
+    return { mood: m, tags: e.tags || [] };
+  };
+
   App.journalSave = function () {
     var el = document.getElementById('jEd');
     if (!el) return;

@@ -1199,9 +1199,10 @@
       sheetReturn = document.activeElement;
       sheet.setAttribute('role', 'dialog');
       sheet.setAttribute('aria-modal', 'true');
-      var first = sheet.querySelector('button,input,select,textarea,a[href],[tabindex]');
-      if (first) first.focus();
-      else { sheet.setAttribute('tabindex', '-1'); sheet.focus(); }
+      /* التركيز على الشيت نفسه مش على أول زرار: كان بيدي إطار تركيز على
+         خيار مش مختار، فيبان كأنه هو المختار (بلاغ خالد) */
+      sheet.setAttribute('tabindex', '-1');
+      sheet.focus();
     } catch (e) {}
   }
   /* Tab جوه النافذة بس، وEscape يقفلها */

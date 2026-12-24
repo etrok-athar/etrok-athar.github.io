@@ -653,7 +653,8 @@ nav button.on:after{content:"";position:absolute;bottom:-4px;width:4px;height:4p
 .mtop .mpill.sur{flex:0 1 auto;min-width:0;max-width:38%;overflow:hidden}
 .mtop .mpill.sur span{overflow:hidden;text-overflow:ellipsis}
 .mfoot .mfolio{flex:0 0 auto;white-space:nowrap}
-.mtop .mpill{padding:3px 8px;font-size:11.5px;gap:3px}
+/* حجم بيل الجزء أكبر شوية: «الجزء ٢٦» كانت بتتقرأ «الجزء ٦» لأن الـ٢ صغيرة جنب الـ٦ */
+.mtop .mpill{padding:3px 9px;font-size:12.5px;gap:3px;letter-spacing:.2px}
 .mtop .micon{width:26px;height:26px;padding:4px}
 .mtop .micon + .micon{margin-inline-start:8.4%}
 /* the angle quote is mirrored by bidi in an RTL row: his chevrons all point

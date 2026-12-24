@@ -1,4 +1,4 @@
-const CACHE = 'atr-athar-v77';
+const CACHE = 'atr-athar-v78';
 const SHELL = [
   "./",
   "./app.js",
@@ -112,11 +112,22 @@ async function fontFor(p) {
   if (hit) return hit;
   try {
     const res = await fetch(key, { mode: 'cors' });
-    if (res && res.ok) await cache.put(key, res.clone());
+    if (res && res.ok) { await cache.put(key, res.clone()); trimFonts(cache); }
     return res;
   } catch (e) {
     return Response.error();
   }
+}
+
+/* سقف خطوط المصحف: ٦٠٤ خط ممكن تكبّر الكاش كتير، فبنحتفظ بآخر ١٢٠ خط */
+const FONT_CAP = 120;
+async function trimFonts(cache) {
+  try {
+    const keys = await cache.keys();
+    const fonts = keys.filter(function (r) { return /quran\/hafs\/v2\/woff2\/p\d+\.woff2$/.test(r.url); });
+    if (fonts.length <= FONT_CAP) return;
+    for (let i = 0; i < fonts.length - FONT_CAP; i++) await cache.delete(fonts[i]);
+  } catch (e) {}
 }
 
 /* سقف صور الكاش: الأقدم بيتشال الأول */

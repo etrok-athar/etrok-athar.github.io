@@ -32,6 +32,11 @@
   --teal-tint2:#F2F9F5;
   --gold-tint:#FBF1DC;
   --dim:0;
+  /* مقاسات موحّدة: المسافات والحواف والظلال */
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px;
+  --r-1:10px; --r-2:14px; --r-3:18px; --r-4:26px;
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-t:env(safe-area-inset-top,0px);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
@@ -197,7 +202,7 @@ body{
 
 /* nav */
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;
-  padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 -4px 18px rgba(var(--alt-accent-rgb,23,36,31),.04)}
+  padding:var(--sp-2) var(--sp-1) calc(var(--sp-2) + var(--safe-b));z-index:20;box-shadow:0 -4px 18px rgba(var(--alt-accent-rgb,23,36,31),.04)}
 nav button{flex:1;background:0;border:0;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;
   font-size:10.5px;font-weight:700;color:#A9B3AE;padding:2px 0;position:relative;min-height:52px;justify-content:center}
 nav button svg{width:22px;height:22px}
@@ -205,7 +210,7 @@ nav button.on{color:var(--teal)}
 nav button.on:after{content:"";position:absolute;bottom:-4px;width:4px;height:4px;border-radius:50%;background:var(--gold)}
 
 /* fab */
-.fab{position:fixed;left:18px;bottom:96px;width:58px;height:58px;border-radius:19px;border:0;
+.fab{position:fixed;left:18px;bottom:calc(96px + var(--safe-b));width:58px;height:58px;border-radius:19px;border:0;
   background:linear-gradient(180deg,#F6D585,#EFC15A);color:#5A4416;font-size:30px;font-weight:700;line-height:1;
   box-shadow:0 12px 22px rgba(226,178,78,.45);z-index:19;display:flex;align-items:center;justify-content:center}
 
@@ -1771,4 +1776,27 @@ html[dir="ltr"] .screen{padding-bottom:120px}
 @media (min-width: 1200px){
   body{background:#F1EBDD}
   #app{box-shadow:0 0 0 1px rgba(23,36,31,.06),0 24px 80px rgba(23,36,31,.14)}
+}
+
+/* المساحات الآمنة: كل حاجة ملزوقة في تحت الشاشة تفضل فوق شريط الإيماءات */
+.sheet{padding-bottom:calc(var(--sp-5) + var(--safe-b))}
+#app{padding-bottom:calc(104px + var(--safe-b))}
+.hdr{padding-top:calc(var(--sp-4) + var(--safe-t))}
+
+/* ---------- الوصولية: تركيز مرئي، أحجام لمس، وحركة أقل ---------- */
+/* مؤشر تركيز واضح ما يعتمدش على اللون لوحده (إطار + هالة) */
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{
+  outline:3px solid var(--teal-d);outline-offset:2px;border-radius:10px;
+  box-shadow:0 0 0 5px rgba(46,125,91,.18);
+}
+/* أزرار الأيقونات الصغيرة: مساحة لمس ٤٤px على الأقل من غير ما الشكل يكبر */
+.mini-ic,.pb-btn,.pb-play,.pcheck,.round-btn,.chip{min-width:44px;min-height:44px}
+.mini-ic{width:36px;height:36px}
+.pb-btn,.pb-play{width:44px;height:44px}
+/* النص اللي بيكتبه المستخدم بلغات مختلفة ياخد اتجاهه من نفسه */
+input[type=text],textarea{unicode-bidi:plaintext}
+/* حركة أقل لمن يطلبها النظام */
+@media (prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;
+    transition-duration:.001ms!important;scroll-behavior:auto!important}
 }

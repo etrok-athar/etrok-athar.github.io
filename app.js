@@ -972,12 +972,36 @@
   }
 
   var sheetOpen = false, sheetAt = 0;
+  var sheetReturn = null;
   function openSheet(html) {
-    document.getElementById('sheet').innerHTML = html;
+    var sheet = document.getElementById('sheet');
+    sheet.innerHTML = html;
     document.getElementById('sheetWrap').classList.add('on');
     sheetOpen = true;
     sheetAt = Date.now();
+    /* التركيز ينتقل جوه النافذة، وما يخرجش منها بـTab، ويرجع للي فتحها */
+    try {
+      sheetReturn = document.activeElement;
+      sheet.setAttribute('role', 'dialog');
+      sheet.setAttribute('aria-modal', 'true');
+      var first = sheet.querySelector('button,input,select,textarea,a[href],[tabindex]');
+      if (first) first.focus();
+      else { sheet.setAttribute('tabindex', '-1'); sheet.focus(); }
+    } catch (e) {}
   }
+  /* Tab جوه النافذة بس، وEscape يقفلها */
+  document.addEventListener('keydown', function (e) {
+    if (!sheetOpen) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeSheet(); return; }
+    if (e.key !== 'Tab') return;
+    var sheet = document.getElementById('sheet');
+    if (!sheet) return;
+    var items = sheet.querySelectorAll('button:not([disabled]),input:not([disabled]),select,textarea,a[href],[tabindex]:not([tabindex="-1"])');
+    if (!items.length) return;
+    var first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
   /* The tap that opens a sheet still produces its click afterwards, and by
      then the sheet covers the point that was pressed: a verse held low on the
      page opened the sheet and the same gesture's click landed on the backdrop
@@ -990,6 +1014,8 @@
   function closeSheet() {
     document.getElementById('sheetWrap').classList.remove('on');
     sheetOpen = false;
+    try { if (sheetReturn && sheetReturn.focus) sheetReturn.focus(); } catch (e) {}
+    sheetReturn = null;
   }
 
   var current = 'home';
@@ -2641,13 +2667,14 @@
   var SP0 = Date.now();
   function boot() {
     try { App.applyLang(); } catch (e) {}
-    try { splashOff(); } catch (e) {}
     try { fixNames(); } catch (e) {}
     try { measureInsets(); } catch (e) {}
     try { App.rollover(); } catch (e) {}
     try { migrateReciter(A.state()); } catch (e) {}
     A.go('home');
     try { if (App.onboardGate) App.onboardGate(); } catch (e) {}
+    /* الشاشة بتخرج بعد أول رسم للرئيسية، مش قبله */
+    try { splashOff(); } catch (e) {}
 
     var st = A.state();
     if (st._seeded) {
@@ -2660,10 +2687,26 @@
   }
   /* the opening screen holds for ~1.1s from the moment the code starts running,
      then fades out; it never waits on the network or on any data */
+  try { performance.mark('app-start'); } catch (e) {}
+  /* قياسات الإقلاع: App.perf() بترجع أرقام آخر تشغيل بالمللي ثانية */
+  App.perf = function () {
+    var out = {};
+    try {
+      var ms = performance.getEntriesByType('measure') || [];
+      for (var i = 0; i < ms.length; i++) out[ms[i].name] = +ms[i].duration.toFixed(1);
+      out.now = +performance.now().toFixed(1);
+    } catch (e) {}
+    return out;
+  };
   function splashOff() {
     var el = document.getElementById('splash');
     if (!el) return;
-    var wait = Math.max(0, 1100 - (Date.now() - SP0));
+    /* الشاشة بتخرج أول ما الرئيسية تكون جاهزة (الرسم خلص)، وبس لو لسه
+       عدّى وقت قصير جدًا بنستنى ٣٥٠ms عشان ما ترمشش. مش بتستنى أي شبكة
+       ولا أي بيانات تانية. */
+    try { performance.mark('home-ready'); } catch (e) {}
+    try { performance.measure('startup', 'app-start', 'home-ready'); } catch (e) {}
+    var wait = Math.max(0, 350 - (Date.now() - SP0));
     setTimeout(function () {
       el.className = 'off';
       setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 420);

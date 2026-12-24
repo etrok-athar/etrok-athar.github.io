@@ -1139,7 +1139,13 @@
   }
   function timedStop() { if (timedTick) { clearInterval(timedTick); timedTick = null; } }
 
+  var lastStart = { k: '', t: 0 };
   function playAyah(s, a, rec, mode, off) {
+    /* ضغطة مزدوجة على نفس الآية بنفس القارئ ما تفتحش تشغيلين */
+    var k = s + ':' + a + ':' + rec + ':' + normMode(mode);
+    var now = Date.now();
+    if (k === lastStart.k && now - lastStart.t < 400) return;
+    lastStart.k = k; lastStart.t = now;
     stopAudio();
     if (isSurahMode(rec)) {
       /* one file for the whole surah: no ayah to point at, no ayah repeat */
@@ -2661,6 +2667,17 @@
 
   /* build and measure one page off-screen so the turn costs nothing */
   var prefetchTried = {};
+  /* خط الصفحتين اللي على الجانبين يتطلب من أول فتح الصفحة: التقليب بيبقى
+     جاهز، وما بنستناش التنزيل وقت اللمس */
+  function prefetchFontsAround(p) {
+    [p - 1, p + 1].forEach(function (q) {
+      if (q < 1 || q > TOTAL_PAGES) return;
+      if (fontState[q] === 'ok' || fontState[q] === 'fail') return;
+      try { loadPageFont(q, function () {}); } catch (e) {}
+    });
+  }
+  App._pf = prefetchFontsAround;
+
   function prefetch(p, cb) {
     if (p < 1 || p > TOTAL_PAGES) return;
     var d = pageBox();
@@ -3443,6 +3460,8 @@
   App.openPage = function (p) {
     page = Math.max(1, Math.min(TOTAL_PAGES, p | 0));
     view = 'page';
+    /* خط الصفحتين المجاورتين يتطلب مع فتح الصفحة */
+    try { if (typeof prefetchFontsAround === 'function') prefetchFontsAround(page); } catch (e) {}
     if (App.wirdOnPage) { try { App.wirdOnPage(page); } catch (e) {} }
     if (A.current() !== 'mushaf') A.go('mushaf');
     else A.render();

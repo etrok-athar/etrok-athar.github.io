@@ -2056,6 +2056,13 @@
 
   App.applyTheme = applyTheme;
   App.effectiveDark = effectiveDark;
+  /* الدوال دي بتتنادى من ملفات تانية باسم App._ (اللي هو A)، وكانت متسجلة
+     على App بس — فكل النداءات `if (A.refreshSheet)` كانت بتتخطى من غير ما
+     حد ياخد باله، والشيت ما كانش بيتحدث بعد تغيير إعداد. */
+  if (App._) {
+    App._.refreshSheet = refreshSheet;
+    App._.isSheetOpen = App.isSheetOpen;
+  }
   App.systemDark = systemDark;
 })();
 /* Khaled Yousry — screens: home */

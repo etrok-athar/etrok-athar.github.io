@@ -3689,10 +3689,14 @@
   App.mushafClose = function () { view = 'page'; A.render(); window.scrollTo(0, 0); };
 
   /* ---------- إعدادات المصحف: جوّه المصحف، ومكانها الوحيد ---------- */
+  /* أزرار الاختيار في شيت إعدادات المصحف: كانت onclick مضمّنة، فالموزّع ما
+     كانش شايفها فما كانش بيعلّم على الزر المضغوط (والمعاينة ما كانتش تتحدث).
+     بقت data-act زي باقي الموقع، فالتعليم بيحصل في نفس اللحظة. */
   function segHTML(opts, cur, fn) {
+    var act = String(fn).replace(/^App\./, '');
     return '<div class="seg">' + opts.map(function (o) {
       return '<button class="' + (String(o[0]) === String(cur) ? 'on' : '') +
-        '" onclick="' + fn + "(\'" + o[0] + "\')" + '">' + o[1] + '</button>';
+        '" data-act="' + act + '" data-arg="' + A.esc(JSON.stringify([String(o[0])])) + '">' + o[1] + '</button>';
     }).join('') + '</div>';
   }
   App.setDefaultReciter = function (i) {

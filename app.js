@@ -1485,6 +1485,7 @@
   window.App = App;
   App.go = go; App.openSheet = openSheet; App.closeSheet = closeSheet; App.toast = toast;
   App.backdropClose = backdropClose;
+  App.isSheetOpen = function () { return !!sheetOpen; };
   /* حالة فاضية موحّدة: عنوان + سطر + زرار فعل (بيستخدم الترجمة) */
   function emptyAct(title, sub, btn, action) {
     return '<div class="empty empty-act">' + t(title) +

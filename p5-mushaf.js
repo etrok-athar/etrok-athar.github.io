@@ -1617,7 +1617,7 @@
       '<span class="pill p-mid">' + A.arNum(perDay) + ' صفحة/يوم</span></div>' +
       '<div class="bar"><i style="width:' + (pct * 100).toFixed(1) + '%"></i></div>' +
       '<div style="display:flex;justify-content:space-between;margin-top:7px;font-size:12.5px;font-weight:700">' +
-        '<span>' + (k.pages || 0) + ' من ' + TOTAL_PAGES + ' صفحة</span>' +
+        '<span>' + A.arNum(k.pages || 0) + ' من ' + A.arNum(TOTAL_PAGES) + ' صفحة</span>' +
         '<span class="muted" style="font-weight:600">متبقٍّ ' + A.arNum(Math.ceil(left / perDay)) + ' يوم</span></div>' +
       '<div style="display:flex;gap:8px;margin-top:11px">' +
         '<button class="btn-line" style="flex:1;padding:9px;font-size:13px" data-act="khatmaAdd" data-arg="[1]">+ صفحة</button>' +
@@ -1636,8 +1636,8 @@
       if (q && norm(nm).indexOf(norm(q)) < 0 && String(i + 1) !== q) continue;
       list += '<div class="srow2" data-act="openPage" data-arg="' + App._.esc(JSON.stringify([pages().s[i]])) + '">' +
         '<div class="snum">' + A.arNum(i + 1) + '</div>' +
-        '<div style="flex:1"><div class="snm">' + A.esc(nm) + '</div>' +
-        '<div class="ssub">' + window.QURAN.s[i][3] + ' · ' + A.arNum(window.QURAN.s[i][2]) + ' آية · صفحة ' + A.arNum(pages().s[i]) + '</div></div></div>';
+        '<div style="flex:1"><div class="snm qnm">' + A.esc(nm) + '</div>' +
+        '<div class="ssub">' + window.QURAN.s[i][3] + ' · ' + A.arNum(window.QURAN.s[i][2]) + ' آية · <span class="spg">صفحة ' + A.arNum(pages().s[i]) + '</span></div></div></div>';
     }
     if (!list) list = '<div class="empty">لا توجد سورة بهذا الاسم.<br>جرّب جزء من الاسم أو رقم السورة.</div>';
     return '<div class="card" style="padding:4px 16px">' + list + '</div>';
@@ -1776,8 +1776,8 @@
     if (k.pages > 0) finish = A.dateLabel(A.addDays(new Date(), Math.ceil((TOTAL_PAGES - k.pages) / perDay)));
     return '<div class="card" style="text-align:center;padding:22px 16px">' +
       '<div style="font-size:13px;color:var(--muted);font-weight:700">ختمة القرآن</div>' +
-      '<div style="font-size:40px;font-weight:800;color:var(--teal);margin:2px 0">' + (k.pages || 0) + '</div>' +
-      '<div style="font-size:13px;font-weight:700">من ' + TOTAL_PAGES + ' صفحة · <span dir="ltr">' + Math.round(pct * 100) + '%</span></div>' +
+      '<div style="font-size:40px;font-weight:800;color:var(--teal);margin:2px 0">' + A.arNum(k.pages || 0) + '</div>' +
+      '<div style="font-size:13px;font-weight:700">من ' + A.arNum(TOTAL_PAGES) + ' صفحة · <span dir="ltr">' + A.arNum(Math.round(pct * 100)) + '٪</span></div>' +
       '<div class="bar" style="margin-top:14px"><i style="width:' + (pct * 100).toFixed(1) + '%"></i></div>' +
       '<div style="display:flex;gap:8px;margin-top:14px">' +
         '<button class="btn-line" style="flex:1" data-act="khatmaAdd" data-arg="[1]">+ صفحة</button>' +
@@ -1990,7 +1990,7 @@
       list += '<button class="srow2" style="width:100%;border:0;background:transparent;font-family:inherit;text-align:right" ' +
         'data-act="audioSurahPlay" data-arg="' + App._.esc(JSON.stringify([i])) + '">' +
         '<div class="snum">' + A.arNum(i + 1) + '</div>' +
-        '<div style="flex:1"><div class="snm">' + A.esc(surahName(i)) + '</div></div></button>';
+        '<div style="flex:1"><div class="snm qnm">' + A.esc(surahName(i)) + '</div></div></button>';
     }
     A.openSheet('<h3>اختر سورة</h3>' + list);
   };
@@ -3513,6 +3513,17 @@
   };
 
   App.mushafTab = function (t) { tab = t; view = 'index'; query = ''; hits = []; A.render(); warmSearch(); };
+  /* حالة الفهرس/القارئ — بيستخدمها مكدّس التنقّل عشان الرجوع يرجّع نفس المكان */
+  App.mushafState = function () { return { tab: tab, view: view, page: page }; };
+  App.mushafRestore = function (st) {
+    if (!st) return;
+    if (A.current() !== 'mushaf') A.go('mushaf');
+    tab = st.tab || tab;
+    view = st.view === 'page' ? 'page' : 'index';
+    if (st.page) page = st.page;
+    A.render();
+    window.scrollTo(0, 0);
+  };
 
   App.mushafSearch = function (v) {
     query = v;

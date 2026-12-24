@@ -3607,10 +3607,10 @@
     return '<div class="cmt">' +
         '<div class="cmt-h">التفسير</div>' +
         '<div class="cmt-src">المختصر في التفسير · QuranEnc</div>' +
-        '<div class="cmt-b">' + A.esc(taf || GAP_TAFSIR) + '</div>' +
+        '<div class="cmt-b" data-keep-ar="1">' + A.esc(taf || GAP_TAFSIR) + '</div>' +
         '<div class="cmt-h">أسباب النزول</div>' +
-        '<div class="cmt-src">' + A.esc(asbabSrc(s, a)) + '</div>' +
-        '<div class="cmt-b">' + A.esc(sab) + '</div>' +
+        '<div class="cmt-src" data-keep-ar="1">' + A.esc(asbabSrc(s, a)) + '</div>' +
+        '<div class="cmt-b" data-keep-ar="1">' + A.esc(sab) + '</div>' +
       '</div>';
   }
   /* The ayah menu. One long press opens it, and it holds everything a reader

@@ -1333,7 +1333,14 @@ window.I18N['es'] = {
   }
   for (var k in X) {
     if (never(k)) continue;
-    var row = X[k] || {};
+    var row = X[k];
+    /* ملفات المحتوى بتيجي بشكلين: {en:"…"} زي المتفق عليه، أو نص إنجليزي مباشر
+       (ده اللي وصّلته دفعة السيرة). الاتنين بيتقبلوا، والنص المباشر إنجليزي. */
+    if (typeof row === 'string') {
+      if (!window.I18N.en[k]) window.I18N.en[k] = row;
+      continue;
+    }
+    if (!row || typeof row !== 'object') continue;
     for (var L in row) {
       if (!window.I18N[L]) window.I18N[L] = {};
       if (!window.I18N[L][k]) window.I18N[L][k] = row[L];

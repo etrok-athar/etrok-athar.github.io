@@ -1349,6 +1349,7 @@
       while ((n = w.nextNode())) {
         var raw = n.nodeValue;
         if (!raw) continue;
+        var orig = raw;   /* قبل تحويل الأرقام: مفاتيح كتير فيها أرقام عربية-هندية */
         /* الأرقام العربية-الهندية بتتحول لأرقام لاتينية في الواجهات غير العربية */
         if (!isRtl()) {
           var conv = raw.replace(/[\u0660-\u0669]/g, function (ch) { return String(ch.charCodeAt(0) - 1632); });
@@ -1356,7 +1357,9 @@
         }
         var key = raw.trim();
         if (!key) continue;
-        var tr = dict[key];
+        /* المفتاح الأصلي الأول (بأرقامه العربية) وبعده المحوّل: عنوان دعاء فيه «(١)»
+           كان بيتحوّل لـ«(1)» قبل البحث فيضيع */
+        var tr = dict[key] || dict[orig.trim()];
         if (tr) { n.nodeValue = raw.replace(key, tr); continue; }
         /* نصوص مركّبة (عدد + كلمة): بنترجمها بنمط، زي «باقي ٣٠ من ٣٠» */
         var pats = (LTR_PATTERNS[lang()] || []).concat(numSkeletons(lang()));
@@ -2103,6 +2106,34 @@
   }
   function listFor(c) { return window.ADHKAR[c] || []; }
 
+  /* ترجمة نصوص الأذكار: بتوصل من تاسك التطبيق في data/i18n-content.js عشان
+     النص يبقى واحد في التطبيق والموقع. لو الترجمة لسه ما وصلتش، النص العربي
+     بيفضل ظاهر — مفيش نص مخترع. الآيات القرآنية بتفضل عربي دايمًا: أي ذكر
+     مالوش ترجمة في الملف بيتعرض عربي (وده اللي بيحصل مع آية الكرسي والمعوذتين).
+     الشكل المدعوم:
+       I18N_CONTENT.adhkar[lang]["القسم:رقم"] = "نص"  أو  {x:"نص", v:"فضل"}
+     وكمان ADHKAR_I18N[lang] بنفس المفاتيح، لو الملف نزل بالاسم ده. */
+  function dhikrI18n(c, ix) {
+    var L = A.lang ? A.lang() : 'ar';
+    if (L === 'ar') return null;
+    var key = c + ':' + ix;
+    var pools = [
+      window.I18N_CONTENT && window.I18N_CONTENT.adhkar && window.I18N_CONTENT.adhkar[L],
+      window.ADHKAR_I18N && window.ADHKAR_I18N[L],
+      window.I18N_CONTENT && window.I18N_CONTENT[L] && window.I18N_CONTENT[L].adhkar
+    ];
+    for (var i = 0; i < pools.length; i++) {
+      var pool = pools[i];
+      if (!pool) continue;
+      var hit = pool[key] || pool[c + '_' + ix] || (pool[c] && pool[c][ix]);
+      if (!hit) continue;
+      if (typeof hit === 'string') return { x: hit, v: '' };
+      if (hit.x || hit.v) return { x: hit.x || '', v: hit.v || '' };
+    }
+    return null;
+  }
+  A.dhikrI18n = dhikrI18n;
+
   function progress(c) {
     var s = S(), d = A.today();
     var rec = (s.adhkar[d] && s.adhkar[d][c]) || { done: [], reps: {} };
@@ -2154,8 +2185,13 @@
     h += '<div class="dhikr-card">' +
       '<div class="dhikr-top"><span>' + A.t('الذكر') + ' ' + A.arNum(idx + 1) + ' ' + A.t('من') + ' ' + A.arNum(items.length) + '</span>' +
       '<span class="dhikr-num">' + (it.c > 1 ? A.t('يُقال') + ' ' + A.arNum(it.c) + ' ' + A.t('مرات') : A.t('يُقال مرة')) + '</span></div>' +
-      '<div class="dhikr-txt" onclick="App.adhkarRep()">' + A.esc(it.x) + '</div>' +
-      (it.v ? '<div class="dhikr-v">' + A.esc(it.v) + '</div>' : '') +
+      (function () {
+        var tr = dhikrI18n(c, idx) || {};
+        var tx = tr.x || it.x, tv = (tr.x ? (tr.v || '') : it.v);
+        var rtl = !tr.x;   /* النص العربي (آية أو ذكر بلا ترجمة) بيفضل من اليمين */
+        return '<div class="dhikr-txt" onclick="App.adhkarRep()"' + (rtl ? '' : ' dir="ltr" style="text-align:left"') + '>' + A.esc(tx) + '</div>' +
+          (tv ? '<div class="dhikr-v"' + (rtl ? '' : ' dir="ltr" style="text-align:left"') + '>' + A.esc(tv) + '</div>' : '');
+      })() +
       acts + '</div>';
 
     /* list of the category */
@@ -2164,7 +2200,11 @@
       var dn = rec.done.indexOf(i) >= 0;
       h += '<div class="task" onclick="App.adhkarOpen(' + i + ')" style="cursor:pointer">' +
         '<div class="txt" style="font-size:13.5px;color:' + (dn ? '#B4BDB8' : '#17241F') + '">' +
-        A.esc(items[i].x.length > 62 ? items[i].x.slice(0, 62) + '…' : items[i].x) + '</div>' +
+        (function () {
+          var t2 = dhikrI18n(c, i);
+          var src = (t2 && t2.x) ? t2.x : items[i].x;
+          return A.esc(src.length > 62 ? src.slice(0, 62) + '…' : src);
+        })() + '</div>' +
         '<div class="cb' + (dn ? ' on' : '') + '">' + A.IC.check + '</div></div>';
     }
     h += '</div>';

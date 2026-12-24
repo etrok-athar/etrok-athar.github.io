@@ -124,6 +124,9 @@ window.I18N['en'] = {
   "ذكرًا موزّعة على أربعة أوقات": "adhkar across the four times",
   "الترجمة للواجهة كلها. القرآن بيفضل عربي دايمًا، وكذلك نصوص الأذكار والأدعية الشرعية.": "The whole interface is translated. The Quran stays Arabic always, and so do the wording of adhkar and duas.",
   "حدد موقعك لضبط مواقيت الصلاة بدقة": "Set your location for accurate prayer times",
+  "الأدعية": "Duas",
+  "عرض قائمة الأدعية": "Show the duas list",
+  "دعاء مشهور بصوت قرّاء ومشايخ مختلفين": "well-known duas in the voices of different reciters and sheikhs",
   "الإصدار": "Version",
   "الكل": "All",
   "غدًا": "Tomorrow",
@@ -449,6 +452,9 @@ window.I18N['tr'] = {
   "ذكرًا موزّعة على أربعة أوقات": "zikir dört vakte dağılmış",
   "الترجمة للواجهة كلها. القرآن بيفضل عربي دايمًا، وكذلك نصوص الأذكار والأدعية الشرعية.": "Tüm arayüz çevrilir. Kur’an her zaman Arapça kalır; zikir ve duaların metni de öyle.",
   "حدد موقعك لضبط مواقيت الصلاة بدقة": "Namaz vakitlerinin doğru olması için konumunu belirle",
+  "الأدعية": "Dualar",
+  "عرض قائمة الأدعية": "Dua listesini göster",
+  "دعاء مشهور بصوت قرّاء ومشايخ مختلفين": "farklı kâri ve hocaların sesinden meşhur dualar",
   "الإصدار": "Sürüm",
   "الكل": "Tümü",
   "غدًا": "Yarın",
@@ -774,6 +780,9 @@ window.I18N['it'] = {
   "ذكرًا موزّعة على أربعة أوقات": "adhkar distribuiti nei quattro momenti",
   "الترجمة للواجهة كلها. القرآن بيفضل عربي دايمًا، وكذلك نصوص الأذكار والأدعية الشرعية.": "Tutta l’interfaccia è tradotta. Il Corano resta sempre in arabo, e così il testo di adhkar e du‘a.",
   "حدد موقعك لضبط مواقيت الصلاة بدقة": "Imposta la tua posizione per orari di preghiera accurati",
+  "الأدعية": "Du‘a",
+  "عرض قائمة الأدعية": "Mostra l’elenco delle du‘a",
+  "دعاء مشهور بصوت قرّاء ومشايخ مختلفين": "du‘a famose con la voce di diversi recitatori e shaykh",
   "الإصدار": "Versione",
   "الكل": "Tutti",
   "غدًا": "Domani",
@@ -1099,6 +1108,9 @@ window.I18N['es'] = {
   "ذكرًا موزّعة على أربعة أوقات": "adhkar repartidos en los cuatro momentos",
   "الترجمة للواجهة كلها. القرآن بيفضل عربي دايمًا، وكذلك نصوص الأذكار والأدعية الشرعية.": "Toda la interfaz se traduce. El Corán permanece siempre en árabe, y también el texto de adhkar y du‘a.",
   "حدد موقعك لضبط مواقيت الصلاة بدقة": "Define tu ubicación para horarios de oración exactos",
+  "الأدعية": "Du‘a",
+  "عرض قائمة الأدعية": "Mostrar la lista de du‘a",
+  "دعاء مشهور بصوت قرّاء ومشايخ مختلفين": "du‘a famosas con la voz de distintos recitadores y shaykhs",
   "الإصدار": "Versión",
   "الكل": "Todos",
   "غدًا": "Mañana",
@@ -1304,3 +1316,19 @@ window.I18N['es'] = {
   "تفاصيل إضافية": "Más detalles",
   "ملخصات توضيحية مكتوبة بأسلوبنا، مش منقولة حرفيًا من المصادر تحت.": "Resúmenes explicativos con nuestras palabras, no citados literalmente de las fuentes de abajo."
 };
+
+/* ترجمة المحتوى (أذكار وأدعية) بتيجي من data/i18n-content.js اللي تاسك التطبيق
+   بيبعته — عشان النص يبقى واحد في التطبيق والموقع. الشكل هناك: النص العربي
+   كمفتاح، وجواه {en:"…"}، وبنحطه هنا في قاموس كل لغة. اللي موجود عندنا بالفعل
+   مش بنستبدله. */
+(function () {
+  var X = window.I18N_EXTRA;
+  if (!X) return;
+  for (var k in X) {
+    var row = X[k] || {};
+    for (var L in row) {
+      if (!window.I18N[L]) window.I18N[L] = {};
+      if (!window.I18N[L][k]) window.I18N[L][k] = row[L];
+    }
+  }
+})();

@@ -13,9 +13,34 @@
   function hijriShift() {
     var n = parseInt((A.state().settings || {}).hijriShift, 10);
     if (isNaN(n)) n = 0;
-    return Math.max(-5, Math.min(5, n));
+    return Math.max(-30, Math.min(30, n));
   }
   A.hijriShift = hijriShift;
+
+  /* ---------- أم القرى من الجدول الرسمي ----------
+     نفس الجدول اللي تاسك التطبيق بيستخدمه (data/hijri-uaq.js: أول يوم في كل شهر
+     هجري كرقم يوم يولياني، ١٤٤٠هـ–١٥٠٠هـ). ده اللي بيضمن إن الويب والتطبيق
+     يطلعوا نفس التاريخ بالحرف. */
+  function jdnOf(y, m, d) {
+    var a = Math.floor((14 - m) / 12), yy = y + 4800 - a, mm = m + 12 * a - 3;
+    return d + Math.floor((153 * mm + 2) / 5) + 365 * yy + Math.floor(yy / 4) -
+           Math.floor(yy / 100) + Math.floor(yy / 400) - 32045;
+  }
+  function fromTable(d) {
+    var T = window.HIJRI_UAQ;
+    if (!T || !T.m || !T.m.length) return null;
+    var jdn = jdnOf(d.getFullYear(), d.getMonth() + 1, d.getDate());
+    var M = T.m, lo = 0, hi = M.length - 1;
+    if (jdn < M[0] || jdn > M[hi] + 30) return null;   /* برّه الجدول */
+    while (lo < hi) {                                   /* آخر شهر بدايته ≤ اليوم */
+      var mid = (lo + hi + 1) >> 1;
+      if (M[mid] <= jdn) lo = mid; else hi = mid - 1;
+    }
+    var months = lo, day = jdn - M[lo] + 1;
+    if (day < 1 || day > 30) return null;
+    var y = T.y0 + Math.floor(months / 12), m = months % 12 + 1;
+    return { d: day, m: m, y: y };
+  }
 
   /* أم القرى من المتصفح نفسه: Intl بيدعم تقويم أم القرى (نفس تقويم السعودية
      اللي التطبيق بياخده من أندرويد). الحساب الجدولي القديم كان بيفرّق يوم
@@ -50,6 +75,8 @@
         }
       }
     } catch (e) {}
+    var t = fromTable(d);
+    if (t) return t;
     var u = umalqura(d);
     if (u) return u;
     var day = d.getDate(), m = d.getMonth() + 1, y = d.getFullYear();

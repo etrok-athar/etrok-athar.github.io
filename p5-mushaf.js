@@ -1801,9 +1801,9 @@
         '</div>' +
       '</div>' +
       '<div class="card">' +
-        '<div style="font-size:13.5px;font-weight:800;margin-bottom:8px">الأدعية</div>' +
-        '<div class="dlhsub" style="margin:0 0 10px">' + A.arNum((window.DUAS || []).length) + ' دعاء مشهور بصوت قرّاء ومشايخ مختلفين</div>' +
-        '<button class="btn-line" style="width:100%" onclick="App.duaSheet()">عرض قائمة الأدعية</button>' +
+        '<div style="font-size:13.5px;font-weight:800;margin-bottom:8px">' + A.t('الأدعية') + '</div>' +
+        '<div class="dlhsub" style="margin:0 0 10px">' + A.arNum((window.DUAS || []).length) + ' ' + A.t('دعاء مشهور بصوت قرّاء ومشايخ مختلفين') + '</div>' +
+        '<button class="btn-line" style="width:100%" onclick="App.duaSheet()">' + A.t('عرض قائمة الأدعية') + '</button>' +
       '</div>';
   }
 
@@ -1879,7 +1879,7 @@
         'onclick="App.duaPlay(' + i + ')">' + ((duaEl && !duaEl.paused && duaIdx === i) ? A.IC.pause : A.IC.play) + '</button></div></div>';
     }
     h += '</div>';
-    A.openSheet('<h3>الأدعية</h3>' + h);
+    A.openSheet('<h3>' + A.t('الأدعية') + '</h3>' + h);
   };
   App.duaPlay = function (i) {
     var list = window.DUAS || [];

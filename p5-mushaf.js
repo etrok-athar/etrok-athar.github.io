@@ -21,8 +21,21 @@
     { name: 'محمد أيوب', dir: 'Muhammad_Ayyoub_128kbps', short: 'أيوب', key: 'ayyoub', br: 128 },
     { name: 'ماهر المعيقلي', dir: 'MaherAlMuaiqly128kbps', short: 'المعيقلي', key: 'maher', br: 128 },
     { name: 'مصطفى إسماعيل', dir: 'Mustafa_Ismail_48kbps', short: 'مصطفى إسماعيل', key: 'mustafa-ismail', br: 48 },
-    { name: 'أحمد بن علي العجمي', dir: 'Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net', short: 'العجمي', key: 'ajamy', br: 128 }
+    { name: 'أحمد بن علي العجمي', dir: 'Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net', short: 'العجمي', key: 'ajamy', br: 128 },
+    /* سورة كاملة بتوقيت الآيات: نفس تسجيلات التطبيق، والسور اللي في ملف
+       التوقيت بس هي المتاحة — الباقي مش بنعرضه عشان ما نظللش آية غلط */
+    { name: 'فارس عباد (سورة كاملة)', dir: 'fares-abbad', src: 'mp3quran', short: 'فارس عباد', key: 'fares-surah', br: 64, timing: 'fares', have: [] },
+    { name: 'مصطفى إسماعيل (سورة كاملة)', dir: 'mustafa-ismail', src: 'mp3quran', short: 'مصطفى إسماعيل', key: 'mustafa-surah', br: 128, timing: 'mustafa', have: [] }
   ];
+  /* السور المتاحة لكل قارئ مؤقّت = مفاتيح ملف التوقيت نفسه */
+  (function () {
+    for (var i = 0; i < RECITERS.length; i++) {
+      var r = RECITERS[i];
+      if (r.timing && window.AYAH_TIMES && window.AYAH_TIMES[r.timing]) {
+        r.have = Object.keys(window.AYAH_TIMES[r.timing]).map(function (k) { return +k; });
+      }
+    }
+  })();
   /* ترتيب القايمة القديم (٤٣ قارئًا) — ما يتمسحش أبدًا: الإعداد المحفوظ عند
      الناس بيخزّن رقم القارئ في القايمة مش اسمه، والترحيل في app.js بيلاقي
      القارئ القديم بالترتيب ده ويحوّله للقايمة الجديدة، فاختيار القارئ ما يقلبش. */
@@ -1084,6 +1097,7 @@
   }
 
   function stopAudio() {
+    if (typeof timedStop === 'function') timedStop();
     PB.tok++;
     schStop();
     engWatchStop();
@@ -1091,14 +1105,50 @@
     playing = false;
   }
 
+  /* ---------- مؤقّت الآيات لملف السورة الكاملة ---------- */
+  function timingMap(rec) {
+    var r = RECITERS[rec] || {};
+    if (!r.timing || !window.AYAH_TIMES) return null;
+    return window.AYAH_TIMES[r.timing] || null;
+  }
+  /* الآية اللي عند اللحظة دي: آخر بداية ≤ الوقت. قبل أول بداية مفيش آية
+     (التسجيلات فيها مقدمة)، والسورة اللي مش في الملف بترجع -1 — مفيش تخمين. */
+  function ayahAt(map, s, tsec) {
+    if (!map) return -1;
+    var arr = map[String(s + 1)];
+    if (!arr || !arr.length) return -1;
+    var ms = tsec * 1000, i = -1;
+    for (var k = 0; k < arr.length; k++) { if (arr[k] <= ms) i = k; else break; }
+    return i;
+  }
+  var timedTick = null;
+  function timedStart() {
+    timedStop();
+    timedTick = setInterval(function () {
+      if (!player || !player.timed || !playing) { timedStop(); return; }
+      var el = eng.els[eng.cur];
+      if (!el) return;
+      var t = el.currentTime || 0;
+      var a = ayahAt(timingMap(player.rec), player.s, t);
+      if (a === player.a) return;
+      player.a = a;
+      renderPlayer();
+      /* الصفحة تتبع الآية اللي بتتقرأ، والتظليل يترسم عليها */
+      followPlayer();
+    }, 250);
+  }
+  function timedStop() { if (timedTick) { clearInterval(timedTick); timedTick = null; } }
+
   function playAyah(s, a, rec, mode, off) {
     stopAudio();
     if (isSurahMode(rec)) {
       /* one file for the whole surah: no ayah to point at, no ayah repeat */
-      player = { s: s, a: 0, rec: rec, mode: normMode(mode), off: 0, page: page, surahMode: true };
+      var tmap = timingMap(rec);
+      player = { s: s, a: -1, rec: rec, mode: normMode(mode), off: 0, page: page, surahMode: true, timed: !!tmap };
       playing = true;
       savePos();
       elementPlay(s, 0, rec, 'quran');
+      if (tmap) timedStart();
       return;
     }
     player = { s: s, a: a, rec: rec, mode: normMode(mode), off: off || 0, page: page };
@@ -1143,7 +1193,7 @@
     for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
     var els = document.querySelectorAll('#s-mushaf .w');
     for (var j = 0; j < els.length; j++) els[j].classList.remove('on');
-    if (!player || player.surahMode) return;
+    if (!player || (player.surahMode && !player.timed) || player.a < 0) return;
     var vk = (player.s + 1) + ':' + (player.a + 1);
     var cur = document.querySelectorAll('#s-mushaf .w[data-vk="' + vk + '"]');
     if (!cur.length) return;
@@ -1185,11 +1235,12 @@
     if (!player) { bar.innerHTML = ''; bar.style.display = 'none'; return; }
     var s = player.s, a = player.a;
     bar.style.display = 'block';
+    var title = (a >= 0) ? (A.esc(surahName(s)) + ' · آية ' + A.arNum(a + 1)) : A.esc(surahName(s));
     bar.innerHTML =
       '<div class="pbar">' +
         '<button class="pb-btn" onclick="App.mushafStop()">' + A.IC.close + '</button>' +
-        '<div class="pb-info" onclick="App.mushafOpenAt(' + s + ',' + a + ')">' +
-          '<div class="pb-t">' + A.esc(surahName(s)) + ' · آية ' + A.arNum(a + 1) + '</div>' +
+        '<div class="pb-info" onclick="App.mushafOpenAt(' + s + ',' + Math.max(0, a) + ')">' +
+          '<div class="pb-t">' + title + '</div>' +
           '<div class="pb-s">' + RECITERS[player.rec].short + ' · ' + (MODE_LABEL[player.mode] || '') + '</div>' +
         '</div>' +
         '<button class="pb-btn" onclick="App.mushafPrev()">' + A.IC.prev + '</button>' +
@@ -3635,7 +3686,7 @@
     A.openSheet('<h3>' + A.esc(surahName(s)) + ' · آية ' + A.arNum(a + 1) + '</h3>' +
       '<div class="ayah-prev quran-text" style="font-size:19px;line-height:2.15;max-height:170px">' + A.esc(window.QURAN.a[s][a]) + '</div>' +
       '<div class="am-audio">' +
-        '<button class="go" onclick="App.mushafPlay(' + s + ',' + a + ',\'one\')">هذه الآية فقط</button>' +
+        '<button class="go" onclick="App.mushafPlay(' + s + ',' + a + ',\'one\')">شغّل من هنا</button>' +
         '<button class="go ghost" onclick="App.mushafPlay(' + s + ',' + a + ',\'surah\')">من هذه الآية إلى نهاية السورة</button>' +
         '<button class="go ghost" onclick="App.mushafPlay(' + s + ',' + a + ',\'quran\')">من هذه الآية إلى نهاية المصحف</button>' +
       '</div>' +

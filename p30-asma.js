@@ -30,7 +30,7 @@
       '<h1>' + A.esc(A.t('أسماء الله الحسنى')) + '</h1></div>' +
       '<div class="round-btn">' + A.IC.icAdhkar + '</div></div>';
     if (!list.length) {
-      h += '<div class="card">' + A.emptyAct('مفيش أسماء محمّلة.', '', 'الرئيسية', "App.go('home')") + '</div>';
+      h += App.ui.card(App.ui.empty('مفيش أسماء محمّلة.', '', 'الرئيسية', "App.go('home')"));
     } else {
       h += '<div class="asma-grid">';
       for (var i = 0; i < list.length; i++) {

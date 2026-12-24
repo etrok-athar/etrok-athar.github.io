@@ -420,7 +420,7 @@
         (n.body ? '<div class="muted" style="font-size:13px;line-height:1.8;margin-top:8px;max-height:56px;overflow:hidden">' + A.esc(n.body) + '</div>' : '') +
         '</div>';
     }
-    if (!list) list = '<div class="card">' + A.emptyAct('لا توجد ملاحظات بعد.', 'اضغط + لإضافة ملاحظة، أو اضغط الزر الأحمر للتسجيل الصوتي.', 'ملاحظة جديدة', 'App.noteNew()') + '</div>';
+    if (!list) list = App.ui.card(App.ui.empty('لا توجد ملاحظات بعد.', 'اضغط + لإضافة ملاحظة، أو اضغط الزر الأحمر للتسجيل الصوتي.', 'ملاحظة جديدة', 'App.noteNew()'));
 
     document.getElementById('s-notes').innerHTML =
       '<div class="hdr"><div><div class="sub">' + A.arNum(s.notes.length) + ' ملاحظة · على جهازك فقط</div><h1>المفكرة</h1></div>' +

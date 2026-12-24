@@ -66,7 +66,7 @@
           '<button class="btn-line" style="padding:8px 12px;font-size:13px" data-act="bookDelete" data-arg="[&quot; + i + &quot;]">حذف</button>' +
         '</div></div>';
     }
-    if (!body) body = '<div class="card">' + A.emptyAct('لا توجد كتب في هذا القسم.', 'اضغط + لإضافة كتاب.', 'إضافة كتاب', 'App.fab()') + '</div>';
+    if (!body) body = App.ui.card(App.ui.empty('لا توجد كتب في هذا القسم.', 'اضغط + لإضافة كتاب.', 'إضافة كتاب', 'App.fab()'));
 
     document.getElementById('s-library').innerHTML =
       '<div class="hdr"><div><div class="sub">' + A.arNum(all.length) + ' كتاب · أقرأ الآن ' + A.arNum(reading) + ' · أُنجز ' + A.arNum(done) + '</div><h1>المكتبة</h1></div>' +

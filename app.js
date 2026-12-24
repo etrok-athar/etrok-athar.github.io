@@ -1716,6 +1716,7 @@
       tile('library', 'المكتبة', A.arNum((s.books || []).length) + ' كتب', A.IC.icLibrary, 'tint-teal') +
       tile('seerah', 'السيرة النبوية', (window.SEERAH && window.SEERAH.length) ? A.arNum(window.SEERAH.length) + ' فصل' : 'قسم جديد', A.IC.icSeerah, 'tint-gold') +
       tile('expenses', 'المصروفات', A.arNum((s.expenses || []).length) + ' عملية', A.IC.icExpenses, 'tint-gold') +
+      tile('stats', 'الإحصاءات', A.t('انتظام الصلاة') + ' · ' + A.t('العادات'), A.IC.flame, 'tint-teal') +
     '</div>';
   }
 

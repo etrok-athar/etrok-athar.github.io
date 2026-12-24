@@ -93,6 +93,8 @@
     res = res.slice(0, 40);
     if (!res.length) { box.innerHTML = '<div class="empty">' + A.esc(A.t('مفيش نتيجة للبحث ده')) + '</div>'; return; }
     var h = '<div class="muted" style="margin:2px 0 8px">' + A.arNum(res.length) + ' ' + A.esc(A.t('نتيجة')) + '</div>';
+    /* الاتجاه: نتيجة عربية تفضل من اليمين، واللاتينية من الشمال */
+
     App.searchHits = res.map(function (r) { return r[1]; });
     for (var i = 0; i < res.length; i++) {
       var it = res[i][1];

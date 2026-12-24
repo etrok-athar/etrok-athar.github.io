@@ -1700,3 +1700,24 @@ html[dir="ltr"] .screen{padding-bottom:120px}
 .srch input{width:100%;border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px;
   font-family:inherit;font-size:14px;background:var(--field);color:var(--ink)}
 .srch input:focus{outline:2px solid var(--teal);outline-offset:1px}
+/* نتائج البحث بتتمرر جوّه الشيت بدل ما تاخد الشاشة كلها وتغطي الكارت */
+#srchRes{max-height:52vh;overflow:auto;-webkit-overflow-scrolling:touch}
+.srch{padding-bottom:4px}
+/* شاشة الإحصاءات */
+.st-strip{display:flex;gap:3px;flex-wrap:wrap}
+.st-strip i{flex:1 1 8px;height:22px;border-radius:5px;background:var(--soft);display:block}
+.st-strip.small i{height:12px;flex:1 1 5px;border-radius:3px}
+.st-strip i.on1{background:rgba(42,140,112,.28)}
+.st-strip i.on3{background:rgba(42,140,112,.58)}
+.st-strip i.on5{background:var(--teal)}
+.st-hrow{display:flex;align-items:center;gap:8px;margin:8px 0}
+.st-hn{flex:0 0 88px;font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-hp{flex:0 0 44px;text-align:left;font-size:11.5px;color:var(--muted);font-weight:700}
+.st-hrow .st-strip{flex:1}
+.st-lbl{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.st-bar{height:10px;border-radius:var(--r-pill);background:var(--soft);overflow:hidden;flex:1}
+.st-bar i{display:block;height:100%;border-radius:var(--r-pill);background:var(--teal)}
+.st-bar i.gold{background:var(--gold-d)}
+.st-mrow{display:flex;align-items:center;gap:8px;margin:8px 0}
+.st-strip.small{flex-wrap:nowrap}
+.st-strip.small i{flex:1 1 0;min-width:0}

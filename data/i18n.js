@@ -5,6 +5,18 @@ window.I18N_LANGS = [
 ];
 window.I18N = {};
 window.I18N['en'] = {
+  "الإحصاءات": "Statistics",
+  "آخر ٣٠ يوم": "Last 30 days",
+  "انتظام الصلاة": "Prayer consistency",
+  "أيام كملت فيها الخمس صلوات": "Days with all five prayers",
+  "خريطة العادات": "Habits map",
+  "ورد القرآن والختمة": "Quran wird and khatma",
+  "ورد اليوم": "Today’s wird",
+  "سلسلة الأيام": "Day streak",
+  "الختمة": "Khatma",
+  "اتجاه المصروفات": "Spending trend",
+  "آخر ٦ شهور": "Last 6 months",
+  "أضف عادة عشان تشوف خريطتها هنا.": "Add a habit to see its map here.",
   "مهمة": "task",
   "ملاحظة": "note",
   "كتاب": "book",
@@ -437,6 +449,18 @@ window.I18N['en'] = {
   "ملخصات توضيحية مكتوبة بأسلوبنا، مش منقولة حرفيًا من المصادر تحت.": "Explanatory summaries in our own words, not quoted verbatim from the sources below."
 };
 window.I18N['tr'] = {
+  "الإحصاءات": "İstatistikler",
+  "آخر ٣٠ يوم": "Son 30 gün",
+  "انتظام الصلاة": "Namaz düzeni",
+  "أيام كملت فيها الخمس صلوات": "Beş namazı tam kıldığın günler",
+  "خريطة العادات": "Alışkanlık haritası",
+  "ورد القرآن والختمة": "Kur’an virdi ve hatim",
+  "ورد اليوم": "Bugünün virdi",
+  "سلسلة الأيام": "Gün serisi",
+  "الختمة": "Hatim",
+  "اتجاه المصروفات": "Harcama eğilimi",
+  "آخر ٦ شهور": "Son 6 ay",
+  "أضف عادة عشان تشوف خريطتها هنا.": "Haritasını burada görmek için bir alışkanlık ekle.",
   "مهمة": "görev",
   "ملاحظة": "not",
   "كتاب": "kitap",
@@ -857,6 +881,18 @@ window.I18N['tr'] = {
   "ملخصات توضيحية مكتوبة بأسلوبنا، مش منقولة حرفيًا من المصادر تحت.": "Aşağıdaki kaynaklardan birebir alınmamış, kendi ifademizle açıklayıcı özetler."
 };
 window.I18N['it'] = {
+  "الإحصاءات": "Statistiche",
+  "آخر ٣٠ يوم": "Ultimi 30 giorni",
+  "انتظام الصلاة": "Costanza delle preghiere",
+  "أيام كملت فيها الخمس صلوات": "Giorni con tutte e cinque le preghiere",
+  "خريطة العادات": "Mappa delle abitudini",
+  "ورد القرآن والختمة": "Wird del Corano e khatma",
+  "ورد اليوم": "Wird di oggi",
+  "سلسلة الأيام": "Serie di giorni",
+  "الختمة": "Khatma",
+  "اتجاه المصروفات": "Andamento delle spese",
+  "آخر ٦ شهور": "Ultimi 6 mesi",
+  "أضف عادة عشان تشوف خريطتها هنا.": "Aggiungi un'abitudine per vedere qui la sua mappa.",
   "مهمة": "attività",
   "ملاحظة": "nota",
   "كتاب": "libro",
@@ -1277,6 +1313,18 @@ window.I18N['it'] = {
   "ملخصات توضيحية مكتوبة بأسلوبنا، مش منقولة حرفيًا من المصادر تحت.": "Riassunti esplicativi con parole nostre, non citati alla lettera dalle fonti sotto."
 };
 window.I18N['es'] = {
+  "الإحصاءات": "Estadísticas",
+  "آخر ٣٠ يوم": "Últimos 30 días",
+  "انتظام الصلاة": "Constancia en las oraciones",
+  "أيام كملت فيها الخمس صلوات": "Días con las cinco oraciones",
+  "خريطة العادات": "Mapa de hábitos",
+  "ورد القرآن والختمة": "Wird del Corán y jatma",
+  "ورد اليوم": "Wird de hoy",
+  "سلسلة الأيام": "Racha de días",
+  "الختمة": "Jatma",
+  "اتجاه المصروفات": "Tendencia de gastos",
+  "آخر ٦ شهور": "Últimos 6 meses",
+  "أضف عادة عشان تشوف خريطتها هنا.": "Añade un hábito para ver aquí su mapa.",
   "مهمة": "tarea",
   "ملاحظة": "nota",
   "كتاب": "libro",

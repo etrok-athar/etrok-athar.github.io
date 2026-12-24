@@ -19,6 +19,7 @@
   function an(n) { return String(n == null ? 0 : n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
   if (!A || !App.screens) return;
 
+  var MONTH_NAMES = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   var COLORS = ['#2A8C70', '#254D99', '#8E5BA6', '#C4574A', '#D08A2C', '#3E8FA8', '#B5586E', '#6B8E23'];
 
   /* ---------- ترحيل ---------- */
@@ -428,39 +429,74 @@
     var y = base.getFullYear(), m = base.getMonth();
     var first = new Date(y, m, 1), days = new Date(y, m + 1, 0).getDate(), startDow = first.getDay();
     var tasks = S().tasks || [];
-    var byDay = {};
+    var byDay = {}, multi = [];
     for (var i = 0; i < tasks.length; i++) {
       var t = tasks[i];
       var d = taskDate(t);
       if (!d) continue;
       if (isMulti(t)) {
+        multi.push(t);
         var cur = new Date(d + 'T12:00:00'), end = new Date(t.endDate + 'T12:00:00'), guard = 0;
         while (cur <= end && guard++ < 400) { var kk = A.ymd(cur); (byDay[kk] = byDay[kk] || []).push(t); cur = A.addDays(cur, 1); }
       } else { (byDay[d] = byDay[d] || []).push(t); }
     }
-    var h = '<div class="card" style="padding:12px 12px 8px">' +
+    /* صفوف الأسابيع: كل صف ٧ خانات + مسار للأشرطة */
+    var rows = [], row = new Array(7).fill(null), firstDayOfRow = 1 - startDow;
+    for (var lead = 0; lead < startDow; lead++) row[lead] = null;
+    for (var d2 = 1; d2 <= days; d2++) {
+      var col = (startDow + d2 - 1) % 7;
+      row[col] = d2;
+      if (col === 6) { rows.push({ cells: row, first: firstDayOfRow }); row = new Array(7).fill(null); firstDayOfRow = d2 + 1; }
+    }
+    if (row.some(function (x) { return x; })) rows.push({ cells: row, first: firstDayOfRow });
+
+    var h = '<div class="card" style="padding:12px 12px 10px">' +
       '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">' +
       '<button class="btn-line" style="padding:6px 10px" data-act="taskMonthStep" data-arg="[-1]">‹</button>' +
-      '<div style="font-size:14.5px;font-weight:800">' + A.dateLabel(new Date(y, m, 1)).replace(/^[^ ]+ /, '') + ' ' + an(y) + '</div>' +
+      '<div style="font-size:14.5px;font-weight:800">' + T(MONTH_NAMES[m]) + ' ' + an(y) + '</div>' +
       '<button class="btn-line" style="padding:6px 10px" data-act="taskMonthStep" data-arg="[1]">›</button></div>' +
-      '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center">' +
-      [0, 1, 2, 3, 4, 5, 6].map(function (w) { return '<div class="muted" style="font-size:10px;font-weight:700">' + A.dayLetter(w) + '</div>'; }).join('');
-    for (var b = 0; b < startDow; b++) h += '<div></div>';
-    for (var d2 = 1; d2 <= days; d2++) {
-      var key = A.ymd(new Date(y, m, d2));
-      var list = byDay[key] || [];
-      var dots = list.slice(0, 3).map(function (t2) {
-        var c = catById(t2.categoryId);
-        return '<i style="display:inline-block;width:5px;height:5px;border-radius:50%;background:' + (c ? c.color : 'var(--teal)') + ';margin:0 1px"></i>';
+      '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;margin-bottom:4px">' +
+      [0, 1, 2, 3, 4, 5, 6].map(function (w) { return '<div class="muted" style="font-size:10px;font-weight:700">' + A.dayLetter(w) + '</div>'; }).join('') + '</div>';
+
+    rows.forEach(function (rw) {
+      /* الأشرطة اللي بتعدّي على الأسبوع ده */
+      var bars = [];
+      for (var q = 0; q < multi.length; q++) {
+        var mt = multi[q];
+        var s1 = new Date(taskDate(mt) + 'T12:00:00'), e1 = new Date(mt.endDate + 'T12:00:00');
+        var rowStart = new Date(y, m, rw.first), rowEnd = new Date(y, m, rw.first + 6);
+        if (e1 < rowStart || s1 > rowEnd) continue;
+        var from = s1 < rowStart ? rw.first : (s1.getMonth() !== m ? rw.first : s1.getDate());
+        var to = e1 > rowEnd ? rw.first + 6 : (e1.getMonth() !== m ? rw.first + 6 : e1.getDate());
+        var c1 = Math.max(0, from - rw.first), c2 = Math.min(6, to - rw.first);
+        if (c2 < c1) continue;
+        var cc = catById(mt.categoryId);
+        bars.push({ c1: c1, c2: c2, color: cc ? cc.color : 'var(--teal)', label: mt.t, id: mt.id, open: !!(mt.rep && mt.rep.kind !== 'none') });
+      }
+      var barsHtml = bars.map(function (b, bi) {
+        return '<button data-act="taskSheet" data-arg="[&quot;' + b.id + '&quot;]" style="grid-row:' + (bi + 2) + ';grid-column:' + (b.c1 + 1) + ' / ' + (b.c2 + 2) +
+          ';border:0;cursor:pointer;height:15px;border-radius:4px;background:' + b.color + ';color:#fff;font-family:inherit;font-size:9px;font-weight:700;overflow:hidden;text-align:right;padding:0 4px;margin-top:2px;line-height:15px">' +
+          esc(String(b.label).slice(0, 18)) + '</button>';
       }).join('');
-      var isToday = key === A.today();
-      var isPicked = key === pickedDay;
-      h += '<div data-act="taskPickDay" data-arg="' + A.esc(JSON.stringify([key])) + '" style="cursor:pointer;padding:5px 0;border-radius:9px;' +
-        (isPicked ? 'background:var(--teal-tint);' : (isToday ? 'background:var(--gold-tint);' : '')) + '">' +
-        '<div style="font-size:11.5px;font-weight:800;' + (isToday ? 'color:var(--teal)' : '') + '">' + an(d2) + '</div>' +
-        '<div style="height:7px">' + dots + '</div></div>';
-    }
-    h += '</div></div>';
+      var cellsHtml = rw.cells.map(function (dn) {
+        if (!dn) return '<div></div>';
+        var key = A.ymd(new Date(y, m, dn));
+        var list = byDay[key] || [];
+        var singles = list.filter(function (x) { return !isMulti(x); });
+        var dots = singles.slice(0, 3).map(function (t2) {
+          var c = catById(t2.categoryId);
+          return '<i style="display:inline-block;width:5px;height:5px;border-radius:50%;background:' + (c ? c.color : 'var(--teal)') + ';margin:0 1px"></i>';
+        }).join('');
+        var isToday = key === A.today(), isPicked = key === pickedDay;
+        return '<div data-act="taskPickDay" data-arg="' + A.esc(JSON.stringify([key])) + '" style="grid-row:1;cursor:pointer;padding:5px 0 3px;border-radius:9px;' +
+          (isPicked ? 'background:var(--teal-tint);' : (isToday ? 'background:var(--gold-tint);' : '')) + '">' +
+          '<div style="font-size:11.5px;font-weight:800;' + (isToday ? 'color:var(--teal)' : '') + '">' + an(dn) + '</div>' +
+          '<div style="height:7px">' + dots + '</div></div>';
+      }).join('');
+      h += '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;margin-bottom:6px;position:relative">' +
+        cellsHtml + barsHtml + '</div>';
+    });
+    h += '</div>';
     /* مهام اليوم المختار */
     var sel = pickedDay || A.today();
     var selList = (byDay[sel] || []).slice(0, 20);
@@ -485,15 +521,23 @@
       '<h1>' + T('مهامي') + '</h1></div>' +
       '<button class="round-btn" data-act="quickAdd" data-arg="[]" aria-label="' + T('إضافة سريعة') + '">+</button></div>';
 
-    /* تبويب العرض + الترتيب */
-    h += '<div class="chips" style="padding:0 18px 8px;flex-wrap:wrap">' +
-      '<button class="chip' + (view === 'list' ? ' on' : '') + '" data-act="taskView" data-arg="[&quot;list&quot;]">' + T('قائمة') + '</button>' +
-      '<button class="chip' + (view === 'calendar' ? ' on' : '') + '" data-act="taskView" data-arg="[&quot;calendar&quot;]">' + T('تقويم') + '</button>' +
-      '<button class="chip' + (view === 'stats' ? ' on' : '') + '" data-act="taskView" data-arg="[&quot;stats&quot;]">' + T('إحصائيات') + '</button>' +
-      '<button class="chip' + (sortBy === 'date' ? ' on' : '') + '" data-act="taskSort" data-arg="[&quot;date&quot;]">' + T('بالتاريخ') + '</button>' +
-      '<button class="chip' + (sortBy === 'priority' ? ' on' : '') + '" data-act="taskSort" data-arg="[&quot;priority&quot;]">' + T('بالأولوية') + '</button>' +
-      '<button class="chip' + (sortBy === 'category' ? ' on' : '') + '" data-act="taskSort" data-arg="[&quot;category&quot;]">' + T('بالتصنيف') + '</button>' +
+    /* تبويب العرض — سطر واحد بيتزحلق أفقي */
+    h += '<div class="chips" style="padding:0 18px 6px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch">' +
+      '<button class="chip' + (view === 'list' ? ' on' : '') + '" style="flex:0 0 auto" data-act="taskView" data-arg="[&quot;list&quot;]">' + T('قائمة') + '</button>' +
+      '<button class="chip' + (view === 'calendar' ? ' on' : '') + '" style="flex:0 0 auto" data-act="taskView" data-arg="[&quot;calendar&quot;]">' + T('تقويم') + '</button>' +
+      '<button class="chip' + (view === 'week' ? ' on' : '') + '" style="flex:0 0 auto" data-act="taskView" data-arg="[&quot;week&quot;]">' + T('أسبوع') + '</button>' +
+      '<button class="chip' + (view === 'days3' ? ' on' : '') + '" style="flex:0 0 auto" data-act="taskView" data-arg="[&quot;days3&quot;]">' + T('٣ أيام') + '</button>' +
+      '<button class="chip' + (view === 'stats' ? ' on' : '') + '" style="flex:0 0 auto" data-act="taskView" data-arg="[&quot;stats&quot;]">' + T('إحصائيات') + '</button>' +
       '</div>';
+
+    /* الترتيب — سطر منفصل، ومش بيبان في التقويم والإحصاءات */
+    if (view === 'list') {
+      h += '<div class="chips" style="padding:0 18px 6px;flex-wrap:wrap">' +
+        '<button class="chip' + (sortBy === 'date' ? ' on' : '') + '" data-act="taskSort" data-arg="[&quot;date&quot;]">' + T('بالتاريخ') + '</button>' +
+        '<button class="chip' + (sortBy === 'priority' ? ' on' : '') + '" data-act="taskSort" data-arg="[&quot;priority&quot;]">' + T('بالأولوية') + '</button>' +
+        '<button class="chip' + (sortBy === 'category' ? ' on' : '') + '" data-act="taskSort" data-arg="[&quot;category&quot;]">' + T('بالتصنيف') + '</button>' +
+        '</div>';
+    }
 
     /* تصنيفات + مميّزة */
     h += '<div class="chips" style="padding:0 18px 8px">' +
@@ -513,6 +557,7 @@
     if (view === 'list' && App.tasksExtra) h += App.tasksExtra();
     if (view === 'calendar') h += calendarView();
     else if (view === 'stats') h += (App.taskStatsView ? App.taskStatsView() : listView());
+    else if (view === 'week' || view === 'days3') h += (App.taskWeekView ? App.taskWeekView(view === 'week' ? 7 : 3) : listView());
     else h += listView();
     el.innerHTML = h + '<div style="height:12px"></div>';
   };

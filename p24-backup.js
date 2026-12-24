@@ -59,6 +59,8 @@
 
   function sizeText(t) {
     var kb = Math.max(1, Math.round((t || '').length / 1024));
+    /* فوق ١٠٢٤ ك.ب بنكتبها ميجا — «١٠٠٠٠ كيلوبايت» مش مقروءة */
+    if (kb >= 1024) return A.arNum(Math.round(kb / 1024)) + ' ميجا';
     return A.arNum(kb) + ' كيلوبايت';
   }
 

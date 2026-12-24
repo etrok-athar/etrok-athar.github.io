@@ -985,6 +985,37 @@
   /* ---------- ui helpers ---------- */
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
+  /* زر بيشتغل مرة واحدة: بيتقفل لحد ما العملية تخلص، وبيرجع يتفتح
+     سواء نجحت أو فشلت (عشان ما يفضلش مقفول لو حصل استثناء) */
+  function busyRun(btn, fn) {
+    var el = typeof btn === 'string' ? document.getElementById(btn) : btn;
+    if (el && el.dataset && el.dataset.busy === '1') return;
+    if (el && el.dataset) { el.dataset.busy = '1'; el.disabled = true; el.style.opacity = '.6'; }
+    var done = function () {
+      if (el && el.dataset) { el.dataset.busy = '0'; el.disabled = false; el.style.opacity = ''; }
+    };
+    try {
+      var r = fn && fn();
+      if (r && r.then) r.then(done, done); else done();
+    } catch (e) { done(); throw e; }
+  }
+  App.busyRun = busyRun;
+
+  /* رسالة خطأ بتقول السبب: إذن، شبكة، تخزين، ملف غلط، أو إلغاء المستخدم */
+  function errText(kind) {
+    var m = {
+      perm: 'محتاج إذن من المتصفح الأول — افتح إعدادات الموقع واسمح بالوصول',
+      net: 'مفيش اتصال بالإنترنت — جرّب لما الشبكة ترجع',
+      storage: 'مساحة التخزين على جهازك مليانة — امسح شوية بيانات وجرّب تاني',
+      file: 'الملف مش صالح — تأكد إنه نسخة من اتر أثر',
+      cancel: 'اتلغت العملية',
+      unknown: 'حصل خطأ غير متوقع — جرّب تاني'
+    };
+    return m[kind] || m.unknown;
+  }
+  App.errText = errText;
+  App.errToast = function (kind) { toast(errText(kind)); };
+
   function toast(msg) {
     var t = document.getElementById('toast');
     t.textContent = msg; t.classList.add('on');
@@ -1094,6 +1125,7 @@
     if (current && current !== name && typeof App.recordingStop === 'function') {
       try { App.recordingStop(); } catch (e) {}
     }
+    rememberScroll();
     current = name;
     var secs = document.querySelectorAll('.screen');
     for (var i = 0; i < secs.length; i++) secs[i].classList.remove('on');
@@ -1132,7 +1164,7 @@
     document.getElementById('fab').style.display = (name === 'tasks' || name === 'goals' || name === 'habits' || name === 'board' || name === 'library' || name === 'expenses') ? 'flex' : 'none';
     renderNav();
     try { translateDom(); } catch (e) {}
-    window.scrollTo(0, 0);
+    if (scrollMem[name]) restoreScroll(); else window.scrollTo(0, 0);
     /* a toast belongs to the screen that raised it: never let it float over the
        next screen (it sat on top of the ترتيل note when the home hint was still up) */
     var _t = document.getElementById('toast');
@@ -1228,6 +1260,58 @@
   }
   App.sweepClips = sweepClips;
 
+  /* كل زر أيقوني لازم يكون له اسم مقروء: بناخده من aria-label الموجود،
+     أو من عنوان الأيقونة، أو من دالة الضغط، وإلا بنسميه «زر» بدل ما يفضل بلا اسم */
+  var A11Y_MAP = {
+    'App.go(\'home\')': 'الرئيسية', 'App.go(\'more\')': 'الإعدادات',
+    'App.mushafStop()': 'إيقاف التلاوة', 'App.mushafPrev()': 'الآية السابقة',
+    'App.mushafNext()': 'الآية التالية', 'App.mushafToggle()': 'تشغيل أو إيقاف',
+    'App.closeSheet()': 'إغلاق', 'App.back()': 'رجوع'
+  };
+  function a11yPass() {
+    var btns = document.querySelectorAll('button:not([aria-label])');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      var txt = (b.textContent || '').replace(/\s+/g, '');
+      if (txt) continue;                       /* عنده نص ظاهر، مش محتاج */
+      var oc = b.getAttribute('onclick') || '';
+      var label = A11Y_MAP[oc] || b.getAttribute('title') || '';
+      if (!label) {
+        if (/pb-btn|pb-play/.test(b.className)) label = 'أداة تلاوة';
+        else if (/round-btn/.test(b.className)) label = 'إجراء';
+        else if (/mini-ic/.test(b.className)) label = 'إجراء سريع';
+        else if (/pcheck/.test(b.className)) label = 'تسجيل الصلاة';
+      }
+      if (label) b.setAttribute('aria-label', label);
+    }
+  }
+  App.a11yPass = a11yPass;
+
+  /* مكان التمرير لكل شاشة: الرجوع من شاشة لشاشة ما يرميش المستخدم فوق */
+  var scrollMem = {};
+  function rememberScroll() {
+    try { scrollMem[current] = window.scrollY || 0; } catch (e) {}
+  }
+  function restoreScroll() {
+    var y = scrollMem[current] || 0;
+    try { window.scrollTo(0, y); } catch (e) {}
+  }
+
+  /* أقسام محتاجة نت بشكل صريح: بنقولها للمستخدم بدل ما الشاشة تبان بايظة */
+  var NET_NEEDS = {
+    mushaf: 'خط الصفحة الجديدة محتاج إنترنت أول مرة — الصفحات اللي قريتها قبل كده مفتوحة',
+    seerah: 'فصول السيرة اللي ما اتقرتش قبل كده محتاجة إنترنت أول مرة',
+    quran: 'ورد القرآن بيتحسب من غير نت، بس نص جديد محتاج تحميل'
+  };
+  function netNote() {
+    if (navigator.onLine !== false) return '';
+    var msg = NET_NEEDS[current];
+    if (!msg) return '';
+    return '<div class="card" style="background:var(--gold-tint);border:1px solid #EADFC4">' +
+      '<div style="font-size:12.5px;font-weight:700;color:#6B5312">أوفلاين · ' + msg + '</div></div>';
+  }
+  App.netNote = netNote;
+
   function render() {
     var f = App.screens[current];
     registrySync();
@@ -1239,6 +1323,16 @@
     startCountdown();
     fitLoc();
     try { translateDom(); } catch (e) { window.__trErr = String(e && e.stack || e); }
+    try {
+      var host = document.getElementById('s-' + current);
+      if (host) {
+        var prev = host.querySelector('.net-note');
+        if (prev) prev.parentNode.removeChild(prev);
+        var note = netNote();
+        if (note) host.insertAdjacentHTML('afterbegin', '<div class="net-note" style="padding:8px 18px 0">' + note + '</div>');
+      }
+    } catch (e) {}
+    try { a11yPass(); } catch (e) {}
     /* شاشات بتبني محتواها بعد الرسم بميكروتاسك — بنترجم تاني بعد لحظة */
     if (!isRtl()) {
       setTimeout(function () { try { translateDom(); } catch (e) {} }, 150);

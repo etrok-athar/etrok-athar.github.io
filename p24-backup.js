@@ -182,7 +182,7 @@
     var text = b ? b.t : snapshot();
     var n = null;
     try { n = JSON.parse(text); } catch (e) { n = null; }
-    if (!n) { A.toast('مش قادر أجهّز النسخة — جرّب تاني'); return; }
+    if (!n) { A.errToast('storage'); return; }
     var payload = { app: 'atr-athar', kind: 'backup', version: BACKUP_VERSION, schema: (A.schemaVersion ? A.schemaVersion() : 1), savedAt: new Date().toISOString(), data: n };
     try {
       var blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
@@ -195,7 +195,7 @@
       setTimeout(function () { try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) {} }, 400);
       A.toast('اتحفظ ملف النسخة على جهازك');
     } catch (e) {
-      A.toast('المتصفح مش سامح بالتنزيل — استخدم «انسخ النسخة»');
+      A.errToast('perm');
     }
   };
 
@@ -233,10 +233,10 @@
   var BACKUP_VERSION = 1;
   function askImport(obj, rawText) {
     var n = obj && obj.data ? obj.data : obj;
-    if (!n || !A.validState(n)) { A.toast('الملف مش نسخة صالحة — بياناتك كما هي'); return; }
+    if (!n || !A.validState(n)) { A.errToast('file'); return; }
     /* تحقق من هوية الملف وإصداره قبل أي استبدال */
     if (obj && obj.app && obj.app !== 'atr-athar') {
-      A.toast('الملف ده مش نسخة من اتر أثر — بياناتك كما هي'); return;
+      A.errToast('file'); return;
     }
     var v = obj && obj.version ? parseInt(obj.version, 10) : 1;
     if (v > BACKUP_VERSION) {
@@ -268,10 +268,10 @@
       r.onload = function () {
         var obj = null;
         try { obj = JSON.parse(String(r.result || '')); } catch (e) { obj = null; }
-        if (!obj) { A.toast('الملف مش JSON صالح — بياناتك كما هي'); return; }
+        if (!obj) { A.errToast('file'); return; }
         askImport(obj, String(r.result || ''));
       };
-      r.onerror = function () { A.toast('مش قادر أقرأ الملف'); };
+      r.onerror = function () { A.errToast('file'); };
       r.readAsText(f);
     });
     inp.click();

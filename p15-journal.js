@@ -171,12 +171,15 @@
             '<div style="font-size:13px;font-weight:800">' + A.esc(jLabel(k)) + '</div>' +
             '<div class="muted" style="font-size:12.5px;margin-top:4px">' + A.esc((st[k].text || '').slice(0, 90)) + '</div></div>';
         }).join('');
-      if (!hits) hits = '<div class="card"><div class="empty">لا توجد أيام فيها هذا النص.</div></div>';
+      if (!hits) hits = '<div class="card">' + A.emptyAct('لا توجد أيام فيها هذا النص.', 'جرّب كلمة تانية أو امسح البحث.', 'مسح البحث', "App.journalSearch('')") + '</div>';
     }
 
+    var anyEntry = Object.keys(st).length > 0;
+    var emptyHint = anyEntry ? '' : '<div class="card">' + A.emptyAct('دفتر اليوميات فاضي.', 'اكتب أول سطر في يومك — بسيط ومش لازم يكون كامل.', 'ابدأ الكتابة', "document.getElementById('jText')&&document.getElementById('jText').focus()") + '</div>';
     el.innerHTML =
       '<div class="hdr"><div><div class="sub">' + A.esc(jLabel(day)) + '</div><h1>دفتر اليوميات</h1></div>' +
       '<div class="round-btn">' + A.IC.check + '</div></div>' +
+      emptyHint +
       '<div style="display:flex;gap:8px;padding:0 18px 8px">' +
         '<button class="btn-line" style="flex:1" onclick="App.journalStep(-1)">اليوم السابق</button>' +
         '<button class="btn-line" style="flex:1" onclick="App.journalToday()">اليوم</button>' +

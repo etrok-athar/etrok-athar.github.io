@@ -5,6 +5,10 @@ window.I18N_LANGS = [
 ];
 window.I18N = {};
 window.I18N['en'] = {
+  "لا توجد مهام هنا.": "No tasks here.",
+  "لا توجد مهام مكتملة في هذا اليوم.": "No completed tasks on this day.",
+  "أُنجزت جميع المهام": "All tasks done",
+  "صفر إلى ربيع الأول 11هـ": "Safar to Rabi' al-Awwal 11 AH",
   "الإمارات": "UAE",
   "قطر": "Qatar",
   "الكويت": "Kuwait",
@@ -136,7 +140,7 @@ window.I18N['en'] = {
   "مرات": "times",
   "كل الأذكار": "All adhkar",
   "ذكرًا موزّعة على أربعة أوقات": "adhkar across the four times",
-  "الترجمة للواجهة كلها. القرآن بيفضل عربي دايمًا، وكذلك نصوص الأذكار والأدعية الشرعية.": "The whole interface is translated. The Quran stays Arabic always, and so do the wording of adhkar and duas.",
+  "الترجمة للواجهة والمحتوى. القرآن والتفسير بيفضلوا عربي في كل لغة، والسيرة النبوية عربي وإنجليزي.": "The interface and content are translated. Only the Quran and tafsir stay Arabic in every language; the Seerah is Arabic and English.",
   "حدد موقعك لضبط مواقيت الصلاة بدقة": "Set your location for accurate prayer times",
   "الأدعية": "Duas",
   "عرض قائمة الأدعية": "Show the duas list",
@@ -396,6 +400,10 @@ window.I18N['en'] = {
   "ملخصات توضيحية مكتوبة بأسلوبنا، مش منقولة حرفيًا من المصادر تحت.": "Explanatory summaries in our own words, not quoted verbatim from the sources below."
 };
 window.I18N['tr'] = {
+  "لا توجد مهام هنا.": "Burada görev yok.",
+  "لا توجد مهام مكتملة في هذا اليوم.": "Bu günde tamamlanmış görev yok.",
+  "أُنجزت جميع المهام": "Tüm görevler tamam",
+  "صفر إلى ربيع الأول 11هـ": "Safer – Rebîülevvel 11 H",
   "الإمارات": "BAE",
   "قطر": "Katar",
   "الكويت": "Kuveyt",
@@ -527,7 +535,7 @@ window.I18N['tr'] = {
   "مرات": "kez",
   "كل الأذكار": "Tüm zikirler",
   "ذكرًا موزّعة على أربعة أوقات": "zikir dört vakte dağılmış",
-  "الترجمة للواجهة كلها. القرآن بيفضل عربي دايمًا، وكذلك نصوص الأذكار والأدعية الشرعية.": "Tüm arayüz çevrilir. Kur’an her zaman Arapça kalır; zikir ve duaların metni de öyle.",
+  "الترجمة للواجهة والمحتوى. القرآن والتفسير بيفضلوا عربي في كل لغة، والسيرة النبوية عربي وإنجليزي.": "Arayüz ve içerik çevrilir. Her dilde yalnızca Kur’an ve tefsir Arapça kalır; siyer Arapça ve İngilizce.",
   "حدد موقعك لضبط مواقيت الصلاة بدقة": "Namaz vakitlerinin doğru olması için konumunu belirle",
   "الأدعية": "Dualar",
   "عرض قائمة الأدعية": "Dua listesini göster",
@@ -775,6 +783,10 @@ window.I18N['tr'] = {
   "ملخصات توضيحية مكتوبة بأسلوبنا، مش منقولة حرفيًا من المصادر تحت.": "Aşağıdaki kaynaklardan birebir alınmamış, kendi ifademizle açıklayıcı özetler."
 };
 window.I18N['it'] = {
+  "لا توجد مهام هنا.": "Nessuna attività qui.",
+  "لا توجد مهام مكتملة في هذا اليوم.": "Nessuna attività completata in questo giorno.",
+  "أُنجزت جميع المهام": "Tutte le attività fatte",
+  "صفر إلى ربيع الأول 11هـ": "Safar – Rabi' al-Awwal 11 AH",
   "الإمارات": "EAU",
   "قطر": "Qatar",
   "الكويت": "Kuwait",
@@ -906,7 +918,7 @@ window.I18N['it'] = {
   "مرات": "volte",
   "كل الأذكار": "Tutti gli adhkar",
   "ذكرًا موزّعة على أربعة أوقات": "adhkar distribuiti nei quattro momenti",
-  "الترجمة للواجهة كلها. القرآن بيفضل عربي دايمًا، وكذلك نصوص الأذكار والأدعية الشرعية.": "Tutta l’interfaccia è tradotta. Il Corano resta sempre in arabo, e così il testo di adhkar e du‘a.",
+  "الترجمة للواجهة والمحتوى. القرآن والتفسير بيفضلوا عربي في كل لغة، والسيرة النبوية عربي وإنجليزي.": "L’interfaccia e i contenuti sono tradotti. Solo il Corano e il tafsir restano in arabo in ogni lingua; la Sira è in arabo e inglese.",
   "حدد موقعك لضبط مواقيت الصلاة بدقة": "Imposta la tua posizione per orari di preghiera accurati",
   "الأدعية": "Du‘a",
   "عرض قائمة الأدعية": "Mostra l’elenco delle du‘a",
@@ -1154,6 +1166,10 @@ window.I18N['it'] = {
   "ملخصات توضيحية مكتوبة بأسلوبنا، مش منقولة حرفيًا من المصادر تحت.": "Riassunti esplicativi con parole nostre, non citati alla lettera dalle fonti sotto."
 };
 window.I18N['es'] = {
+  "لا توجد مهام هنا.": "No hay tareas aquí.",
+  "لا توجد مهام مكتملة في هذا اليوم.": "No hay tareas completadas en este día.",
+  "أُنجزت جميع المهام": "Todas las tareas hechas",
+  "صفر إلى ربيع الأول 11هـ": "Safar – Rabi' al-Awwal 11 H",
   "الإمارات": "EAU",
   "قطر": "Catar",
   "الكويت": "Kuwait",
@@ -1285,7 +1301,7 @@ window.I18N['es'] = {
   "مرات": "veces",
   "كل الأذكار": "Todos los adhkar",
   "ذكرًا موزّعة على أربعة أوقات": "adhkar repartidos en los cuatro momentos",
-  "الترجمة للواجهة كلها. القرآن بيفضل عربي دايمًا، وكذلك نصوص الأذكار والأدعية الشرعية.": "Toda la interfaz se traduce. El Corán permanece siempre en árabe, y también el texto de adhkar y du‘a.",
+  "الترجمة للواجهة والمحتوى. القرآن والتفسير بيفضلوا عربي في كل لغة، والسيرة النبوية عربي وإنجليزي.": "La interfaz y el contenido están traducidos. Solo el Corán y el tafsir permanecen en árabe en todos los idiomas; la Sira está en árabe e inglés.",
   "حدد موقعك لضبط مواقيت الصلاة بدقة": "Define tu ubicación para horarios de oración exactos",
   "الأدعية": "Du‘a",
   "عرض قائمة الأدعية": "Mostrar la lista de du‘a",

@@ -309,7 +309,8 @@
       try {
         cn = new Intl.DisplayNames([lang()], { type: 'region' }).of(String(pc || '').toUpperCase());
       } catch (e) {}
-      if (cn && cn !== String(pc)) return { n: cn + ' · ' + t('العاصمة'), lat: cap.lat, lng: cap.lng };
+      /* اسم العاصمة نفسه بلغة الواجهة (Kahire/Kairo/Cairo) مش كلمة «عاصمة» */
+      if (cn && cn !== String(pc)) return { n: cn + ' · ' + t(cap.n), lat: cap.lat, lng: cap.lng };
     }
     return cap || CITIES.cairo;
   }

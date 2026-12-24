@@ -43,10 +43,10 @@
     g.save();
     roundRect(g, 56, 56, W - 112, H - 112, 44);
     g.clip();
-    g.fillStyle = 'rgba(42,140,112,.10)';
-    g.beginPath(); g.arc(W / 2, 40, 470, 0, Math.PI, false); g.fill();
-    g.fillStyle = 'rgba(242,201,109,.16)';
-    g.beginPath(); g.arc(W / 2, 20, 330, 0, Math.PI, false); g.fill();
+    g.fillStyle = 'rgba(42,140,112,.16)';
+    g.beginPath(); g.arc(W / 2, 10, 560, 0, Math.PI, false); g.fill();
+    g.fillStyle = 'rgba(242,201,109,.28)';
+    g.beginPath(); g.arc(W / 2, -10, 390, 0, Math.PI, false); g.fill();
     g.restore();
 
     /* إطار داخلي */
@@ -61,25 +61,36 @@
     g.direction = isAr ? 'rtl' : 'ltr';
     g.font = '700 ' + size + 'px Tajawal, system-ui, sans-serif';
     var lines = wrap(g, opts.text, W - 220);
-    var lh = Math.round(size * 1.75);
-    var startY = Math.round(H / 2 - (lines.length * lh) / 2);
+    var lh = Math.round(size * 1.55);
+    /* المرجع تحت النص مباشرة، والمجموعة كلها في نص الكارت بالظبط
+       (من غير شريط التوقيع اللي بياخد آخر ٨٪) */
+    var subLines = [];
+    if (opts.sub) {
+      g.font = '600 30px Tajawal, system-ui, sans-serif';
+      subLines = wrap(g, opts.sub, W - 300);
+    }
+    var blockH = lines.length * lh + (subLines.length ? 40 + subLines.length * 44 : 0);
+    var footerH = Math.round(H * 0.08);
+    var startY = Math.round((H - footerH) / 2 - blockH / 2 + size * 0.55);
+
+    g.fillStyle = '#17241F';
+    g.font = '700 ' + size + 'px Tajawal, system-ui, sans-serif';
     lines.forEach(function (ln, i) { g.fillText(ln, W / 2, startY + i * lh); });
 
-    /* السطر الصغير (المصدر/المرجع) */
-    if (opts.sub) {
+    if (subLines.length) {
       g.fillStyle = '#8C9A93';
       g.font = '600 30px Tajawal, system-ui, sans-serif';
-      var sy = startY + lines.length * lh + 46;
-      wrap(g, opts.sub, W - 300).forEach(function (ln, i) { g.fillText(ln, W / 2, sy + i * 44); });
+      var sy = startY + lines.length * lh + 34;
+      subLines.forEach(function (ln, i) { g.fillText(ln, W / 2, sy + i * 44); });
     }
 
-    /* التوقيع */
+    /* التوقيع في آخر ٨٪ من الكارت */
     g.fillStyle = '#2A8C70';
-    g.font = '800 34px Tajawal, system-ui, sans-serif';
-    g.fillText('اترك أثر', W / 2, H - 120);
+    g.font = '800 32px Tajawal, system-ui, sans-serif';
+    g.fillText('اترك أثر', W / 2, H - 150);
     g.fillStyle = '#8C9A93';
-    g.font = '500 24px Tajawal, system-ui, sans-serif';
-    g.fillText('etrok-athar.github.io', W / 2, H - 78);
+    g.font = '500 22px Tajawal, system-ui, sans-serif';
+    g.fillText('etrok-athar.github.io', W / 2, H - 108);
 
     if (c.toBlob) c.toBlob(cb, 'image/png', 0.95);
     else cb(null);

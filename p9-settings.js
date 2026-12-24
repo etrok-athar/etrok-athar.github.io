@@ -133,6 +133,7 @@
       '</div>' +
 
 '<div class="grp">المظهر</div>' +
+      '<div class="card"><button class="btn-line" style="width:100%" onclick="App.homeCustomize()">' + A.t('تخصيص الرئيسية') + '</button></div>' +
       '<div class="card">' +
         '<div class="srow" style="border:0;padding-bottom:6px"><span>' + A.t('اللغة') + '</span></div>' +
         '<div class="chips" style="margin:0;padding:0 0 4px;flex-wrap:wrap;overflow:visible">' +

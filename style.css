@@ -1731,3 +1731,15 @@ html[dir="ltr"] .screen{padding-bottom:120px}
   display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;flex:none}
 .mini-ic svg{width:16px;height:16px}
 .mini-ic:active{transform:scale(.94)}
+/* أسماء الله الحسنى */
+.asma-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 14px}
+.asma-cell{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:14px 6px 10px;
+  display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;min-height:76px;justify-content:center}
+.asma-cell:active{transform:scale(.97)}
+.asma-n{font-size:16px;font-weight:800;color:var(--ink)}
+.asma-i{font-size:10.5px;color:var(--muted);font-weight:700}
+/* تخصيص الرئيسية */
+.hc-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}
+.hc-n{font-size:13.5px;font-weight:700}
+.hc-btns{display:flex;gap:6px}
+.mini-ic.off{opacity:.45}

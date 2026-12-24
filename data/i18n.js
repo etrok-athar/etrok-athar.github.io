@@ -5,6 +5,16 @@ window.I18N_LANGS = [
 ];
 window.I18N = {};
 window.I18N['en'] = {
+  "أسماء الله الحسنى": "The 99 Names of Allah",
+  "اسمًا": "names",
+  "الشرح لسه ما وصلش — الاسم بس دلوقتي.": "The meaning hasn’t arrived yet — name only for now.",
+  "إغلاق": "Close",
+  "تخصيص الرئيسية": "Customise home",
+  "رتّب المربعات أو اخفِ اللي مش محتاجه.": "Reorder the tiles or hide the ones you don’t need.",
+  "أعلى": "Up",
+  "أسفل": "Down",
+  "إظهار أو إخفاء": "Show or hide",
+  "تم": "Done",
   "مشاركة كصورة": "Share as image",
   "بطاقة من اتر أثر": "A card from Etrok Athar",
   "اتحفظت البطاقة على جهازك": "The card was saved on your device",
@@ -455,6 +465,16 @@ window.I18N['en'] = {
   "ملخصات توضيحية مكتوبة بأسلوبنا، مش منقولة حرفيًا من المصادر تحت.": "Explanatory summaries in our own words, not quoted verbatim from the sources below."
 };
 window.I18N['tr'] = {
+  "أسماء الله الحسنى": "Allah’ın 99 İsmi",
+  "اسمًا": "isim",
+  "الشرح لسه ما وصلش — الاسم بس دلوقتي.": "Açıklama henüz gelmedi — şimdilik sadece isim.",
+  "إغلاق": "Kapat",
+  "تخصيص الرئيسية": "Ana sayfayı özelleştir",
+  "رتّب المربعات أو اخفِ اللي مش محتاجه.": "Kutucukları sırala ya da gereksiz olanları gizle.",
+  "أعلى": "Yukarı",
+  "أسفل": "Aşağı",
+  "إظهار أو إخفاء": "Göster veya gizle",
+  "تم": "Tamam",
   "مشاركة كصورة": "Görsel olarak paylaş",
   "بطاقة من اتر أثر": "Etrok Athar’dan bir kart",
   "اتحفظت البطاقة على جهازك": "Kart cihazına kaydedildi",
@@ -893,6 +913,16 @@ window.I18N['tr'] = {
   "ملخصات توضيحية مكتوبة بأسلوبنا، مش منقولة حرفيًا من المصادر تحت.": "Aşağıdaki kaynaklardan birebir alınmamış, kendi ifademizle açıklayıcı özetler."
 };
 window.I18N['it'] = {
+  "أسماء الله الحسنى": "I 99 Nomi di Allah",
+  "اسمًا": "nomi",
+  "الشرح لسه ما وصلش — الاسم بس دلوقتي.": "Il significato non è ancora arrivato — per ora solo il nome.",
+  "إغلاق": "Chiudi",
+  "تخصيص الرئيسية": "Personalizza la home",
+  "رتّب المربعات أو اخفِ اللي مش محتاجه.": "Riordina i riquadri o nascondi quelli che non ti servono.",
+  "أعلى": "Su",
+  "أسفل": "Giù",
+  "إظهار أو إخفاء": "Mostra o nascondi",
+  "تم": "Fatto",
   "مشاركة كصورة": "Condividi come immagine",
   "بطاقة من اتر أثر": "Una card da Etrok Athar",
   "اتحفظت البطاقة على جهازك": "La card è stata salvata sul dispositivo",
@@ -1331,6 +1361,16 @@ window.I18N['it'] = {
   "ملخصات توضيحية مكتوبة بأسلوبنا، مش منقولة حرفيًا من المصادر تحت.": "Riassunti esplicativi con parole nostre, non citati alla lettera dalle fonti sotto."
 };
 window.I18N['es'] = {
+  "أسماء الله الحسنى": "Los 99 Nombres de Allah",
+  "اسمًا": "nombres",
+  "الشرح لسه ما وصلش — الاسم بس دلوقتي.": "El significado aún no ha llegado: solo el nombre por ahora.",
+  "إغلاق": "Cerrar",
+  "تخصيص الرئيسية": "Personalizar inicio",
+  "رتّب المربعات أو اخفِ اللي مش محتاجه.": "Ordena los cuadros u oculta los que no necesites.",
+  "أعلى": "Subir",
+  "أسفل": "Bajar",
+  "إظهار أو إخفاء": "Mostrar u ocultar",
+  "تم": "Hecho",
   "مشاركة كصورة": "Compartir como imagen",
   "بطاقة من اتر أثر": "Una tarjeta de Etrok Athar",
   "اتحفظت البطاقة على جهازك": "La tarjeta se guardó en tu dispositivo",

@@ -1696,30 +1696,67 @@
     return n ? A.arNum(n) + ' تسبيحة' : 'عدّاد وهدف يومي';
   }
 
-  function tilesHTML() {
+  /* تعريف المربعات مرة واحدة: الترتيب والإخفاء بيقروا من إعدادات المستخدم */
+  function tileDefs() {
     var s = S();
     var pi = A.prayerInfo();
     var openTasks = s.tasks.filter(function (t) { return t.d === 'today' && !t.done; }).length;
     var adhkarCat = new Date().getHours() >= 16 ? 'المساء' : 'الصباح';
-    var w = s.wird, pagesLeft = Math.max(0, w.target - w.pages);
-    return '<div class="tiles">' +
-      tile('tasks', 'مهامي', openTasks ? 'المتبقّي: ' + A.arNum(openTasks) : 'أُنجزت جميع المهام', A.IC.icTasks, 'tint-teal') +
-      tile('prayer', 'مواقيت الصلاة', pi.next.n + ' ' + A.fmtT(pi.next.h), A.IC.icPrayer, 'tint-teal') +
-      tile('adhkar', 'أذكاري', 'أذكار ' + adhkarCat, A.IC.icAdhkar, 'tint-gold') +
-      tile('mushaf', 'المصحف', '٦٠٤ صفحة', A.IC.icMushaf, 'tint-teal') +
-      tile('tasbih', 'المسبحة', misbahaSub(), A.IC.icTasbih, 'tint-gold') +
-      tile('goals', 'أهدافي', A.arNum(s.goals.length) + ' أهداف', A.IC.icGoals, 'tint-gold') +
-      tile('habits', 'العادات', A.arNum(s.habits.length) + ' عادات', A.IC.icHabits, 'tint-gold') +
-      tile('english', 'الإنجليزية', 'كلمة اليوم', A.IC.icEnglish, 'tint-teal') +
-      tile('notes', 'المفكرة', A.arNum(s.notes.length) + ' تسجيلات', A.IC.icNotes, 'tint-teal') +
-      tile('board', 'لوحة المحتوى', A.arNum(s.board.length) + ' أفكار', A.IC.icBoard, 'tint-gold') +
-      tile('quran', 'ورد القرآن', A.arNum(w.pages) + ' من ' + A.arNum(w.target), A.IC.icWird, 'tint-teal') +
-      tile('library', 'المكتبة', A.arNum((s.books || []).length) + ' كتب', A.IC.icLibrary, 'tint-teal') +
-      tile('seerah', 'السيرة النبوية', (window.SEERAH && window.SEERAH.length) ? A.arNum(window.SEERAH.length) + ' فصل' : 'قسم جديد', A.IC.icSeerah, 'tint-gold') +
-      tile('expenses', 'المصروفات', A.arNum((s.expenses || []).length) + ' عملية', A.IC.icExpenses, 'tint-gold') +
-      tile('stats', 'الإحصاءات', A.t('انتظام الصلاة') + ' · ' + A.t('العادات'), A.IC.flame, 'tint-teal') +
-    '</div>';
+    var w = s.wird;
+    return [
+      { k: 'tasks', h: tile('tasks', 'مهامي', openTasks ? 'المتبقّي: ' + A.arNum(openTasks) : 'أُنجزت جميع المهام', A.IC.icTasks, 'tint-teal') },
+      { k: 'prayer', h: tile('prayer', 'مواقيت الصلاة', pi.next.n + ' ' + A.fmtT(pi.next.h), A.IC.icPrayer, 'tint-teal') },
+      { k: 'adhkar', h: tile('adhkar', 'أذكاري', 'أذكار ' + adhkarCat, A.IC.icAdhkar, 'tint-gold') },
+      { k: 'mushaf', h: tile('mushaf', 'المصحف', '٦٠٤ صفحة', A.IC.icMushaf, 'tint-teal') },
+      { k: 'tasbih', h: tile('tasbih', 'المسبحة', misbahaSub(), A.IC.icTasbih, 'tint-gold') },
+      { k: 'goals', h: tile('goals', 'أهدافي', A.arNum(s.goals.length) + ' أهداف', A.IC.icGoals, 'tint-gold') },
+      { k: 'habits', h: tile('habits', 'العادات', A.arNum(s.habits.length) + ' عادات', A.IC.icHabits, 'tint-gold') },
+      { k: 'english', h: tile('english', 'الإنجليزية', 'كلمة اليوم', A.IC.icEnglish, 'tint-teal') },
+      { k: 'notes', h: tile('notes', 'المفكرة', A.arNum(s.notes.length) + ' تسجيلات', A.IC.icNotes, 'tint-teal') },
+      { k: 'board', h: tile('board', 'لوحة المحتوى', A.arNum(s.board.length) + ' أفكار', A.IC.icBoard, 'tint-gold') },
+      { k: 'quran', h: tile('quran', 'ورد القرآن', A.arNum(w.pages) + ' من ' + A.arNum(w.target), A.IC.icWird, 'tint-teal') },
+      { k: 'library', h: tile('library', 'المكتبة', A.arNum((s.books || []).length) + ' كتب', A.IC.icLibrary, 'tint-teal') },
+      { k: 'seerah', h: tile('seerah', 'السيرة النبوية', (window.SEERAH && window.SEERAH.length) ? A.arNum(window.SEERAH.length) + ' فصل' : 'قسم جديد', A.IC.icSeerah, 'tint-gold') },
+      { k: 'expenses', h: tile('expenses', 'المصروفات', A.arNum((s.expenses || []).length) + ' عملية', A.IC.icExpenses, 'tint-gold') },
+      { k: 'stats', h: tile('stats', 'الإحصاءات', A.t('انتظام الصلاة') + ' · ' + A.t('العادات'), A.IC.flame, 'tint-teal') },
+      { k: 'asma', h: tile('asma', 'أسماء الله الحسنى', '٩٩ اسمًا', A.IC.icAdhkar, 'tint-gold') }
+    ];
   }
+
+  /* الترتيب: اللي المستخدم رتّبه الأول، وبعده الباقي بترتيب التعريف */
+  function homePrefs() {
+    var st = S();
+    if (!st.home || typeof st.home !== 'object') st.home = { hidden: [], order: [] };
+    if (!st.home.hidden) st.home.hidden = [];
+    if (!st.home.order) st.home.order = [];
+    return st.home;
+  }
+
+  /* أسماء المربعات للعرض في شاشة التخصيص */
+  App.homeTileDefs = function () {
+    return [
+      { k: 'tasks', label: 'مهامي' }, { k: 'prayer', label: 'مواقيت الصلاة' }, { k: 'adhkar', label: 'أذكاري' },
+      { k: 'mushaf', label: 'المصحف' }, { k: 'tasbih', label: 'المسبحة' }, { k: 'goals', label: 'أهدافي' },
+      { k: 'habits', label: 'العادات' }, { k: 'english', label: 'الإنجليزية' }, { k: 'notes', label: 'المفكرة' },
+      { k: 'board', label: 'لوحة المحتوى' }, { k: 'quran', label: 'ورد القرآن' }, { k: 'library', label: 'المكتبة' },
+      { k: 'seerah', label: 'السيرة النبوية' }, { k: 'expenses', label: 'المصروفات' }, { k: 'stats', label: 'الإحصاءات' },
+      { k: 'asma', label: 'أسماء الله الحسنى' }
+    ];
+  };
+
+  function tilesHTML() {
+    var p = homePrefs();
+    var defs = tileDefs();
+    var byKey = {};
+    defs.forEach(function (d) { byKey[d.k] = d; });
+    var ordered = [];
+    (p.order || []).forEach(function (k) { if (byKey[k]) { ordered.push(byKey[k]); delete byKey[k]; } });
+    defs.forEach(function (d) { if (byKey[d.k]) ordered.push(d); });
+    var out = ordered.filter(function (d) { return p.hidden.indexOf(d.k) < 0; });
+    if (!out.length) return '';
+    return '<div class="tiles">' + out.map(function (d) { return d.h; }).join('') + '</div>';
+  }
+
 
   function tasksCard() {
     var s = S();

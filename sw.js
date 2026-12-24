@@ -1,4 +1,4 @@
-const CACHE = 'atr-athar-v69';
+const CACHE = 'atr-athar-v70';
 const SHELL = [
   "./",
   "./app.js",
@@ -36,6 +36,7 @@ const SHELL = [
   "./data/prayer.js",
   "./data/quran.js",
   "./data/seerah.js",
+  "./data/asma.js",
   "./fonts.sha256",
   "./fonts/QuranText-Regular.ttf",
   "./fonts/Tajawal-Bold.ttf",
@@ -81,6 +82,7 @@ const SHELL = [
   "./p27-search.js",
   "./p28-stats.js",
   "./p29-share.js",
+  "./p30-asma.js",
   "./audio/adhan5.mp3",   /* الافتراضي — الباقي بيتكاش عند أول تشغيل */
   "./p5-mushaf.js",
   "./p6-tools.js",

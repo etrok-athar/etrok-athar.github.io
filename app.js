@@ -1563,7 +1563,7 @@
       tile('board', 'لوحة المحتوى', A.arNum(s.board.length) + ' أفكار', A.IC.icBoard, 'tint-gold') +
       tile('quran', 'ورد القرآن', A.arNum(w.pages) + ' من ' + A.arNum(w.target), A.IC.icWird, 'tint-teal') +
       tile('library', 'المكتبة', A.arNum((s.books || []).length) + ' كتب', A.IC.icLibrary, 'tint-teal') +
-      tile('seerah', 'السيرة', (window.SEERAH && window.SEERAH.length) ? A.arNum(window.SEERAH.length) + ' فصل' : 'قسم جديد', A.IC.icSeerah, 'tint-gold') +
+      tile('seerah', 'السيرة النبوية', (window.SEERAH && window.SEERAH.length) ? A.arNum(window.SEERAH.length) + ' فصل' : 'قسم جديد', A.IC.icSeerah, 'tint-gold') +
       tile('expenses', 'المصروفات', A.arNum((s.expenses || []).length) + ' عملية', A.IC.icExpenses, 'tint-gold') +
     '</div>';
   }
@@ -2117,7 +2117,7 @@
     var reps = rec.reps[idx] || 0;
     var isDone = rec.done.indexOf(idx) >= 0;
     var p = progress(c);
-    var catName = CATS.filter(function (x) { return x[0] === c; })[0][1];
+    var catName = catLabel(c);   /* الاسم بلغة الواجهة مش عربي ثابت */
 
     var chipH = '<div class="chips">' + CATS.map(function (x) {
       return '<button class="chip' + (c === x[0] ? ' on' : '') + '" onclick="App.adhkarCat(\'' + x[0] + '\')">' + catLabel(x[0]) + '</button>';
@@ -2138,13 +2138,13 @@
     for (var ai = 0; ai < all.length; ai++) { allDone += all[ai].done; allTotal += all[ai].total; }
     var ringPct = allTotal ? allDone / allTotal : 0;
 
-    var h = '<div class="hdr"><div><div class="sub">أذكار ' + catName + ' · أُنجز ' + A.arNum(p.done) + ' من ' + A.arNum(p.total) + '</div>' +
-      '<h1>أذكاري</h1></div><div class="round-btn">' + A.IC.beads + '</div></div>' +
+    var h = '<div class="hdr"><div><div class="sub">' + A.t('أذكار') + ' ' + catName + ' · ' + A.t('أُنجز') + ' ' + A.arNum(p.done) + ' ' + A.t('من') + ' ' + A.arNum(p.total) + '</div>' +
+      '<h1>' + A.t('أذكاري') + '</h1></div><div class="round-btn">' + A.IC.beads + '</div></div>' +
       '<div class="card" style="padding:13px 16px"><div style="display:flex;align-items:center;gap:14px">' +
         A.ring(ringPct, 62, 7, 'var(--alt-accent,#2A8C70)', 'var(--line)',
           '<div style="font-size:13px;font-weight:800;color:var(--teal)">' + A.arNum(Math.round(ringPct * 100)) + '%</div>').replace('class="ring"', 'class="ring" style="width:62px;height:62px"') +
-        '<div style="flex:1"><div style="font-size:14px;font-weight:800">ورد أذكار اليوم</div>' +
-        '<div class="muted" style="font-size:12px;margin-top:2px">أُنجز ' + A.arNum(allDone) + ' من ' + A.arNum(allTotal) + ' ذكرًا موزّعة على أربعة أوقات</div>' +
+        '<div style="flex:1"><div style="font-size:14px;font-weight:800">' + A.t('ورد أذكار اليوم') + '</div>' +
+        '<div class="muted" style="font-size:12px;margin-top:2px">' + A.t('أُنجز') + ' ' + A.arNum(allDone) + ' ' + A.t('من') + ' ' + A.arNum(allTotal) + ' ' + A.t('ذكرًا موزّعة على أربعة أوقات') + '</div>' +
         '<div style="display:flex;gap:6px;margin-top:6px">' + CATS.map(function (x, xi) {
           return '<span class="pill ' + (all[xi].done >= all[xi].total && all[xi].total ? 'p-low' : 'p-tag') + '">' + x[1] + ' ' +
             A.arNum(all[xi].done) + '/' + A.arNum(all[xi].total) + '</span>';
@@ -2152,14 +2152,14 @@
       '</div></div>' + chipH;
 
     h += '<div class="dhikr-card">' +
-      '<div class="dhikr-top"><span>الذكر ' + A.arNum(idx + 1) + ' من ' + A.arNum(items.length) + '</span>' +
-      '<span class="dhikr-num">' + (it.c > 1 ? 'يُقال ' + A.arNum(it.c) + ' مرات' : 'يُقال مرة') + '</span></div>' +
+      '<div class="dhikr-top"><span>' + A.t('الذكر') + ' ' + A.arNum(idx + 1) + ' ' + A.t('من') + ' ' + A.arNum(items.length) + '</span>' +
+      '<span class="dhikr-num">' + (it.c > 1 ? A.t('يُقال') + ' ' + A.arNum(it.c) + ' ' + A.t('مرات') : A.t('يُقال مرة')) + '</span></div>' +
       '<div class="dhikr-txt" onclick="App.adhkarRep()">' + A.esc(it.x) + '</div>' +
       (it.v ? '<div class="dhikr-v">' + A.esc(it.v) + '</div>' : '') +
       acts + '</div>';
 
     /* list of the category */
-    h += '<div class="card" style="padding:8px 16px"><div class="card-h" style="margin:10px 0 4px"><h3 style="font-size:15px">كل أذكار ' + catName + '</h3></div>';
+    h += '<div class="card" style="padding:8px 16px"><div class="card-h" style="margin:10px 0 4px"><h3 style="font-size:15px">' + A.t('كل الأذكار') + ' ' + catName + '</h3></div>';
     for (var i = 0; i < items.length; i++) {
       var dn = rec.done.indexOf(i) >= 0;
       h += '<div class="task" onclick="App.adhkarOpen(' + i + ')" style="cursor:pointer">' +

@@ -138,7 +138,7 @@
               '" onclick="App.setLang(\'' + L[0] + '\')">' + L[1] + '</button>';
           }).join('') +
         '</div>' +
-        '<div class="hint" style="margin-top:0">' + A.t('الترجمة للواجهة فقط — القرآن والأذكار والأدعية تفضل عربي.') + '</div>' +
+        '<div class="hint" style="margin-top:0">' + A.t('الترجمة للواجهة كلها. القرآن بيفضل عربي دايمًا، وكذلك نصوص الأذكار والأدعية الشرعية.') + '</div>' +
         '<div class="srow" style="border:0;padding-bottom:6px;margin-top:10px"><span>وضع الشاشة</span></div>' +
         seg([['auto', 'حسب النظام'], ['light', 'فاتح'], ['dark', 'داكن']], st.theme || 'auto', 'App.setTheme') +
         '<div class="hint">«حسب النظام» يتبع التطبيق مظهر النظام تلقائيًا.</div>' +

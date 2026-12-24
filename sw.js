@@ -1,4 +1,4 @@
-const CACHE = 'atr-athar-v53';
+const CACHE = 'atr-athar-v54';
 const SHELL = [
   "./",
   "./app.js",
@@ -13,6 +13,8 @@ const SHELL = [
   "./data/seerah-p3.js",
   "./data/seerah-p4.js",
   "./data/seerah-p5.js",
+  "./data/seerah-p7.js",
+  "./data/seerah-p8.js",
   "./data/i18n.js",
   "./data/hijri-uaq.js",
   "./data/tz.js",

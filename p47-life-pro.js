@@ -230,7 +230,9 @@
     h += '<div style="display:flex;align-items:center;justify-content:space-between;padding:2px 18px 8px">' +
       '<div><div style="font-size:17px;font-weight:800">' + T('أهداف العمر') + '</div>' +
       '<div class="muted" style="font-size:11.5px">' + T('اللي بتشتغل عليه سنين، مش أسبوع') + '</div></div>' +
-      '<button class="btn-line" style="padding:7px 12px;font-size:12px" data-act="addLifeGoal" data-arg="[]">+ ' + T('هدف عمر') + '</button></div>';
+      '<div style="display:flex;gap:6px">' +
+      '<button class="btn-line" style="padding:7px 10px;font-size:12px" data-act="goalSectionOpen" data-arg="[&quot;life&quot;]">' + T('القسم') + ' ›</button>' +
+      '<button class="btn-line" style="padding:7px 12px;font-size:12px" data-act="addLifeGoal" data-arg="[]">+ ' + T('هدف عمر') + '</button></div></div>';
     if (!life.length) {
       h += '<div class="card" style="text-align:center;padding:18px"><div class="muted" style="font-size:13px;line-height:1.9">' +
         T('لسه مفيش هدف عمر. اكتب الحاجة الكبيرة اللي نفسك توصلها، وقسّمها مراحل.') + '</div></div>';
@@ -244,7 +246,9 @@
       var key = order[o][0], arr = buckets[key];
       h += '<div style="display:flex;align-items:center;justify-content:space-between;padding:16px 18px 6px">' +
         '<div style="font-size:16px;font-weight:800">' + T(order[o][1]) + '</div>' +
-        '<span class="muted" style="font-size:12px">' + an(arr.length) + '</span></div>';
+        '<div style="display:flex;align-items:center;gap:8px">' +
+        '<span class="muted" style="font-size:12px">' + an(arr.length) + '</span>' +
+        '<button class="btn-line" style="padding:5px 10px;font-size:11.5px" data-act="goalSectionOpen" data-arg="' + A.esc(JSON.stringify([key])) + '">' + T('القسم') + ' ›</button></div></div>';
       if (!arr.length) {
         h += '<div class="card" style="padding:12px 16px"><div class="muted" style="font-size:12.5px">' +
           T('لا يوجد هدف في هذا التصنيف.') + '</div></div>';

@@ -2147,6 +2147,16 @@
   }
   A.dhikrI18n = dhikrI18n;
 
+  /* قاموس الواجهة الحالي: ملف ترجمة المحتوى بيدخل فيه من i18n.js، فالنص العربي
+     بيفتح بالمفتاح بتاعه. ده اللي بيخلّي كارت الذكر والقايمة يتترجموا بنفس
+     القاموس بالظبط. */
+  function trText(txt) {
+    var L = A.lang ? A.lang() : 'ar';
+    if (L === 'ar' || !txt) return '';
+    var d = (window.I18N || {})[L];
+    return (d && d[txt]) || '';
+  }
+
   function progress(c) {
     var s = S(), d = A.today();
     var rec = (s.adhkar[d] && s.adhkar[d][c]) || { done: [], reps: {} };
@@ -2199,12 +2209,15 @@
       '<div class="dhikr-top"><span>' + A.t('الذكر') + ' ' + A.arNum(idx + 1) + ' ' + A.t('من') + ' ' + A.arNum(items.length) + '</span>' +
       '<span class="dhikr-num">' + (it.c > 1 ? A.t('يُقال') + ' ' + A.arNum(it.c) + ' ' + A.t('مرات') : A.t('يُقال مرة')) + '</span></div>' +
       (function () {
-        var tr = dhikrI18n(c, idx) || {};
-        var tx = tr.x || it.x, tv = (tr.x ? (tr.v || '') : it.v);
-        var rtl = !tr.x;   /* النص العربي (آية أو ذكر بلا ترجمة) بيفضل من اليمين */
-        var keep = isQuranDhikr(c, idx) ? ' data-keep-ar="1"' : '';
-        return '<div class="dhikr-txt"' + keep + ' onclick="App.adhkarRep()"' + (rtl ? '' : ' dir="ltr" style="text-align:left"') + '>' + A.esc(tx) + '</div>' +
-          (tv ? '<div class="dhikr-v"' + keep + (rtl ? '' : ' dir="ltr" style="text-align:left"') + '>' + A.esc(tv) + '</div>' : '');
+        var quran = isQuranDhikr(c, idx);
+        var tr = quran ? null : dhikrI18n(c, idx);
+        var tx = quran ? it.x : ((tr && tr.x) || trText(it.x) || it.x);
+        var tv = quran ? it.v : ((tr && tr.v) || trText(it.v) || it.v);
+        var rtl = (tx === it.x);   /* النص العربي (آية أو ذكر بلا ترجمة) بيفضل من اليمين */
+        var keep = quran ? ' data-keep-ar="1"' : '';
+        var dir = rtl ? ' dir="rtl" style="text-align:right"' : ' dir="ltr" style="text-align:left"';
+        return '<div class="dhikr-txt"' + keep + ' onclick="App.adhkarRep()"' + dir + '>' + A.esc(tx) + '</div>' +
+          (tv ? '<div class="dhikr-v"' + keep + dir + '>' + A.esc(tv) + '</div>' : '');
       })() +
       acts + '</div>';
 
@@ -2215,10 +2228,12 @@
       h += '<div class="task" onclick="App.adhkarOpen(' + i + ')" style="cursor:pointer">' +
         '<div class="txt" style="font-size:13.5px;color:' + (dn ? '#B4BDB8' : '#17241F') + '">' +
         (function () {
-          var t2 = dhikrI18n(c, i);
-          var src = (t2 && t2.x) ? t2.x : items[i].x;
-          var keep = isQuranDhikr(c, i) ? ' data-keep-ar="1"' : '';
-          return '<span' + keep + '>' + A.esc(src.length > 62 ? src.slice(0, 62) + '…' : src) + '</span>';
+          var quran = isQuranDhikr(c, i);
+          var t2 = quran ? null : dhikrI18n(c, i);
+          var src = quran ? items[i].x : ((t2 && t2.x) || trText(items[i].x) || items[i].x);
+          var keep = quran ? ' data-keep-ar="1"' : '';
+          var dir = (src === items[i].x) ? ' dir="rtl"' : ' dir="ltr"';
+          return '<span' + keep + dir + '>' + A.esc(src.length > 62 ? src.slice(0, 62) + '…' : src) + '</span>';
         })() + '</div>' +
         '<div class="cb' + (dn ? ' on' : '') + '">' + A.IC.check + '</div></div>';
     }

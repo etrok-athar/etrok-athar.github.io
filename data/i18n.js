@@ -1324,7 +1324,15 @@ window.I18N['es'] = {
 (function () {
   var X = window.I18N_EXTRA;
   if (!X) return;
+  /* نصوص الآيات اللي تاسك التطبيق حاططها في I18N_NEVER مبيتدخلش القاموس أصلاً:
+     القرآن بيفضل عربي في كل اللغات، وحتى لو حد حط ترجمة ليها بالغلط مش هتظهر */
+  var NEVER = window.I18N_NEVER || [];
+  function never(k) {
+    for (var i = 0; i < NEVER.length; i++) if (NEVER[i] === k) return true;
+    return false;
+  }
   for (var k in X) {
+    if (never(k)) continue;
     var row = X[k] || {};
     for (var L in row) {
       if (!window.I18N[L]) window.I18N[L] = {};

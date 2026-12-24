@@ -96,7 +96,7 @@
       '<div class="st-lbl"><span>' + A.t('ورد اليوم') + '</span><b>' + A.arNum(pages) + ' / ' + A.arNum(target) + '</b></div>' +
       bar(pages, target, 'teal') +
       '<div class="st-lbl" style="margin-top:10px"><span>' + A.t('سلسلة الأيام') + '</span><b>' + A.arNum(w.streak || 0) + '</b></div>' +
-      '<div class="st-lbl" style="margin-top:10px"><span>' + A.t('الختمة') + '</span><b>' + A.arNum(kh.pages || 0) + ' / 604</b></div>' +
+      '<div class="st-lbl" style="margin-top:10px"><span>' + A.t('الختمة') + '</span><b>' + A.arNum(kh.pages || 0) + ' / ' + A.arNum(604) + '</b></div>' +
       bar(kh.pages || 0, 604, 'gold') + '</div>';
 
     /* المصروفات */

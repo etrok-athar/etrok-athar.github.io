@@ -57,7 +57,8 @@
     }).join('') + '</div>' +
       '<div id="tafsirBody" class="tafsir-body"><div class="muted">' + A.t('جارٍ تحميل التفسير…') + '</div></div>' +
       '<div class="hint" style="margin-top:8px">' + A.tf('المصدر: Quran.com — {x}', { x: A.t(SOURCES.filter(function (x) { return x.id === cur; })[0].name) }) + '</div>';
-    A.openSheet('<h3>' + A.esc((window.QURAN && window.QURAN.s && window.QURAN.s[s]) ? window.QURAN.s[s][0] : A.tf('سورة {n}', { n: A.arNum(s + 1) })) + ' · ' + A.tf('آية {n}', { n: A.arNum(a + 1) }) + '</h3>' + body);
+    A.openSheet('<h3>' + A.esc((window.QURAN && window.QURAN.s && window.QURAN.s[s]) ? A.normName(window.QURAN.s[s][0]) : A.tf('سورة {n}', { n: A.arNum(s + 1) })) + ' · ' + A.tf('آية {n}', { n: A.arNum(a + 1) }) + '</h3>' + body,
+      function () { App.tafsirSheet(s, a, cur); });
     paint(s, a, cur);
   };
 

@@ -242,7 +242,7 @@
     var st = jStore();
     if (!st[day]) st[day] = { html: '', text: '', tags: [] };
     st[day].mood = (st[day].mood === m) ? '' : m;
-    A.save(); App.screens.journal();
+    A.save(); A.render();   /* رسم الصفحة من جديد: التعليم على الزر جاي من الحالة */
   };
   App.journalTags = function (v) {
     var st = jStore();

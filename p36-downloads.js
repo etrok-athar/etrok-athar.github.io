@@ -92,7 +92,7 @@
     App.dlWeb.list(rec).then(function (have) {
       var rows = all.map(function (s) {
         var on = have.indexOf(s) >= 0;
-        return '<div class="srow"><span>' + A.esc((window.QURAN && window.QURAN.s && window.QURAN.s[s]) ? window.QURAN.s[s][0] : A.tf('سورة {n}', { n: A.arNum(s + 1) })) + '</span>' +
+        return '<div class="srow"><span>' + A.esc((window.QURAN && window.QURAN.s && window.QURAN.s[s]) ? A.normName(window.QURAN.s[s][0]) : A.tf('سورة {n}', { n: A.arNum(s + 1) })) + '</span>' +
           (on ? '<b style="color:var(--teal);font-size:12.5px">' + A.t('محفوظة') + '</b>'
               : '<button class="btn-line" style="padding:6px 10px;font-size:12px" data-act="dlWebOne" data-arg="[' + s + ']">تنزيل</button>') +
           '</div>';

@@ -72,9 +72,9 @@
       '<div class="hdr"><div><div class="sub">' + A.arNum(all.length) + ' كتاب · أقرأ الآن ' + A.arNum(reading) + ' · أُنجز ' + A.arNum(done) + '</div><h1>المكتبة</h1></div>' +
       '<div class="round-btn">' + A.IC.book + '</div></div>' +
       (all.length ? '<div class="card" style="padding:14px 16px;display:flex;gap:14px;justify-content:space-between;text-align:center">' +
-        '<div style="flex:1"><div style="font-size:23px;font-weight:800;color:var(--teal)">' + reading + '</div><div class="muted" style="font-size:11.5px">أقرأها الآن</div></div>' +
-        '<div style="flex:1"><div style="font-size:23px;font-weight:800;color:var(--gold-d)">' + done + '</div><div class="muted" style="font-size:11.5px">أتممت قراءتها</div></div>' +
-        '<div style="flex:1"><div style="font-size:23px;font-weight:800">' + quotes + '</div><div class="muted" style="font-size:11.5px">اقتباس</div></div>' +
+        '<div style="flex:1"><div style="font-size:23px;font-weight:800;color:var(--teal)">' + A.arNum(reading) + '</div><div class="muted" style="font-size:11.5px">أقرأها الآن</div></div>' +
+        '<div style="flex:1"><div style="font-size:23px;font-weight:800;color:var(--gold-d)">' + A.arNum(done) + '</div><div class="muted" style="font-size:11.5px">أتممت قراءتها</div></div>' +
+        '<div style="flex:1"><div style="font-size:23px;font-weight:800">' + A.arNum(quotes) + '</div><div class="muted" style="font-size:11.5px">اقتباس</div></div>' +
       '</div>' : '') +
       chips + body + '<div style="height:14px"></div>';
   };

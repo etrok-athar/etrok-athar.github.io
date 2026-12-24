@@ -139,12 +139,12 @@
       h += '<div class="card"><div class="card-h" style="margin-bottom:8px">' +
         '<h3 style="font-size:15.5px">' + A.esc(hb.t) + '</h3>' +
         '<button class="pill p-low" data-act="habitLog" data-arg="' + App._.esc(JSON.stringify([i])) + '">' + A.t('السجل') + '</button>' +
-        '<span class="pill p-low">' + streak(hb) + ' ' + A.t('يوم متتابع') + '</span></div>' +
+        '<span class="pill p-low">' + A.arNum(streak(hb)) + ' ' + A.t('يوم متتابع') + '</span></div>' +
         body +
         '<div class="hgrid">' + cells + '</div>' +
         '<div class="hstrip" title="آخر ٣٠ يوم">' + strip + '</div>' +
-        '<div class="hstats"><span>أطول سلسلة <b>' + bestStreak(hb) + '</b></span>' +
-        '<span>هذا الشهر <b dir="ltr">' + monthPct(hb) + '%</b></span>' +
+        '<div class="hstats"><span>أطول سلسلة <b>' + A.arNum(bestStreak(hb)) + '</b></span>' +
+        '<span>هذا الشهر <b dir="ltr">' + A.arNum(monthPct(hb)) + '٪</b></span>' +
         '<button class="btn-line mini" data-act="habitDelete" data-arg="' + App._.esc(JSON.stringify([i])) + '">حذف</button></div>' +
         '</div>';
     }

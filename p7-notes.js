@@ -259,7 +259,7 @@
 
   function monthLabel() {
     var d = new Date();
-    return AR_MONTHS_SAFE(d.getMonth()) + ' ' + d.getFullYear();
+    return AR_MONTHS_SAFE(d.getMonth()) + ' ' + A.arNum(d.getFullYear());
   }
   function AR_MONTHS_SAFE(i) {
     return ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'][i];

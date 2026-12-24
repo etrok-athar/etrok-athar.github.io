@@ -60,5 +60,65 @@ window.I18N_EXTRA = window.I18N_EXTRA || {};
   "tr": "Listedeki ilerlemenizi izlemek için öğrendiğiniz kelimeleri işaretleyin.",
   "it": "Segna le parole che hai imparato per seguire i tuoi progressi nella lista.",
   "es": "Marca las palabras que has aprendido para seguir tu progreso en la lista."
+ },
+ "«حسب النظام» يتبع التطبيق مظهر النظام تلقائيًا.": {
+  "en": "\"System\" makes the app follow your system appearance automatically.",
+  "tr": "“Sistem” seçeneğinde uygulama sistem görünümünü otomatik izler.",
+  "it": "Con «Sistema» l'app segue automaticamente l'aspetto del sistema.",
+  "es": "Con «Sistema» la app sigue automáticamente la apariencia del sistema."
+ },
+ "لو تعذّر تحديد الموقع تفضل المواقيت محسوبة من المدينة المختارة تحت.": {
+  "en": "If your location can't be determined, times are still calculated from the city chosen below.",
+  "tr": "Konum belirlenemezse vakitler yine aşağıda seçilen şehre göre hesaplanır.",
+  "it": "Se la posizione non è disponibile, gli orari vengono comunque calcolati dalla città scelta qui sotto.",
+  "es": "Si no se puede determinar tu ubicación, los horarios se calculan igualmente con la ciudad elegida abajo."
+ },
+ "يوقف هذا المفتاح الأذان لجميع الصلوات. يمكنك إيقافه لصلاة معيّنة من الخيارات أدناه.": {
+  "en": "This switch mutes the adhan for all prayers. You can turn it off for a single prayer in the options below.",
+  "tr": "Bu anahtar ezanı tüm namazlar için kapatır. Aşağıdaki seçeneklerden tek bir namaz için kapatabilirsiniz.",
+  "it": "Questo interruttore disattiva l'adhan per tutte le preghiere. Puoi disattivarlo per una singola preghiera nelle opzioni qui sotto.",
+  "es": "Este interruptor silencia el adhan para todas las oraciones. Puedes desactivarlo para una oración concreta en las opciones de abajo."
+ },
+ "إعدادات القراءة نفسها موجودة جوّه المصحف كمان، من الترس اللي في شريط القارئ.": {
+  "en": "The same reading settings are also inside the Quran, from the gear in the reader bar.",
+  "tr": "Aynı okuma ayarları Kur'an ekranında da var; okuyucu çubuğundaki dişli simgesinden.",
+  "it": "Le stesse impostazioni di lettura sono anche dentro il Corano, dall'ingranaggio nella barra del lettore.",
+  "es": "Los mismos ajustes de lectura están también dentro del Corán, desde el engranaje de la barra del lector."
+ },
+ "نص المصحف متاح من دون إنترنت. تتطلب التلاوات غير المحفوظة اتصالًا بالإنترنت.": {
+  "en": "The Quran text works offline. Recitations you haven't saved need an internet connection.",
+  "tr": "Kur'an metni çevrimdışı çalışır. Kaydedilmemiş tilavetler internet bağlantısı gerektirir.",
+  "it": "Il testo del Corano funziona offline. Le recitazioni non salvate richiedono una connessione.",
+  "es": "El texto del Corán funciona sin conexión. Las recitaciones no guardadas necesitan internet."
+ },
+ "نسخة احتياطية بالنص": {
+  "en": "Text backup",
+  "tr": "Metin yedeği",
+  "it": "Backup testuale",
+  "es": "Copia de seguridad en texto"
+ },
+ "نص واحد بيشيل كل بياناتك. انسخه واحفظه في مكان آمن، وارجع ألزقه في أي وقت — ونفس النص بيشتغل في التطبيق والعكس.": {
+  "en": "One text holds all your data. Copy it and keep it somewhere safe, and paste it back whenever you like — the same text works in the app and back.",
+  "tr": "Tüm verileriniz tek bir metinde. Kopyalayıp güvenli bir yerde saklayın, istediğiniz zaman geri yapıştırın — aynı metin uygulamada da çalışır.",
+  "it": "Un solo testo contiene tutti i tuoi dati. Copialo e conservalo in un posto sicuro, e incollalo quando vuoi: lo stesso testo funziona nell'app e viceversa.",
+  "es": "Un solo texto contiene todos tus datos. Cópialo y guárdalo en un lugar seguro, y pégalo cuando quieras: el mismo texto funciona en la app y al revés."
+ },
+ "تشمل النسخة جميع المهام والأهداف والأذكار والمكتبة والمصروفات والإعدادات.": {
+  "en": "The backup includes all tasks, goals, adhkar, library, expenses and settings.",
+  "tr": "Yedek; tüm görevleri, hedefleri, zikirleri, kütüphaneyi, harcamaları ve ayarları içerir.",
+  "it": "Il backup include tutte le attività, gli obiettivi, gli adhkar, la biblioteca, le spese e le impostazioni.",
+  "es": "La copia incluye todas las tareas, metas, adhkar, biblioteca, gastos y ajustes."
+ },
+ "تُحفظ بياناتك على جهازك من دون حساب أو تتبّع. الأذكار من حصن المسلم، وتُحسب المواقيت على جهازك.": {
+  "en": "Your data is saved on your device, with no account and no tracking. Adhkar are from Hisn al-Muslim, and prayer times are calculated on your device.",
+  "tr": "Verileriniz cihazınızda saklanır; hesap yok, takip yok. Zikirler Hisnü'l-Müslim'den, vakitler cihazınızda hesaplanır.",
+  "it": "I tuoi dati restano sul dispositivo, senza account e senza tracciamento. Gli adhkar sono da Hisn al-Muslim e gli orari sono calcolati sul dispositivo.",
+  "es": "Tus datos se guardan en tu dispositivo, sin cuenta ni seguimiento. Los adhkar son de Hisn al-Muslim y los horarios se calculan en tu dispositivo."
+ },
+ "ورد قليل دائم خير من ورد كثير منقطع. تكفي صفحة يوميًا، وقد قال النبي ﷺ قال: «أحب الأعمال إلى الله أدومها وإن قل».": {
+  "en": "A small, steady wird is better than a large one you break. One page a day is enough — the Prophet ﷺ said: “The deeds most beloved to Allah are the most consistent, even if few.”",
+  "tr": "Az ama sürekli bir vird, kesilen çok virdden hayırlıdır. Günde bir sayfa yeter — Peygamber ﷺ şöyle buyurdu: “Allah katında amellerin en sevimlisi, az da olsa en devamlı olanıdır.”",
+  "it": "Un wird piccolo e costante è meglio di uno grande e interrotto. Basta una pagina al giorno — il Profeta ﷺ disse: «Le opere più care ad Allah sono le più costanti, anche se poche».",
+  "es": "Un wird pequeño y constante es mejor que uno grande que se corta. Basta una página al día — el Profeta ﷺ dijo: «Las obras más queridas por Allah son las más constantes, aunque sean pocas»."
  }
 });

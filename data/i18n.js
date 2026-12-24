@@ -5,6 +5,16 @@ window.I18N_LANGS = [
 ];
 window.I18N = {};
 window.I18N['en'] = {
+  "الإمارات": "UAE",
+  "قطر": "Qatar",
+  "الكويت": "Kuwait",
+  "تركيا": "Türkiye",
+  "نظام 24 ساعة": "24-hour clock",
+  "أحمد خوجة": "Ahmed Khoja",
+  "صغير": "Small",
+  "طبيعي": "Normal",
+  "كبير": "Large",
+  "كبير جدًا": "Extra large",
   "أذكار الصباح": "Morning adhkar",
   "مهام اليوم": "Today's tasks",
   "لا توجد مهام اليوم.": "No tasks today.",
@@ -386,6 +396,16 @@ window.I18N['en'] = {
   "ملخصات توضيحية مكتوبة بأسلوبنا، مش منقولة حرفيًا من المصادر تحت.": "Explanatory summaries in our own words, not quoted verbatim from the sources below."
 };
 window.I18N['tr'] = {
+  "الإمارات": "BAE",
+  "قطر": "Katar",
+  "الكويت": "Kuveyt",
+  "تركيا": "Türkiye",
+  "نظام 24 ساعة": "24 saat biçimi",
+  "أحمد خوجة": "Ahmed Khoja",
+  "صغير": "Küçük",
+  "طبيعي": "Normal",
+  "كبير": "Büyük",
+  "كبير جدًا": "Çok büyük",
   "أذكار الصباح": "Sabah zikirleri",
   "مهام اليوم": "Bugünün görevleri",
   "لا توجد مهام اليوم.": "Bugün görev yok.",
@@ -755,6 +775,16 @@ window.I18N['tr'] = {
   "ملخصات توضيحية مكتوبة بأسلوبنا، مش منقولة حرفيًا من المصادر تحت.": "Aşağıdaki kaynaklardan birebir alınmamış, kendi ifademizle açıklayıcı özetler."
 };
 window.I18N['it'] = {
+  "الإمارات": "EAU",
+  "قطر": "Qatar",
+  "الكويت": "Kuwait",
+  "تركيا": "Turchia",
+  "نظام 24 ساعة": "Formato 24 ore",
+  "أحمد خوجة": "Ahmed Khoja",
+  "صغير": "Piccolo",
+  "طبيعي": "Normale",
+  "كبير": "Grande",
+  "كبير جدًا": "Molto grande",
   "أذكار الصباح": "Adhkar del mattino",
   "مهام اليوم": "Attività di oggi",
   "لا توجد مهام اليوم.": "Nessuna attività oggi.",
@@ -1124,6 +1154,16 @@ window.I18N['it'] = {
   "ملخصات توضيحية مكتوبة بأسلوبنا، مش منقولة حرفيًا من المصادر تحت.": "Riassunti esplicativi con parole nostre, non citati alla lettera dalle fonti sotto."
 };
 window.I18N['es'] = {
+  "الإمارات": "EAU",
+  "قطر": "Catar",
+  "الكويت": "Kuwait",
+  "تركيا": "Turquía",
+  "نظام 24 ساعة": "Formato de 24 horas",
+  "أحمد خوجة": "Ahmed Khoja",
+  "صغير": "Pequeño",
+  "طبيعي": "Normal",
+  "كبير": "Grande",
+  "كبير جدًا": "Muy grande",
   "أذكار الصباح": "Adhkar de la mañana",
   "مهام اليوم": "Tareas de hoy",
   "لا توجد مهام اليوم.": "No hay tareas hoy.",

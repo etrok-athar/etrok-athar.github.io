@@ -1292,7 +1292,7 @@
   }
   /* كلمات بتتكرر ورا الأرقام (وحدات وأيام وشهور) — بتترجم لوحدها */
   var LTR_WORDS = {
-    en: { 'تسجيلات': 'recordings', 'أهداف': 'goals', 'صفحتين': 'pages', 'متتابع': 'streak', 'فصل': 'chapters', 'أفكار': 'ideas', 'عادات': 'habits', 'عملية': 'entries',
+    en: { 'دقيقة': 'minutes', 'دقائق': 'minutes', 'تسجيلات': 'recordings', 'أهداف': 'goals', 'صفحتين': 'pages', 'متتابع': 'streak', 'فصل': 'chapters', 'أفكار': 'ideas', 'عادات': 'habits', 'عملية': 'entries',
       'كتب': 'books', 'كتاب': 'book', 'صفحة': 'pages', 'صفحتان': 'pages', 'يوم': 'days', 'أيام': 'days',
       'كلمة': 'words', 'ذكر': 'dhikr', 'دعاء': 'duas', 'ملاحظة': 'notes', 'اقتباس': 'quotes', 'فكرة': 'ideas',
       'مهمة': 'tasks', 'مهام': 'tasks', 'آية': 'verses', 'هدف': 'goals', 'هدفًا': 'goals', 'جلسة': 'sessions',
@@ -1301,7 +1301,7 @@
       'يناير': 'January', 'فبراير': 'February', 'مارس': 'March', 'أبريل': 'April', 'مايو': 'May', 'يونيو': 'June',
       'يوليو': 'July', 'أغسطس': 'August', 'سبتمبر': 'September', 'أكتوبر': 'October', 'نوفمبر': 'November', 'ديسمبر': 'December',
       'أكل': 'Food', 'طعام': 'Food', 'تنقّل': 'Transport', 'مشوار': 'Trip', 'فطار': 'Breakfast' },
-    tr: { 'تسجيلات': 'kayıt', 'أهداف': 'hedef', 'صفحتين': 'sayfa', 'متتابع': 'seri', 'فصل': 'bölüm', 'أفكار': 'fikir', 'عادات': 'alışkanlık', 'عملية': 'işlem',
+    tr: { 'دقيقة': 'dakika', 'دقائق': 'dakika', 'تسجيلات': 'kayıt', 'أهداف': 'hedef', 'صفحتين': 'sayfa', 'متتابع': 'seri', 'فصل': 'bölüm', 'أفكار': 'fikir', 'عادات': 'alışkanlık', 'عملية': 'işlem',
       'كتب': 'kitap', 'كتاب': 'kitap', 'صفحة': 'sayfa', 'صفحتان': 'sayfa', 'يوم': 'gün', 'أيام': 'gün',
       'كلمة': 'kelime', 'ذكر': 'zikir', 'دعاء': 'dua', 'ملاحظة': 'not', 'اقتباس': 'alıntı', 'فكرة': 'fikir',
       'مهمة': 'görev', 'مهام': 'görev', 'آية': 'ayet', 'هدف': 'hedef', 'هدفًا': 'hedef', 'جلسة': 'oturum',
@@ -1310,7 +1310,7 @@
       'يناير': 'Ocak', 'فبراير': 'Şubat', 'مارس': 'Mart', 'أبريل': 'Nisan', 'مايو': 'Mayıs', 'يونيو': 'Haziran',
       'يوليو': 'Temmuz', 'أغسطس': 'Ağustos', 'سبتمبر': 'Eylül', 'أكتوبر': 'Ekim', 'نوفمبر': 'Kasım', 'ديسمبر': 'Aralık',
       'أكل': 'Yemek', 'طعام': 'Yemek', 'تنقّل': 'Ulaşım', 'مشوار': 'Yol', 'فطار': 'Kahvaltı' },
-    it: { 'تسجيلات': 'registrazioni', 'أهداف': 'obiettivi', 'صفحتين': 'pagine', 'متتابع': 'serie', 'فصل': 'capitoli', 'أفكار': 'idee', 'عادات': 'abitudini', 'عملية': 'voci',
+    it: { 'دقيقة': 'minuti', 'دقائق': 'minuti', 'تسجيلات': 'registrazioni', 'أهداف': 'obiettivi', 'صفحتين': 'pagine', 'متتابع': 'serie', 'فصل': 'capitoli', 'أفكار': 'idee', 'عادات': 'abitudini', 'عملية': 'voci',
       'كتب': 'libri', 'كتاب': 'libro', 'صفحة': 'pagine', 'صفحتان': 'pagine', 'يوم': 'giorni', 'أيام': 'giorni',
       'كلمة': 'parole', 'ذكر': 'dhikr', 'دعاء': 'duʿāʾ', 'ملاحظة': 'note', 'اقتباس': 'citazioni', 'فكرة': 'idee',
       'مهمة': 'attività', 'مهام': 'attività', 'آية': 'versetti', 'هدف': 'obiettivi', 'هدفًا': 'obiettivi', 'جلسة': 'sessioni',
@@ -1319,7 +1319,7 @@
       'يناير': 'gennaio', 'فبراير': 'febbraio', 'مارس': 'marzo', 'أبريل': 'aprile', 'مايو': 'maggio', 'يونيو': 'giugno',
       'يوليو': 'luglio', 'أغسطس': 'agosto', 'سبتمبر': 'settembre', 'أكتوبر': 'ottobre', 'نوفمبر': 'novembre', 'ديسمبر': 'dicembre',
       'أكل': 'Cibo', 'طعام': 'Cibo', 'تنقّل': 'Trasporti', 'مشوار': 'Spostamento', 'فطار': 'Colazione' },
-    es: { 'تسجيلات': 'grabaciones', 'أهداف': 'metas', 'صفحتين': 'páginas', 'متتابع': 'racha', 'فصل': 'capítulos', 'أفكار': 'ideas', 'عادات': 'hábitos', 'عملية': 'movimientos',
+    es: { 'دقيقة': 'minutos', 'دقائق': 'minutos', 'تسجيلات': 'grabaciones', 'أهداف': 'metas', 'صفحتين': 'páginas', 'متتابع': 'racha', 'فصل': 'capítulos', 'أفكار': 'ideas', 'عادات': 'hábitos', 'عملية': 'movimientos',
       'كتب': 'libros', 'كتاب': 'libro', 'صفحة': 'páginas', 'صفحتان': 'páginas', 'يوم': 'días', 'أيام': 'días',
       'كلمة': 'palabras', 'ذكر': 'dhikr', 'دعاء': 'duas', 'ملاحظة': 'notas', 'اقتباس': 'citas', 'فكرة': 'ideas',
       'مهمة': 'tareas', 'مهام': 'tareas', 'آية': 'versos', 'هدف': 'metas', 'هدفًا': 'metas', 'جلسة': 'sesiones',
@@ -1346,7 +1346,9 @@
       [/^كلمة كل يوم · (.+)$/, 'Word of the day · $1'],
       [/^معنى «(.+)» ما[?؟]$/, 'What does “$1” mean?'],
       [/^(\d+) صفحة$/, '$1 pages'],
-      [/^(\d+) فصل$/, '$1 chapters']
+      [/^(\d+) فصل$/, '$1 chapters'],
+      [/^عاصمة بلدي \(تلقائي\) — (.+) · (.+)$/, 'Capital of my country (automatic) — $1 · $2'],
+      [/^آخر نسخة النهاردة (\d+:\d+) · (\d+) كيلوبايت$/, 'Last backup today $1 · $2 KB'],
     ],
     tr: [[/^باقي (\d+) من (\d+)$/, '$1 / $2 kaldı'], [/^فاضل صفحتين من (\d+)$/, '$1 sayfa kaldı'], [/^المتبقّ?ي: (\d+)$/, '$1 kaldı'], [/^(\d+) من (\d+)$/, '$1 / $2'], [/^الجزء (\d+)$/, 'Cüz $1'],
       [/^(\d+) عادات? · آخر (\d+) يوم (\d+)%$/, '$1 alışkanlık · son $2 gün $3%'],
@@ -1361,6 +1363,10 @@
       [/^معنى «(.+)» ما[?؟]$/, '“$1” ne demek?'],
       [/^(\d+) صفحة$/, '$1 sayfa'],
       [/^(\d+) فصل$/, '$1 bölüm'],
+      [/^عاصمة بلدي \(تلقائي\) — (.+) · (.+)$/, 'Ülkem başkenti (otomatik) — $1 · $2'],
+
+      [/^آخر نسخة النهاردة (\d+:\d+) · (\d+) كيلوبايت$/, 'Bugün son yedek $1 · $2 KB'],
+
       [/^(\d+) ملاحظة · على جهازك فقط$/, '$1 not · yalnızca cihazınızda'],
 
       [/^(.+) · متتابع (\d+) يوم$/, '$1 · $2 günlük seri'],
@@ -1378,6 +1384,10 @@
       [/^معنى «(.+)» ما[?؟]$/, 'Cosa significa “$1”?'],
       [/^(\d+) صفحة$/, '$1 pagine'],
       [/^(\d+) فصل$/, '$1 capitoli'],
+      [/^عاصمة بلدي \(تلقائي\) — (.+) · (.+)$/, 'Capitale del mio paese (automatico) — $1 · $2'],
+
+      [/^آخر نسخة النهاردة (\d+:\d+) · (\d+) كيلوبايت$/, 'Ultimo backup oggi $1 · $2 KB'],
+
       [/^(\d+) ملاحظة · على جهازك فقط$/, '$1 note · solo sul tuo dispositivo'],
 
       [/^(.+) · متتابع (\d+) يوم$/, '$1 · serie di $2 giorni'],
@@ -1395,6 +1405,10 @@
       [/^معنى «(.+)» ما[?؟]$/, '¿Qué significa “$1”?'],
       [/^(\d+) صفحة$/, '$1 páginas'],
       [/^(\d+) فصل$/, '$1 capítulos'],
+      [/^عاصمة بلدي \(تلقائي\) — (.+) · (.+)$/, 'Capital de mi país (automático) — $1 · $2'],
+
+      [/^آخر نسخة النهاردة (\d+:\d+) · (\d+) كيلوبايت$/, 'Última copia hoy $1 · $2 KB'],
+
       [/^(\d+) ملاحظة · على جهازك فقط$/, '$1 notas · solo en tu dispositivo'],
 
       [/^(.+) · متتابع (\d+) يوم$/, '$1 · racha de $2 días'],

@@ -176,6 +176,16 @@
         '<span class="v">' + (isNext ? '<span class="badge-now">التالية</span>' : '') + A.fmtT(p.h) +
           (isFard ? '<button class="pcheck' + (done ? ' on' : '') + '" onclick="App.prayerMark(\'' + p.k + '\')">✓</button>' : '') +
         '</span></div>';
+      /* الضحى نافذة بعد الشروق بربع ساعة، مش وقت الشروق نفسه: بنعرض
+         الشروق بتوقيته والضحى بتوقيتها، زي التطبيق بالظبط */
+      if (p.k === 'sunrise') {
+        var duh = A.duhaWindow ? A.duhaWindow(new Date(), A.timesFor(new Date())) : null;
+        if (duh) {
+          rows += '<div class="prow">' +
+            '<span class="n">' + A.IC.sun + A.t('الضحى') + '</span>' +
+            '<span class="v">' + A.fmtT(duh.startH) + '</span></div>';
+        }
+      }
     }
     var q = A.qiblaDeg();
     var dirs = ['شمال', 'شمال شرقي', 'شرق', 'جنوب شرقي', 'جنوب', 'جنوب غربي', 'غرب', 'شمال غربي'];

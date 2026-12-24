@@ -100,7 +100,16 @@
     var c = String(code || 'EG').toLowerCase().replace(/[^a-z]/g, '');
     return '<img class="cflag' + (cls ? ' ' + cls : '') + '" src="img/flags/' + c + '.png" alt="" loading="lazy">';
   };
+  /* اسم البلد بلغة الواجهة: المتصفح نفسه عنده أسماء الدول الرسمية بكل لغة
+     (Intl.DisplayNames)، فمفيش داعي نكتب ٢٤٨ اسم بأيدينا. العربي من جدولنا. */
   A.countryLabel = function (code) {
+    var L = A.lang ? A.lang() : 'ar';
+    if (L && L !== 'ar') {
+      try {
+        var n = new Intl.DisplayNames([L], { type: 'region' }).of(String(code || '').toUpperCase());
+        if (n && n !== String(code).toUpperCase()) return n;
+      } catch (e) {}
+    }
     return A.countryName(code) || '';
   };
   /* خانة البلد: صورة العلم + الاسم، والقيمة الحقيقية في input مخفي علشان

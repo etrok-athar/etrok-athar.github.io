@@ -10,7 +10,10 @@
   function autoCityLabel() {
     var cap = window.App && window.App._ && window.App._.capitalCity
       ? window.App._.capitalCity(window.App._.profileCountry()) : null;
-    return 'عاصمة بلدي (تلقائي)' + (cap ? ' — ' + cap.n : '');
+    /* اسم المدينة بلغة الواجهة: A.city() بيرجّع الاسم المناسب للغة (وعاصمة
+       البلد بالإنجليزي «Egypt · capital») */
+    var shown = cap ? (A.city ? A.city().n : cap.n) : '';
+    return 'عاصمة بلدي (تلقائي)' + (shown ? ' — ' + shown : '');
   }
   /* ضبط التاريخ الهجري يدوي: الإزاحة محفوظة في الإعدادات وبتتطبّق في A.hijri */
   function hijriShiftNow() {

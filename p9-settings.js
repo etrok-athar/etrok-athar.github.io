@@ -54,7 +54,7 @@
     var selected = App.paletteId();
     return '<div class="palette-choices" role="group" aria-label="ألوان الواجهة">' + PALETTES.map(function (p) {
       var on = p[0] === selected;
-      return '<button type="button" class="palette-choice' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-palette-choice="' + p[0] + '" onclick="App.selectPalette(this)">' +
+      return '<button type="button" class="palette-choice' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-palette-choice="' + p[0] + '" data-act="palette" data-arg="' + p[0] + '">' +
         '<span class="palette-swatch" aria-hidden="true"><i style="background:' + p[2] + '"></i><i style="background:' + p[3] + '"></i></span>' +
         '<span class="palette-name">' + p[1] + '</span><span class="palette-check" aria-hidden="true">' + (on ? '✓' : '') + '</span></button>';
     }).join('') + '</div>';
@@ -235,6 +235,10 @@
   };
 
   /* ---------- setters ---------- */
+  if (App.action) App.action('palette', function (id) {
+    var btn = document.querySelector('[data-act="palette"][data-arg="' + id + '"]');
+    if (btn) App.selectPalette(btn);
+  });
   App.selectPalette = function (button) {
     var v = button && button.getAttribute('data-palette-choice');
     if (!PALETTES.some(function (p) { return p[0] === v; })) return;

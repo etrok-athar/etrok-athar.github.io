@@ -1034,6 +1034,21 @@
 
   var sheetOpen = false, sheetAt = 0;
   var sheetReturn = null;
+  /* ---------- أفعال مفوّضة ----------
+     بدل onclick مضمّن في كل زر، الزر بيحمل data-act و data-arg، ومستمع واحد
+     على مستوى الصفحة بينفّذ الفعل من جدول. ده بيمنع تنفيذ نص من HTML
+     ككود، وبيخلي إعادة الرسم ما تفقدش الأفعال. */
+  var ACTIONS = {};
+  App.action = function (name, fn) { ACTIONS[name] = fn; };
+  document.addEventListener('click', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el) return;
+    var fn = ACTIONS[el.getAttribute('data-act')];
+    if (!fn) return;
+    e.preventDefault();
+    try { fn(el.getAttribute('data-arg'), el, e); } catch (err) {}
+  });
+
   function openSheet(html) {
     var sheet = document.getElementById('sheet');
     sheet.innerHTML = html;
@@ -1137,6 +1152,7 @@
     }
     rememberScroll();
     current = name;
+    try { if (App.UIS) App.UIS.screen = name; } catch (e) {}
     var secs = document.querySelectorAll('.screen');
     for (var i = 0; i < secs.length; i++) secs[i].classList.remove('on');
     var el = document.getElementById('s-' + name);
@@ -1174,7 +1190,7 @@
     document.getElementById('fab').style.display = (name === 'tasks' || name === 'goals' || name === 'habits' || name === 'board' || name === 'library' || name === 'expenses') ? 'flex' : 'none';
     renderNav();
     try { translateDom(); } catch (e) {}
-    if (scrollMem[name]) restoreScroll(); else window.scrollTo(0, 0);
+    if (uiScroll()[name]) restoreScroll(); else window.scrollTo(0, 0);
     /* a toast belongs to the screen that raised it: never let it float over the
        next screen (it sat on top of the ترتيل note when the home hint was still up) */
     var _t = document.getElementById('toast');
@@ -1298,12 +1314,17 @@
   App.a11yPass = a11yPass;
 
   /* مكان التمرير لكل شاشة: الرجوع من شاشة لشاشة ما يرميش المستخدم فوق */
-  var scrollMem = {};
+  /* مكان التمرير جزء من حالة الواجهة المؤقتة (App.UIS) مش من بيانات المستخدم */
+  function uiScroll() {
+    if (!App.UIS) App.UIS = { scroll: {} };
+    if (!App.UIS.scroll) App.UIS.scroll = {};
+    return App.UIS.scroll;
+  }
   function rememberScroll() {
-    try { scrollMem[current] = window.scrollY || 0; } catch (e) {}
+    try { uiScroll()[current] = window.scrollY || 0; } catch (e) {}
   }
   function restoreScroll() {
-    var y = scrollMem[current] || 0;
+    var y = uiScroll()[current] || 0;
     try { window.scrollTo(0, y); } catch (e) {}
   }
 

@@ -67,11 +67,13 @@
   function seg(opts, cur, fn) {
     return '<div class="seg">' + opts.map(function (o) {
       return '<button class="' + (String(o[0]) === String(cur) ? 'on' : '') +
-        '" onclick="' + fn + '(\'' + o[0] + '\')">' + o[1] + '</button>';
+        '" data-act="' + fn + '" data-arg="[&quot;' + o[0] + '&quot;]">' + o[1] + '</button>';
     }).join('') + '</div>';
   }
-  function sw(on, fn) {
-    return '<button class="switch' + (on ? ' on' : '') + '" onclick="' + fn + '"><i></i></button>';
+  /* سويتش الإعدادات: بياخد اسم الفعل ووسائطه، مش نص كود */
+  function sw(on, act, args) {
+    var a = args ? JSON.stringify(args).replace(/"/g, '&quot;') : '[]';
+    return '<button class="switch' + (on ? ' on' : '') + '" data-act="' + act + '" data-arg="' + a + '"><i></i></button>';
   }
   function notifOk() {
     var ok = true;
@@ -87,7 +89,7 @@
     var ok = notifOk();
 
     var perPrayer = PRAYERS.map(function (p) {
-      return '<div class="srow"><span>' + p[1] + '</span>' + sw(!!st.adhanPer[p[0]], 'App.togglePer(\'' + p[0] + '\')') + '</div>';
+      return '<div class="srow"><span>' + p[1] + '</span>' + sw(!!st.adhanPer[p[0]], 'togglePer', ['"' + p[0] + '"']) + '</div>';
     }).join('');
 
     var sounds = adhans.map(function (a) {
@@ -148,11 +150,11 @@
         '</div>' +
         '<div class="hint" style="margin-top:0">' + A.t('الترجمة للواجهة والمحتوى. القرآن والتفسير بيفضلوا عربي في كل لغة، والسيرة النبوية عربي وإنجليزي.') + '</div>' +
         '<div class="srow" style="border:0;padding-bottom:6px;margin-top:10px"><span>وضع الشاشة</span></div>' +
-        seg([['auto', 'حسب النظام'], ['light', 'فاتح'], ['dark', 'داكن']], st.theme || 'auto', 'App.setTheme') +
+        seg([['auto', 'حسب النظام'], ['light', 'فاتح'], ['dark', 'داكن']], st.theme || 'auto', 'setTheme') +
         '<div class="hint">' + A.t("«حسب النظام» يتبع التطبيق مظهر النظام تلقائيًا.") + '</div>' +
         '<div class="srow palette-heading"><span>ألوان الواجهة</span></div>' + paletteChoices() +
         ((window.App && window.App.canVibrate && window.App.canVibrate())
-          ? '<div class="srow" style="margin-top:6px"><span>اهتزاز عند التسبيح</span>' + sw(st.vibrate !== false, 'App.toggleVibrate()') + '</div>'
+          ? '<div class="srow" style="margin-top:6px"><span>اهتزاز عند التسبيح</span>' + sw(st.vibrate !== false, 'toggleVibrate') + '</div>'
           : '<div class="srow" style="margin-top:6px"><span>اهتزاز عند التسبيح</span><b style="font-size:12px;color:var(--muted);max-width:62%;text-align:left;line-height:1.6">المتصفح ده مش بيدعم الاهتزاز — بيشتغل في تطبيق أندرويد</b></div>') +
       '</div>' +
 
@@ -168,7 +170,7 @@
           return '<option value="' + k + '"' + (st.method === k ? ' selected' : '') + '>' + window.Prayer.METHODS[k].name + '</option>';
         }).join('') + '</select></div>' +
         gpsRow +
-        '<div class="srow"><span>نظام ٢٤ ساعة</span>' + sw(!!st.h24, 'App.toggle24()') + '</div>' +
+        '<div class="srow"><span>نظام ٢٤ ساعة</span>' + sw(!!st.h24, 'toggle24') + '</div>' +
       '</div>' +
 
       '<div class="grp">التاريخ الهجري</div>' +
@@ -187,7 +189,7 @@
 
       '<div class="grp">الأذان والتنبيهات</div>' +
       '<div class="card">' +
-        '<div class="srow"><span>الأذان مفعّل</span>' + sw(!!st.adhanOn, 'App.toggleAdhan()') + '</div>' +
+        '<div class="srow"><span>الأذان مفعّل</span>' + sw(!!st.adhanOn, 'toggleAdhan') + '</div>' +
         '<div class="hint">' + A.t('يوقف هذا المفتاح الأذان لجميع الصلوات. يمكنك إيقافه لصلاة معيّنة من الخيارات أدناه.') + '</div>' +
         '<div style="font-size:13px;font-weight:800;margin:12px 0 0">الصلوات التي يُفعّل لها الأذان؟</div>' +
         perPrayer +

@@ -128,7 +128,8 @@
       var btn = document.createElement('button');
       btn.className = 'tile';
       btn.setAttribute('data-journal', '1');
-      btn.setAttribute('onclick', "App.go('journal')");
+      btn.setAttribute('data-act', 'go');
+      btn.setAttribute('data-arg', '["journal"]');
       btn.innerHTML = '<span class="ic tint-gold">' + (A.IC.icJournal || A.IC.note || '') + '</span>' +
         '<span class="t">دفتر اليوميات</span><span class="s">' + A.hijriLabel(new Date()) + '</span>';
       tiles.appendChild(btn);

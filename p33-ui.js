@@ -28,7 +28,9 @@
 
   function row(label, value, opts) {
     var o = opts || {};
-    var onclick = o.onclick ? ' onclick="' + esc(o.onclick) + '"' : '';
+    /* الإجراء بيتكتب كفعل (act + args) مش كنص كود */
+    var onclick = o.act ? ' data-act="' + esc(o.act) + '" data-arg="' +
+      (o.args ? JSON.stringify(o.args).replace(/"/g, '&quot;') : '[]') + '"' : '';
     return '<div class="srow"' + onclick + '><span>' + esc(label) + '</span>' +
       (o.html != null ? o.html : '<b style="font-size:12.5px;color:var(--teal)">' + esc(value == null ? '' : value) + '</b>') + '</div>';
   }

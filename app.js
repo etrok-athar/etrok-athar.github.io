@@ -1076,6 +1076,8 @@
     if (el) el.value = p2.slice(1).join('|');
   });
   App.action('cardSoundTap', function () { try { cardSound.tap(); } catch (e) {} });
+  /* خلفية النافذة: بس لو الضغط على الخلفية نفسها مش على المحتوى */
+  App.action('backdrop', function (arg, el, ev) { if (ev && ev.target === el) backdropClose(); });
   App.action('mushafChromeTap', function (arg, el) {
     if (el && el._pressed) { el._pressed = false; try { App.mushafChrome(); } catch (e) {} }
   });

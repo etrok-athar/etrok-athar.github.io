@@ -82,7 +82,7 @@
       for (var j = 0; j < days.length; j++) {
         var on = hbDone(hb, days[j]);
         var isToday = days[j] === A.today();
-        cells += '<button class="hcell' + (on ? ' on' : '') + (isToday ? ' today' : '') + '" onclick="App.habitToggle(' + i + ',\'' + days[j] + '\')">' +
+        cells += '<button class="hcell' + (on ? ' on' : '') + (isToday ? ' today' : '') + '" data-act="habitToggle" data-arg="[' + i + ',&quot;' + days[j] + '&quot;]"">' +
           '<span class="hd">' + A.dayLetter((new Date(days[j] + 'T12:00:00')).getDay()) + '</span>' +
           '<span class="hdot">' + (on ? '✓' : '') + '</span></button>';
       }
@@ -99,8 +99,8 @@
           '<b style="color:var(--teal)">' + A.arNum(v) + ' من ' + A.arNum(tg) + '</b></div>' +
           '<div class="bar"><i style="width:' + Math.min(100, v / tg * 100).toFixed(0) + '%"></i></div>' +
           '<div style="display:flex;gap:8px;margin-top:10px">' +
-            '<button class="btn-line" style="flex:1;padding:9px" onclick="App.habitAdd(' + i + ',-1)">− ١</button>' +
-            '<button class="btn-teal" style="flex:1.4;padding:9px" onclick="App.habitAdd(' + i + ',1)">+ ١</button>' +
+            '<button class="btn-line" style="flex:1;padding:9px" data-act="habitAdd" data-arg="[&quot; + i + &quot;, -1]">− ١</button>' +
+            '<button class="btn-teal" style="flex:1.4;padding:9px" data-act="habitAdd" data-arg="[&quot; + i + &quot;, 1]">+ ١</button>' +
           '</div>';
       } else if (hb.kind === 'med') {
         var ds = hb.doses || [], tk = (hb.taken && hb.taken[A.today()]) || {};
@@ -111,14 +111,14 @@
           if (on0) tookN++;
           rows += '<div class="srow"><span>' + A.esc(d0.label || 'جرعة') +
             ' <span class="muted" style="font-size:11.5px">' + A.esc(d0.time || '') + '</span></span>' +
-            '<button class="cb small' + (on0 ? ' on' : '') + '" onclick="App.habitDose(' + i + ',\'' + d0.id + '\')">' + A.IC.check + '</button></div>';
+            '<button class="cb small' + (on0 ? ' on' : '') + '" data-act="habitDose" data-arg="[' + i + ',&quot;' + d0.id + '&quot;]"">' + A.IC.check + '</button></div>';
         }
         if (!ds.length) {
           body = '<div class="muted" style="font-size:12.5px;line-height:1.8;margin:2px 0 4px">مفيش جرعات محددة لسه.</div>' +
-            '<button class="btn-line" style="width:100%;padding:9px" onclick="App.habitDoseSheet(' + i + ')">أضِف جرعة بوقتها</button>';
+            '<button class="btn-line" style="width:100%;padding:9px" data-act="habitDoseSheet" data-arg="[&quot; + i + &quot;]">أضِف جرعة بوقتها</button>';
         } else body = rows + '<div class="muted" style="font-size:12px;margin-top:7px">' +
           'اتأكد ' + A.arNum(tookN) + ' من ' + A.arNum(ds.length) + ' جرعة اليوم' +
-          '<button class="btn-line mini" style="margin-right:8px" onclick="App.habitDoseSheet(' + i + ')">تعديل الجرعات</button></div>';
+          '<button class="btn-line mini" style="margin-right:8px" data-act="habitDoseSheet" data-arg="[&quot; + i + &quot;]">تعديل الجرعات</button></div>';
       }
       h += '<div class="card"><div class="card-h" style="margin-bottom:8px">' +
         '<h3 style="font-size:15.5px">' + A.esc(hb.t) + '</h3>' +
@@ -128,7 +128,7 @@
         '<div class="hstrip" title="آخر ٣٠ يوم">' + strip + '</div>' +
         '<div class="hstats"><span>أطول سلسلة <b>' + bestStreak(hb) + '</b></span>' +
         '<span>هذا الشهر <b dir="ltr">' + monthPct(hb) + '%</b></span>' +
-        '<button class="btn-line mini" onclick="App.habitDelete(' + i + ')">حذف</button></div>' +
+        '<button class="btn-line mini" data-act="habitDelete" data-arg="[&quot; + i + &quot;]">حذف</button></div>' +
         '</div>';
     }
     document.getElementById('s-habits').innerHTML = h + '<div style="height:14px"></div>';
@@ -160,15 +160,15 @@
     if (!Array.isArray(hb.doses)) hb.doses = [];
     var list = hb.doses.map(function (d, k) {
       return '<div class="srow"><span>' + A.esc(d.label || 'جرعة') + ' <span class="muted" style="font-size:11.5px">' + A.esc(d.time || '') + '</span></span>' +
-        '<button class="btn-line mini" onclick="App.doseDel(' + i + ',' + k + ')">حذف</button></div>';
+        '<button class="btn-line mini" data-act="doseDel" data-arg="[&quot; + i + &quot;, &quot; + k + &quot;]">حذف</button></div>';
     }).join('');
     A.openSheet('<h3>جرعات الدواء</h3>' +
       '<div class="muted" style="font-size:12.5px;line-height:1.8;margin-bottom:8px">كل جرعة ليها وقتها وتأكيدها لوحدها.</div>' +
       (list || '<div class="muted" style="font-size:13px">مفيش جرعات.</div>') +
       '<input type="text" id="dgl" placeholder="اسم الجرعة (مثال: الصبح)">' +
       '<input type="time" id="dgt" style="width:100%;margin-top:8px;font-family:inherit;font-size:15px;padding:11px;border:1px solid var(--line);border-radius:14px;background:var(--field);color:var(--ink)">' +
-      '<button class="btn-line" style="width:100%;margin-top:9px" onclick="App.doseAdd(' + i + ')">أضِف جرعة</button>' +
-      '<button class="go" style="margin-top:9px" onclick="App.closeSheet()">تم</button>');
+      '<button class="btn-line" style="width:100%;margin-top:9px" data-act="doseAdd" data-arg="[&quot; + i + &quot;]">أضِف جرعة</button>' +
+      '<button class="go" style="margin-top:9px" data-act="closeSheet" data-arg="[]">تم</button>');
   };
   App.doseAdd = function (i) {
     var hb = S().habits[i]; if (!hb) return;
@@ -197,8 +197,8 @@
     var s = S(), hb = s.habits[i]; if (!hb) return;
     A.openSheet('<h3>حذف عادة</h3><div class="muted" style="font-size:14px;line-height:1.9;margin-bottom:14px">' +
       'سيؤدي هذا إلى حذف «' + A.esc(hb.t) + '» وكل أيامها (' + A.arNum(Object.keys(hb.days || {}).length) + ' يوم).</div>' +
-      '<button class="go" style="background:#C4574A" onclick="App.habitDeleteYes(' + i + ')">احذف</button>' +
-      '<button class="go ghost" style="margin-top:8px" onclick="App.closeSheet()">إلغاء</button>');
+      '<button class="go" style="background:#C4574A" data-act="habitDeleteYes" data-arg="[&quot; + i + &quot;]">احذف</button>' +
+      '<button class="go ghost" style="margin-top:8px" data-act="closeSheet" data-arg="[]">إلغاء</button>');
   };
   App.habitDeleteYes = function (i) {
     S().habits.splice(i, 1);
@@ -211,15 +211,15 @@
     A.openSheet('<h3>عادة جديدة</h3>' +
       '<div class="row2">' +
         [['check', 'تأشير يومي'], ['count', 'عدّاد بهدف'], ['med', 'جرعات دواء']].map(function (x) {
-          return '<button class="opt' + (newKind === x[0] ? ' on' : '') + '" onclick="App.habitKind(\'' + x[0] + '\')">' + x[1] + '</button>';
+          return '<button class="opt' + (newKind === x[0] ? ' on' : '') + '" data-act="habitKind" data-arg="[&quot;' + x[0] + '&quot;]">' + x[1] + '</button>';
         }).join('') + '</div>' +
       '<input type="text" id="hn" placeholder="اسم العادة…">' +
       (newKind === 'count' ? '<input type="number" id="hgt" inputmode="numeric" placeholder="الهدف اليومي (مثال: ٨ أكواب)" style="width:100%;margin-top:8px;font-family:inherit;font-size:15px;padding:11px;border:1px solid var(--line);border-radius:14px;background:var(--field);color:var(--ink)">' : '') +
       (newKind === 'med' ? '<div class="muted" style="font-size:12px;margin:7px 2px">هتضيف الجرعات ومواعيدها بعد الحفظ.</div>' : '') +
       '<div class="row2">' + (newKind === 'med' ? ['دواء الضغط', 'فيتامين د'] : ['قرآن', 'رياضة', 'المية', 'قراءة', 'الإنجليزية', 'صدقة']).map(function (x) {
-        return '<button class="opt" onclick="document.getElementById(\'hn\').value=\'' + x + '\'">' + x + '</button>';
+        return '<button class="opt" data-act="setValue" data-arg="' + x + '|&quot;' + x + '&quot;"">' + x + '</button>';
       }).join('') + '</div>' +
-      '<button class="go" onclick="App.saveHabit()">حفظ</button>');
+      '<button class="go" data-act="saveHabit" data-arg="[]">حفظ</button>');
   };
   App.saveHabit = function () {
     var t = (document.getElementById('hn').value || '').trim();
@@ -301,7 +301,7 @@
     picks = picks.slice(rot).concat(picks.slice(0, rot));
 
     var opts = picks.map(function (k, n) {
-      return '<button class="opt wide" onclick="App.englishAnswer(' + k + ',' + i + ')">' + WORDS[k][1] + '</button>';
+      return '<button class="opt wide" data-act="englishAnswer" data-arg="[&quot; + k + &quot;, &quot; + i + &quot;]">' + WORDS[k][1] + '</button>';
     }).join('');
 
     /* review: previous 6 days */
@@ -310,10 +310,10 @@
       var idx = (i - back + WORDS.length * 2) % WORDS.length;
       var known = !!e.known[idx];
       rev += '<div class="srow"><span style="display:flex;align-items:center;gap:9px">' +
-        '<button class="cb small' + (known ? ' on' : '') + '" onclick="App.engKnown(' + idx + ')">' + A.IC.check + '</button>' +
+        '<button class="cb small' + (known ? ' on' : '') + '" data-act="engKnown" data-arg="[&quot; + idx + &quot;]">' + A.IC.check + '</button>' +
         '<span style="direction:ltr;font-weight:800;font-size:14px">' + WORDS[idx][0] + '</span>' +
         '<span class="muted" style="font-size:12.5px">' + WORDS[idx][1] + '</span></span>' +
-        '<button class="btn-line mini" onclick="App.engSpeak(\'' + WORDS[idx][0] + '\')">اسمع</button></div>';
+        '<button class="btn-line mini" data-act="engSpeak" data-arg="[&quot;' + WORDS[idx][0] + '&quot;]">اسمع</button></div>';
     }
     var knownCount = Object.keys(e.known).filter(function (k) { return e.known[k]; }).length;
 
@@ -327,8 +327,8 @@
         '<div style="font-size:14px;margin-top:14px;direction:ltr;color:var(--ink2)">' + w[2] + '</div>' +
         '<div class="muted" style="font-size:13px;margin-top:6px">' + w[3] + '</div>' +
         '<div style="display:flex;gap:8px;margin-top:14px">' +
-          '<button class="btn-line" style="flex:1" onclick="App.engSpeak(\'' + w[0] + '\')">اسمع النطق</button>' +
-          '<button class="btn-teal" style="flex:1" onclick="App.engKnown(' + i + ')">حفظتها ✓</button>' +
+          '<button class="btn-line" style="flex:1" data-act="engSpeak" data-arg="[&quot;' + w[0] + '&quot;]">اسمع النطق</button>' +
+          '<button class="btn-teal" style="flex:1" data-act="engKnown" data-arg="[&quot; + i + &quot;]">حفظتها ✓</button>' +
         '</div>' +
       '</div>' +
       '<div class="card"><div class="card-h"><h3>جرّب نفسك</h3><span class="muted" style="font-size:12px">معنى «' + w[0] + '» ما؟</span></div>' +
@@ -387,7 +387,7 @@
     for (var y = 0; y < s.board.length; y++) if (counts[s.board[y].stage] != null) counts[s.board[y].stage]++;
 
     var chips = '<div class="chips">' + ['الكل'].concat(STAGES).map(function (x) {
-      return '<button class="chip' + (stageFilter === x ? ' on' : '') + '" onclick="App.boardFilter(\'' + x + '\')">' +
+      return '<button class="chip' + (stageFilter === x ? ' on' : '') + '" data-act="boardFilter" data-arg="[&quot;' + x + '&quot;]">' +
         stageLabel(x) + (x !== 'الكل' && counts[x] ? ' ' + A.arNum(counts[x]) : '') + '</button>';
     }).join('') + '</div>';
 
@@ -411,8 +411,8 @@
         '<span class="pill p-tag">' + stageLabel(c.stage) + '</span></div>' +
         (c.note ? '<div class="muted" style="font-size:12.5px;line-height:1.7">' + A.esc(c.note) + '</div>' : '') +
         '<div style="display:flex;gap:8px;margin-top:10px">' +
-          (nxt ? '<button class="btn-teal" style="padding:8px 14px;font-size:13px" onclick="App.boardMove(' + i + ',1)">انقل إلى' + stageLabel(nxt) + '</button>' : '<span class="pill p-low">اكتمل ونُشر</span>') +
-          '<button class="btn-line" style="padding:8px 12px;font-size:13px" onclick="App.boardDelete(' + i + ')">حذف</button>' +
+          (nxt ? '<button class="btn-teal" style="padding:8px 14px;font-size:13px" data-act="boardMove" data-arg="[&quot; + i + &quot;, 1]">انقل إلى' + stageLabel(nxt) + '</button>' : '<span class="pill p-low">اكتمل ونُشر</span>') +
+          '<button class="btn-line" style="padding:8px 12px;font-size:13px" data-act="boardDelete" data-arg="[&quot; + i + &quot;]">حذف</button>' +
         '</div></div>';
     }
     if (!body) body = '<div class="card">' + A.emptyAct('لا توجد عناصر هنا.', 'اضغط + لإضافة فكرة فيديو.', 'إضافة فكرة', 'App.fab()') + '</div>';
@@ -443,7 +443,7 @@
   App.addBoardSheet = function () {
     A.openSheet('<h3>فكرة فيديو</h3><input type="text" id="bt" placeholder="عنوان الفيديو…">' +
       '<input type="text" id="bn" placeholder="ملاحظة (اختياري)">' +
-      '<button class="go" onclick="App.saveBoard()">حفظ ضمن «فكرة»</button>');
+      '<button class="go" data-act="saveBoard" data-arg="[]">حفظ ضمن «فكرة»</button>');
   };
   App.saveBoard = function () {
     var t = (document.getElementById('bt').value || '').trim();

@@ -33,11 +33,12 @@
       (o.html != null ? o.html : '<b style="font-size:12.5px;color:var(--teal)">' + esc(value == null ? '' : value) + '</b>') + '</div>';
   }
 
-  function btn(label, onclick, opts) {
+  function btn(label, act, opts) {
     var o = opts || {};
     var cls = o.ghost ? 'btn-line' : 'btn-teal';
+    var args = o.args ? JSON.stringify(o.args).replace(/"/g, '&quot;') : '[]';
     return '<button class="' + cls + '"' + (o.style ? ' style="' + o.style + '"' : '') +
-      ' onclick="' + esc(onclick) + '">' + esc(label) + '</button>';
+      ' data-act="' + esc(act) + '" data-arg="' + args + '">' + esc(label) + '</button>';
   }
 
   /* حالة فارغة: عنوان + شرح + إجراء واضح (اختياري) */

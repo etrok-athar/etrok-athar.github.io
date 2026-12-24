@@ -93,9 +93,9 @@
     var sounds = adhans.map(function (a) {
       return '<div class="srow" style="border-bottom:1px solid var(--line)">' +
         '<span style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600">' +
-          '<button class="radio' + (st.adhanSound === a.id ? ' on' : '') + '" onclick="App.setAdhan(' + a.id + ')"></button>' +
+          '<button class="radio' + (st.adhanSound === a.id ? ' on' : '') + '" data-act="setAdhan" data-arg="[&quot; + a.id + &quot;]"></button>' +
           a.name + '</span>' +
-        '<button class="btn-line mini" onclick="App.testAdhan(' + a.id + ')">اسمع</button></div>';
+        '<button class="btn-line mini" data-act="testAdhan" data-arg="[&quot; + a.id + &quot;]">اسمع</button></div>';
     }).join('');
 
     var locState = st.locating ? 'locating' : (st.locState || (st.gps ? 'fixed' : ''));
@@ -113,8 +113,8 @@
       : locFallback;
     var gpsRow =
       '<div class="srow"><span>الموقع</span><b style="font-size:12.5px;color:var(--teal);max-width:60%;text-align:left;line-height:1.5">' + locLine + '</b></div>' +
-      '<button class="btn-teal" style="width:100%;margin-top:8px" onclick="App.useGps()">' + (st.locating ? 'جارٍ التحديد…' : 'حدّد موقعي الآن') + '</button>' +
-      (st.gps ? '<button class="btn-line" style="width:100%;margin-top:8px" onclick="App.useCity()">استخدم مدينتي المختارة</button>' : '') +
+      '<button class="btn-teal" style="width:100%;margin-top:8px" data-act="useGps" data-arg="[]">' + (st.locating ? 'جارٍ التحديد…' : 'حدّد موقعي الآن') + '</button>' +
+      (st.gps ? '<button class="btn-line" style="width:100%;margin-top:8px" data-act="useCity" data-arg="[]">استخدم مدينتي المختارة</button>' : '') +
       '<div class="hint">' + A.t("لو تعذّر تحديد الموقع تفضل المواقيت محسوبة من المدينة المختارة تحت.") + '</div>';
 
     document.getElementById('s-more').innerHTML =
@@ -122,7 +122,7 @@
       '<div class="round-btn">' + A.IC.gear + '</div></div>' +
 
             '<div class="grp">تعديل البيانات الشخصية</div>' +
-      '<div class="card">' +
+      App.ui.card(
         '<label class="ob-lbl">' + A.t('الاسم بالعربي') + '</label>' +
         '<input class="ob-in" id="pf-name" type="text" value="' + A.esc((A.state().profile && A.state().profile.name) || '') + '" placeholder="اسمك">' +
         '<label class="ob-lbl" style="margin-top:12px">' + A.t('الاسم بالإنجليزي (اختياري)') + '</label>' +
@@ -131,11 +131,10 @@
         '<input class="ob-in" id="pf-age" type="number" min="5" max="120" inputmode="numeric" value="' + A.esc(String(window.App.profileAge ? window.App.profileAge() : '')) + '" placeholder="كام سنة">' +
         '<label class="ob-lbl" style="margin-top:12px">البلد</label>' +
         window.App.countryField('pf-country', (A.state().profile || {}).country) +
-        '<button class="btn-teal" style="width:100%;margin-top:12px" onclick="App.saveProfile()">حفظ</button>' +
-      '</div>' +
+        '<button class="btn-teal" style="width:100%;margin-top:12px" data-act="saveProfile" data-arg="[]">حفظ</button>') +
 
 '<div class="grp">المظهر</div>' +
-      '<div class="card"><button class="btn-line" style="width:100%" onclick="App.homeCustomize()">' + A.t('تخصيص الرئيسية') + '</button></div>' +
+      App.ui.card(App.ui.btn(A.t('تخصيص الرئيسية'), 'homeCustomize', { ghost: true, style: 'width:100%' })) +
       '<div class="card" id="pwa-card"><div class="srow" style="border:0;padding-bottom:6px"><span>' + A.t('التطبيق على جهازك') + '</span></div>' +
         '<div id="pwa-row"><div class="muted" style="font-size:12.5px">' + A.t('جارٍ التحقق…') + '</div></div>' +
         '<div class="hint" style="margin:8px 0 0">' + A.t('التطبيق بيشتغل من غير إنترنت بعد أول فتح.') + '</div></div>' +
@@ -144,7 +143,7 @@
         '<div class="chips" style="margin:0;padding:0 0 4px;flex-wrap:wrap;overflow:visible">' +
           (window.I18N_LANGS || [['ar', 'العربية']]).map(function (L) {
             return '<button class="chip' + ((A.state().settings.lang || 'ar') === L[0] ? ' on' : '') +
-              '" onclick="App.setLang(\'' + L[0] + '\')">' + L[1] + '</button>';
+              '" data-act="setLang" data-arg="[&quot;' + L[0] + '&quot;]">' + L[1] + '</button>';
           }).join('') +
         '</div>' +
         '<div class="hint" style="margin-top:0">' + A.t('الترجمة للواجهة والمحتوى. القرآن والتفسير بيفضلوا عربي في كل لغة، والسيرة النبوية عربي وإنجليزي.') + '</div>' +
@@ -178,11 +177,11 @@
           '<b style="font-size:13px">' + A.hijriLabel(new Date()) + '</b></div>' +
         '<div class="srow"><span>' + A.t('ضبط التاريخ الهجري يدوي') + '</span>' +
           '<span style="display:flex;align-items:center;gap:8px">' +
-            '<button class="btn-line mini" style="white-space:nowrap" onclick="App.hijriStep(-1)">− يوم</button>' +
+            '<button class="btn-line mini" style="white-space:nowrap" data-act="hijriStep" data-arg="[-1]">− يوم</button>' +
             '<b style="min-width:58px;text-align:center;font-size:12.5px">' + hijriShiftLabel() + '</b>' +
-            '<button class="btn-line mini" style="white-space:nowrap" onclick="App.hijriStep(1)">+ يوم</button>' +
+            '<button class="btn-line mini" style="white-space:nowrap" data-act="hijriStep" data-arg="[1]">+ يوم</button>' +
           '</span></div>' +
-        (hijriShiftNow() ? '<button class="btn-line" style="width:100%;margin-top:8px" onclick="App.hijriStep(0)">' + A.t('إرجاع لتقويم أم القرى') + '</button>' : '') +
+        (hijriShiftNow() ? '<button class="btn-line" style="width:100%;margin-top:8px" data-act="hijriStep" data-arg="[0]">' + A.t('إرجاع لتقويم أم القرى') + '</button>' : '') +
         '<div class="hint">' + A.t('التقويم أم القرى. لو بلدك متقدم أو متأخر يوم، ظبّطه من هنا وبيتطبّق في كل التطبيق.') + '</div>' +
       '</div>' +
 
@@ -200,13 +199,13 @@
           '</select></div>' +
         '<div class="srow"><span>إشعارات التطبيق</span>' +
           '<span class="dot-badge' + (ok ? '' : ' bad') + '"><i></i>' + (ok ? 'مفعّلة' : 'غير مفعّلة') + '</span></div>' +
-        (ok ? '' : '<button class="btn-teal" style="width:100%;margin-top:8px" onclick="App.askNotif()">اسمح بالإشعارات</button>') +
-        '<button class="btn-line" style="width:100%;margin-top:8px" onclick="App.stopAdhan()">إيقاف الأذان إذا كان جاريًا</button>' +
+        (ok ? '' : '<button class="btn-teal" style="width:100%;margin-top:8px" data-act="askNotif" data-arg="[]">اسمح بالإشعارات</button>') +
+        '<button class="btn-line" style="width:100%;margin-top:8px" data-act="stopAdhan" data-arg="[]">إيقاف الأذان إذا كان جاريًا</button>' +
       '</div>' +
 
       '<div class="grp">المصحف والتلاوة</div>' +
       '<div class="card">' +
-        '<div class="rowlink" onclick="App.mushafSettings()"><span>إعدادات المصحف</span><span class="val">حجم الخط · القارئ · المرجعيات</span></div>' +
+        '<div class="rowlink" data-act="mushafSettings" data-arg="[]"><span>إعدادات المصحف</span><span class="val">حجم الخط · القارئ · المرجعيات</span></div>' +
         '<div class="hint">' + A.t('إعدادات القراءة نفسها موجودة جوّه المصحف كمان، من الترس اللي في شريط القارئ.') + '</div>' +
         '<div class="srow" style="border:0;padding-bottom:6px"><span>حجم خط المصحف</span></div>' +
         seg(SIZES.map(function (s, i) { return [i, s.n]; }), sizeIdx, 'App.setMushafSize') +
@@ -219,7 +218,7 @@
         /* كارت النسخة الاحتياطية بالنص بيتملّى من p24-backup.js، عشان الصيغة
            تفضل نفس اللي التطبيق بيصدرها (JSON للحالة كلها) */
         '<div id="bk-card"></div>' +
-        '<div class="rowlink" onclick="App.resetAll()"><span class="danger">حذف كل البيانات</span>' + A.IC.chev + '</div>' +
+        '<div class="rowlink" data-act="resetAll" data-arg="[]"><span class="danger">حذف كل البيانات</span>' + A.IC.chev + '</div>' +
         '<div class="hint">' + A.t('تشمل النسخة جميع المهام والأهداف والأذكار والمكتبة والمصروفات والإعدادات.') + '</div>' +
       '</div>' +
 
@@ -320,14 +319,14 @@
       rows += '<div class="listrow">' +
         '<div><div class="nm">' + A.esc(items[i].name) + '</div>' +
         '<div class="meta">' + A.esc(items[i].date || '') + ' · ' + A.arNum(Math.max(1, Math.round((items[i].size || 0) / 1024))) + ' كيلوبايت</div></div>' +
-        '<button class="btn-teal mini" onclick="App.doRestore(\'' + A.esc(items[i].name) + '\')">استرجع</button>' +
+        '<button class="btn-teal mini" data-act="doRestore" data-arg="[&quot;' + A.esc(items[i].name) + '&quot;]">استرجع</button>' +
       '</div>';
     }
     if (!rows) rows = '<div class="empty">لا توجد نسخ احتياطية على الهاتف.<br>أنشئ نسخة أولًا من «إنشاء نسخة احتياطية».</div>';
     A.openSheet('<h3>استرجاع نسخة</h3>' + rows +
       '<div style="height:10px"></div>' +
-      '<button class="go ghost" style="margin-top:8px" onclick="App.pasteRestore()">استرجع من نص (لصق)</button>' +
-      '<button class="go ghost" style="margin-top:8px" onclick="App.closeSheet()">إغلاق</button>');
+      '<button class="go ghost" style="margin-top:8px" data-act="pasteRestore" data-arg="[]">استرجع من نص (لصق)</button>' +
+      '<button class="go ghost" style="margin-top:8px" data-act="closeSheet" data-arg="[]">إغلاق</button>');
   };
 
   App.pasteRestore = function () {
@@ -335,8 +334,8 @@
       '<div class="hint" style="margin:0 0 10px">الصق محتوى ملف النسخة الاحتياطي هنا.</div>' +
       '<textarea id="pasteBox" style="width:100%;height:120px;border:1px solid var(--line);border-radius:14px;padding:12px;' +
       'font-family:inherit;font-size:13px;background:var(--field);color:var(--ink);direction:ltr"></textarea>' +
-      '<button class="go" style="margin-top:10px" onclick="App.doRestoreText()">استرجع</button>' +
-      '<button class="go ghost" style="margin-top:8px" onclick="App.closeSheet()">إلغاء</button>');
+      '<button class="go" style="margin-top:10px" data-act="doRestoreText" data-arg="[]">استرجع</button>' +
+      '<button class="go ghost" style="margin-top:8px" data-act="closeSheet" data-arg="[]">إلغاء</button>');
   };
 
   function applyRestored(raw) {
@@ -380,8 +379,8 @@
   App.resetAll = function () {
     A.openSheet('<h3>حذف كل البيانات؟</h3>' +
       '<div class="muted" style="font-size:14px;line-height:1.9;margin-bottom:14px">سيؤدي هذا إلى حذف المهام والأهداف والعادات والأذكار والملاحظات والكتب والمصروفات والإعدادات. لا يمكن استعادتها من دون نسخة احتياطية.</div>' +
-      '<button class="go" style="background:#C4574A" onclick="App.doReset()">حذف جميع البيانات</button>' +
-      '<button class="go ghost" style="margin-top:8px" onclick="App.closeSheet()">إلغاء</button>');
+      '<button class="go" style="background:#C4574A" data-act="doReset" data-arg="[]">حذف جميع البيانات</button>' +
+      '<button class="go ghost" style="margin-top:8px" data-act="closeSheet" data-arg="[]">إلغاء</button>');
   };
 
   App.doReset = function () {

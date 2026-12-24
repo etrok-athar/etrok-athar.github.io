@@ -48,7 +48,7 @@
       var adLeft = Math.max(0, ad.total - ad.done);
       need++;
       if (!adLeft) { have++; continue; }
-      rows += '<button class="dc-row" onclick="App.dailyAdh(\'' + c + '\')">' +
+      rows += '<button class="dc-row" data-act="dailyAdh" data-arg="[&quot;' + c + '&quot;]">' +
         '<span class="dc-ic">' + A.IC.icAdhkar + '</span>' +
         '<span class="dc-t"><b>أذكار ' + CATNAME[c] + '</b>' +
         '<span class="dc-s">باقي ' + A.arNum(adLeft) + ' من ' + A.arNum(ad.total) + '</span></span>' +
@@ -56,7 +56,7 @@
     }
     need++;
     if (!left) have++;
-    else rows += '<button class="dc-row" onclick="App.go(\'quran\')">' +
+    else rows += '<button class="dc-row" data-act="go" data-arg="[&quot;quran&quot;]">' +
       '<span class="dc-ic">' + A.IC.icWird + '</span>' +
       '<span class="dc-t"><b>ورد القرآن</b>' +
       '<span class="dc-s">' + (left === 1 ? 'فاضلة صفحة واحدة من ' + A.arNum(w.target)
@@ -89,12 +89,12 @@
       '<div class="card-h" style="margin-bottom:9px"><h3 style="font-size:15px">متابعة</h3>' +
       '<span class="pill p-low">ورد وختمة</span></div>' +
       '<div style="display:flex;gap:8px">' +
-        '<button class="btn-teal" style="flex:1;padding:10px 6px;font-size:13px;line-height:1.5" onclick="App.contWird()">كمّل الورد' +
+        '<button class="btn-teal" style="flex:1;padding:10px 6px;font-size:13px;line-height:1.5" data-act="contWird" data-arg="[]">كمّل الورد' +
           '<br><span style="font-size:11.5px;font-weight:600;opacity:.9">' + wl + '</span></button>' +
-        '<button class="btn-line" style="flex:1;padding:10px 6px;font-size:13px;line-height:1.5" onclick="App.contKhatma()">كمّل الختمة' +
+        '<button class="btn-line" style="flex:1;padding:10px 6px;font-size:13px;line-height:1.5" data-act="contKhatma" data-arg="[]">كمّل الختمة' +
           '<br><span style="font-size:11.5px;font-weight:600;opacity:.75">صفحة ' + A.arNum(kp) + '</span></button>' +
       '</div>' +
-      '<button class="btn-line" style="width:100%;margin-top:8px;padding:8px;font-size:12.5px" onclick="App.wirdFix()">تصحيح عدّ الورد</button>' +
+      '<button class="btn-line" style="width:100%;margin-top:8px;padding:8px;font-size:12.5px" data-act="wirdFix" data-arg="[]">تصحيح عدّ الورد</button>' +
       '</div>';
   };
 
@@ -137,13 +137,13 @@
       '<div class="srow"><span>ورد اليوم</span><b>' + A.arNum(d) + ' ' + pageWord(d) + '</b></div>' +
       '<div class="srow"><span>موضع الورد</span><b>' + (w.pos ? 'صفحة ' + A.arNum(w.pos) : 'لسه مش متحدد') + '</b></div>' +
       '<div style="display:flex;gap:8px;margin-top:10px">' +
-        '<button class="btn-line" style="flex:1" onclick="App.wirdFixStep(-1)">− صفحة</button>' +
-        '<button class="btn-line" style="flex:1" onclick="App.wirdFixStep(1)">+ صفحة</button>' +
+        '<button class="btn-line" style="flex:1" data-act="wirdFixStep" data-arg="[-1]">− صفحة</button>' +
+        '<button class="btn-line" style="flex:1" data-act="wirdFixStep" data-arg="[1]">+ صفحة</button>' +
       '</div>' +
-      '<button class="btn-line" style="width:100%;margin-top:8px" onclick="App.wirdFixZero()">تصفير ورد اليوم</button>' +
-      '<button class="btn-line" style="width:100%;margin-top:8px" onclick="App.wirdAuto()">' +
+      '<button class="btn-line" style="width:100%;margin-top:8px" data-act="wirdFixZero" data-arg="[]">تصفير ورد اليوم</button>' +
+      '<button class="btn-line" style="width:100%;margin-top:8px" data-act="wirdAuto" data-arg="[]">' +
         (w.auto === false ? 'تشغيل العدّ من القراءة' : 'إيقاف العدّ من القراءة') + '</button>' +
-      '<button class="go" style="margin-top:10px" onclick="App.closeSheet()">تم</button>');
+      '<button class="go" style="margin-top:10px" data-act="closeSheet" data-arg="[]">تم</button>');
   };
 
   App.wirdFixStep = function (n) {

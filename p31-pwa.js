@@ -37,7 +37,7 @@
       A.openSheet('<h3>' + A.esc(A.t('تثبيت على آيفون')) + '</h3>' +
         '<div style="font-size:14px;line-height:2">' +
         A.esc(A.t('من سفاري: اضغط زرار المشاركة ⬆️ ثم «إضافة إلى الشاشة الرئيسية» ثم «إضافة».')) + '</div>' +
-        '<button class="go ghost" style="margin-top:12px" onclick="App.closeSheet()">' + A.esc(A.t('تم')) + '</button>');
+        '<button class="go ghost" style="margin-top:12px" data-act="closeSheet" data-arg="[]">' + A.esc(A.t('تم')) + '</button>');
       return;
     }
     A.toast(A.t('المتصفح مش بيسمح بالتثبيت دلوقتي — جرّب من قائمة المتصفح'));
@@ -50,7 +50,7 @@
     try { host.dataset.pwaPainted = '1'; } catch (e) {}
     if (standalone()) { host.innerHTML = '<div class="muted" style="font-size:12.5px">' + A.esc(A.t('التطبيق مثبّت على جهازك')) + '</div>'; return; }
     var can = !!deferred || isIOS();
-    host.innerHTML = '<button class="btn-line" style="width:100%" onclick="App.pwaInstall()">' +
+    host.innerHTML = '<button class="btn-line" style="width:100%" data-act="pwaInstall" data-arg="[]">' +
       A.esc(A.t('تثبيت على الشاشة الرئيسية')) + '</button>' +
       (can ? '' : '<div class="hint" style="margin:6px 0 0">' + A.esc(A.t('لو الزرار مش شغال، استخدم قائمة المتصفح: «تثبيت التطبيق».')) + '</div>');
   }

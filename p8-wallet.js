@@ -29,9 +29,9 @@
 
     var chips = '<div class="chips">' +
       BOOK_ST.map(function (x) {
-        return '<button class="chip' + (bookFilter === x[0] ? ' on' : '') + '" onclick="App.bookFilter(\'' + x[0] + '\')">' + x[1] + '</button>';
+        return '<button class="chip' + (bookFilter === x[0] ? ' on' : '') + '" data-act="bookFilter" data-arg="[&quot;' + x[0] + '&quot;]">' + x[1] + '</button>';
       }).join('') +
-      '<button class="chip' + (bookFilter === 'all' ? ' on' : '') + '" onclick="App.bookFilter(\'all\')">الكل</button></div>';
+      '<button class="chip' + (bookFilter === 'all' ? ' on' : '') + '" data-act="bookFilter" data-arg="[&quot;all&quot;]">الكل</button></div>';
 
     var list = currentBooks();
     var body = '';
@@ -56,14 +56,14 @@
             (perDay ? A.arNum(perDay) + ' صفحة/يوم · تخلص ' + A.esc(fin) : 'لسه مش محددة') + '</b></div>';
         })() : '') +
         (qn ? '<div class="quote-mini">' + A.IC.note + '<span>' + A.arNum(qn) + ' اقتباس محفوظ</span>' +
-          '<button class="btn-line mini" onclick="App.quotesSheet(' + i + ')">عرض</button></div>' : '') +
+          '<button class="btn-line mini" data-act="quotesSheet" data-arg="[&quot; + i + &quot;]">عرض</button></div>' : '') +
         '<div style="display:flex;gap:8px;margin-top:11px;flex-wrap:wrap">' +
-          (b.st !== 'done' && b.pages ? '<button class="btn-line" style="flex:1;padding:8px;font-size:13px" onclick="App.bookReadSheet(' + i + ')">' + A.t('كمّل القراءة') + '</button>' : '') +
-          (b.st !== 'done' && b.pages ? '<button class="btn-line" style="padding:8px 12px;font-size:13px" onclick="App.bookPlanSheet(' + i + ')">الخطة</button>' : '') +
-          (b.st !== 'done' ? '<button class="btn-teal" style="flex:1;padding:8px;font-size:13px" onclick="App.bookDone(' + i + ')">' + A.t('أتممت قراءتها') + '</button>' :
-            '<button class="btn-line" style="flex:1;padding:8px;font-size:13px" onclick="App.bookReopen(' + i + ')">أعِدها إلى القراءة</button>') +
-          '<button class="btn-line" style="padding:8px 12px;font-size:13px" onclick="App.addQuoteSheet(' + i + ')">اقتباس</button>' +
-          '<button class="btn-line" style="padding:8px 12px;font-size:13px" onclick="App.bookDelete(' + i + ')">حذف</button>' +
+          (b.st !== 'done' && b.pages ? '<button class="btn-line" style="flex:1;padding:8px;font-size:13px" data-act="bookReadSheet" data-arg="[&quot; + i + &quot;]">' + A.t('كمّل القراءة') + '</button>' : '') +
+          (b.st !== 'done' && b.pages ? '<button class="btn-line" style="padding:8px 12px;font-size:13px" data-act="bookPlanSheet" data-arg="[&quot; + i + &quot;]">الخطة</button>' : '') +
+          (b.st !== 'done' ? '<button class="btn-teal" style="flex:1;padding:8px;font-size:13px" data-act="bookDone" data-arg="[&quot; + i + &quot;]">' + A.t('أتممت قراءتها') + '</button>' :
+            '<button class="btn-line" style="flex:1;padding:8px;font-size:13px" data-act="bookReopen" data-arg="[&quot; + i + &quot;]">أعِدها إلى القراءة</button>') +
+          '<button class="btn-line" style="padding:8px 12px;font-size:13px" data-act="addQuoteSheet" data-arg="[&quot; + i + &quot;]">اقتباس</button>' +
+          '<button class="btn-line" style="padding:8px 12px;font-size:13px" data-act="bookDelete" data-arg="[&quot; + i + &quot;]">حذف</button>' +
         '</div></div>';
     }
     if (!body) body = '<div class="card">' + A.emptyAct('لا توجد كتب في هذا القسم.', 'اضغط + لإضافة كتاب.', 'إضافة كتاب', 'App.fab()') + '</div>';
@@ -89,9 +89,9 @@
       '<div class="muted" style="font-size:13px;line-height:1.8;margin-bottom:8px">' +
       A.esc(b.t) + ' · متبقٍّ ' + A.arNum(Math.max(0, (b.pages || 0) - (b.read || 0))) + ' صفحة</div>' +
       '<div class="row2">' + [5, 10, 15, 20, 30, 50].map(function (n) {
-        return '<button class="opt" onclick="App.bookPlanSet(' + i + ',' + n + ')">' + A.arNum(n) + ' صفحة/يوم</button>';
+        return '<button class="opt" data-act="bookPlanSet" data-arg="[&quot; + i + &quot;, &quot; + n + &quot;]">' + A.arNum(n) + ' صفحة/يوم</button>';
       }).join('') + '</div>' +
-      '<button class="btn-line" style="width:100%;margin-top:10px" onclick="App.closeSheet()">إلغاء</button>');
+      '<button class="btn-line" style="width:100%;margin-top:10px" data-act="closeSheet" data-arg="[]">إلغاء</button>');
   };
   App.bookPlanSet = function (i, n) {
     var b = currentBooks()[i]; if (!b) return;
@@ -108,7 +108,7 @@
       ' · وصلت لـ' + A.arNum(b.read || 0) + ' من ' + A.arNum(b.pages || 0) + '</div>' +
       '<input type="number" id="brn" inputmode="numeric" value="' + per + '" style="width:100%;font-family:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--field);color:var(--ink)">' +
       '<div class="muted" style="font-size:12px;margin:7px 2px">عدد الصفحات اللي قريتها دلوقتي</div>' +
-      '<button class="go" onclick="App.bookReadSave(' + i + ')">أضِف</button>');
+      '<button class="go" data-act="bookReadSave" data-arg="[&quot; + i + &quot;]">أضِف</button>');
   };
   App.bookReadSave = function (i) {
     var b = currentBooks()[i]; if (!b) return;
@@ -141,8 +141,8 @@
     var b = currentBooks()[i]; if (!b) return;
     A.openSheet('<h3>حذف كتاب</h3><div class="muted" style="font-size:14px;line-height:1.9;margin-bottom:14px">' +
       'سيؤدي هذا إلى حذف «' + A.esc(b.t) + '» وكل اقتباساته.</div>' +
-      '<button class="go" style="background:#C4574A" onclick="App.bookDeleteYes(' + i + ')">احذف</button>' +
-      '<button class="go ghost" style="margin-top:8px" onclick="App.closeSheet()">إلغاء</button>');
+      '<button class="go" style="background:#C4574A" data-act="bookDeleteYes" data-arg="[&quot; + i + &quot;]">احذف</button>' +
+      '<button class="go ghost" style="margin-top:8px" data-act="closeSheet" data-arg="[]">إلغاء</button>');
   };
   App.bookDeleteYes = function (i) {
     var b = currentBooks()[i]; if (!b) return;
@@ -157,9 +157,9 @@
       '<input type="text" id="bka" placeholder="المؤلف (اختياري)">' +
       '<input type="number" id="bkp" placeholder="عدد الصفحات (اختياري)" inputmode="numeric">' +
       '<div class="row2">' + BOOK_ST.map(function (x, i) {
-        return '<button class="opt' + (i === 0 ? ' on' : '') + '" data-st="' + x[0] + '" onclick="App.pickBookSt(this)">' + x[1] + '</button>';
+        return '<button class="opt' + (i === 0 ? ' on' : '') + '" data-st="' + x[0] + '" data-act="pickBookSt" data-arg="[&quot;@el&quot;]">' + x[1] + '</button>';
       }).join('') + '</div>' +
-      '<button class="go" onclick="App.saveBook()">حفظ الكتاب</button>');
+      '<button class="go" data-act="saveBook" data-arg="[]">حفظ الكتاب</button>');
   };
   var bookSt = 'reading';
   App.pickBookSt = function (b) {
@@ -187,8 +187,8 @@
       '<textarea id="qText" placeholder="اكتب الاقتباس…" style="width:100%;height:110px;border:1px solid var(--line);' +
       'border-radius:14px;padding:12px;font-family:inherit;font-size:15px;background:var(--field);color:var(--ink);margin-bottom:10px"></textarea>' +
       '<input type="number" id="qPage" placeholder="رقم الصفحة (اختياري)" inputmode="numeric">' +
-      '<button class="go" onclick="App.saveQuote(' + i + ')">حفظ الاقتباس</button>' +
-      '<button class="go ghost" style="margin-top:8px" onclick="App.closeSheet()">إلغاء</button>');
+      '<button class="go" data-act="saveQuote" data-arg="[&quot; + i + &quot;]">حفظ الاقتباس</button>' +
+      '<button class="go ghost" style="margin-top:8px" data-act="closeSheet" data-arg="[]">إلغاء</button>');
     setTimeout(function () { var el = document.getElementById('qText'); if (el) el.focus(); }, 60);
   };
   App.saveQuote = function (i) {
@@ -207,10 +207,10 @@
         '<div style="font-size:14.5px;line-height:1.9">' + A.esc(q.t) + '</div>' +
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">' +
         '<span class="muted" style="font-size:11.5px">' + (q.p ? 'صفحة ' + A.arNum(q.p) : '') + '</span>' +
-        '<button class="btn-line mini" onclick="App.delQuote(' + i + ',' + n + ')">حذف</button></div></div>';
+        '<button class="btn-line mini" data-act="delQuote" data-arg="[&quot; + i + &quot;, &quot; + n + &quot;]">حذف</button></div></div>';
     }).join('');
     A.openSheet('<h3>اقتباسات «' + A.esc(b.t) + '»</h3>' + (rows || '<div class="empty">لا توجد اقتباسات بعد</div>') +
-      '<button class="go ghost" style="margin-top:8px" onclick="App.closeSheet()">إغلاق</button>');
+      '<button class="go ghost" style="margin-top:8px" data-act="closeSheet" data-arg="[]">إغلاق</button>');
   };
   App.delQuote = function (i, n) {
     var b = currentBooks()[i]; if (!b || !b.quotes) return;
@@ -285,7 +285,7 @@
         '<div class="task-meta"><span>' + A.esc(dl) + '</span><span>·</span>' +
         '<span class="pill p-tag">' + A.esc(catLabel(e.cat)) + '</span></div></div>' +
         '<div style="font-weight:800;font-size:14.5px;white-space:nowrap">' + A.arNum(Math.round(e.amount)) + ' ج</div>' +
-        '<button class="task-more" onclick="App.expDelete(' + j + ')" aria-label="حذف">×</button>' +
+        '<button class="task-more" data-act="expDelete" data-arg="[&quot; + j + &quot;]" aria-label="حذف">×</button>' +
         '</div>';
     }
     if (!rows) rows = A.emptyAct('لا توجد مصروفات في هذا الشهر.', 'اضغط + لتسجيل أول مصروف.', 'تسجيل مصروف', 'App.fab()');
@@ -307,14 +307,14 @@
           '</div>' : '<div style="position:relative;z-index:1;margin-top:10px;font-size:12px;opacity:.9">' + A.t('حدّد ميزانية الشهر أدناه لمتابعة إنفاقك') + '</div>') +
       '</div>' +
       '<div class="card" style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px">' +
-        '<button class="round-btn" style="width:38px;height:38px;box-shadow:none;background:var(--soft)" onclick="App.expMonth(-1)" style="font-size:20px;font-weight:800;color:var(--ink)">‹</button>' +
+        '<button class="round-btn" style="width:38px;height:38px;box-shadow:none;background:var(--soft)" data-act="expMonth" data-arg="[-1]" style="font-size:20px;font-weight:800;color:var(--ink)">‹</button>' +
         '<div style="text-align:center"><div style="font-size:14.5px;font-weight:800">' + A.esc(arMonth(vm)) + '</div>' +
         '<div class="muted" style="font-size:11px">' + A.arNum(count) + ' عملية</div></div>' +
-        '<button class="round-btn" style="width:38px;height:38px;box-shadow:none;background:var(--soft)' + (monthShift === 0 ? ';opacity:.4' : '') + '" onclick="App.expMonth(1)" style="font-size:20px;font-weight:800;color:var(--ink)">›</button>' +
+        '<button class="round-btn" style="width:38px;height:38px;box-shadow:none;background:var(--soft)' + (monthShift === 0 ? ';opacity:.4' : '') + '" data-act="expMonth" data-arg="[1]" style="font-size:20px;font-weight:800;color:var(--ink)">›</button>' +
       '</div>' +
       '<div class="chips">' +
-        '<button class="chip' + (exFilter === 'month' ? ' on' : '') + '" onclick="App.expFilter(\'month\')">' + A.t('شهر واحد') + '</button>' +
-        '<button class="chip' + (exFilter === 'all' ? ' on' : '') + '" onclick="App.expFilter(\'all\')">' + A.t('كل الفترات') + '</button>' +
+        '<button class="chip' + (exFilter === 'month' ? ' on' : '') + '" data-act="expFilter" data-arg="[&quot;month&quot;]">' + A.t('شهر واحد') + '</button>' +
+        '<button class="chip' + (exFilter === 'all' ? ' on' : '') + '" data-act="expFilter" data-arg="[&quot;all&quot;]">' + A.t('كل الفترات') + '</button>' +
       '</div>' +
       '<div class="card"><div class="srow"><span>' + A.t('ميزانية الشهر') + '</span>' +
         '<span style="display:flex;align-items:center;gap:8px">' +
@@ -355,10 +355,10 @@
     A.openSheet('<h3>مصروف جديد</h3>' +
       '<input type="number" id="exa" placeholder="المبلغ بالجنيه…" inputmode="numeric">' +
       '<div class="row2" id="exCats">' + CATS.map(function (c, i) {
-        return '<button class="opt' + (i === 0 ? ' on' : '') + '" data-c="' + c[0] + '" onclick="App.pickExpCat(this)">' + catLabel(c[0]) + '</button>';
+        return '<button class="opt' + (i === 0 ? ' on' : '') + '" data-c="' + c[0] + '" data-act="pickExpCat" data-arg="[&quot;@el&quot;]">' + catLabel(c[0]) + '</button>';
       }).join('') + '</div>' +
       '<input type="text" id="exn" placeholder="فيمَ أُنفِق؟ (اختياري)">' +
-      '<button class="go" onclick="App.saveExpense()">حفظ</button>');
+      '<button class="go" data-act="saveExpense" data-arg="[]">حفظ</button>');
     setTimeout(function () { var el = document.getElementById('exa'); if (el) el.focus(); }, 60);
   };
   App.pickExpCat = function (b) {

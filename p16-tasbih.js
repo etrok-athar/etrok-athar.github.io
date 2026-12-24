@@ -156,21 +156,21 @@
 
   function chipsHTML(m) {
     var all = PRESETS.map(function (p, i) {
-      return '<button class="chip' + (m.idx === i ? ' on' : '') + '" onclick="App.msbPick(' + i + ')">' + A.esc(p.x) + '</button>';
+      return '<button class="chip' + (m.idx === i ? ' on' : '') + '" data-act="msbPick" data-arg="[&quot; + i + &quot;]">' + A.esc(p.x) + '</button>';
     });
     for (var c = 0; c < m.custom.length; c++) {
       var ci = PRESETS.length + c;
-      all.push('<button class="chip' + (m.idx === ci ? ' on' : '') + '" onclick="App.msbPick(' + ci + ')">' + A.esc(m.custom[c]) + '</button>');
+      all.push('<button class="chip' + (m.idx === ci ? ' on' : '') + '" data-act="msbPick" data-arg="[&quot; + ci + &quot;]">' + A.esc(m.custom[c]) + '</button>');
     }
     return '<div class="chips msb-chips">' + all.join('') +
-      '<button class="chip" onclick="App.msbAdd()">+ ذكر جديد</button></div>';
+      '<button class="chip" data-act="msbAdd" data-arg="[]">+ ذكر جديد</button></div>';
   }
 
   App.screens.tasbih = function () {
     var vibOk = (window.App && window.App.canVibrate) ? window.App.canVibrate() : !!navigator.vibrate;
     var m = st(), id = dhikrId(), n = countNow(), g = goalOf(id);
     var goals = GOALS.map(function (x) {
-      return '<button class="chip' + (g === x ? ' on' : '') + '" onclick="App.msbGoal(' + x + ')">' + A.arNum(x) + '</button>';
+      return '<button class="chip' + (g === x ? ' on' : '') + '" data-act="msbGoal" data-arg="[&quot; + x + &quot;]">' + A.arNum(x) + '</button>';
     }).join('');
 
     var h = '<div class="hdr"><div><div class="sub">عدّاد التسبيح</div><h1>المسبحة</h1></div>' +
@@ -179,16 +179,16 @@
       '<div class="msb-name" id="msbName">' + A.esc(dhikrName(id)) + '</div>' +
 
       '<div class="msb-wrap">' +
-        '<button class="msb-tap" id="msbTap" onclick="App.msbTap()" aria-label="سبّح، العدد الحالي ' + A.arNum(n) + '">' +
+        '<button class="msb-tap" id="msbTap" data-act="msbTap" data-arg="[]" aria-label="سبّح، العدد الحالي ' + A.arNum(n) + '">' +
           A.ring(goalPct(n, g), 224, 13, 'var(--teal)', 'var(--line)', ringInner(m)) +
         '</button>' +
         '<div class="msb-hint">اضغط في أي مكان في الدايرة</div>' +
       '</div>' +
 
       '<div class="msb-acts3">' +
-        '<button class="btn-line" onclick="App.msbUndo()">تراجع</button>' +
-        '<button class="btn-line" id="msbResetBtn" onclick="App.msbReset()">إعادة ضبط</button>' +
-        '<button class="btn-line" onclick="App.msbPickSheet()">اختيار الذكر</button>' +
+        '<button class="btn-line" data-act="msbUndo" data-arg="[]">تراجع</button>' +
+        '<button class="btn-line" id="msbResetBtn" data-act="msbReset" data-arg="[]">إعادة ضبط</button>' +
+        '<button class="btn-line" data-act="msbPickSheet" data-arg="[]">اختيار الذكر</button>' +
       '</div>' +
 
       chipsHTML(m) +
@@ -199,10 +199,10 @@
         '<div class="chips msb-chips" style="margin:0">' + goals + '</div>' +
         '<div class="msb-acts">' +
           (vibOk
-            ? '<button class="btn-line' + (m.vibe ? ' on' : '') + '" onclick="App.msbVibe()" aria-pressed="' + (m.vibe ? 'true' : 'false') + '">' +
+            ? '<button class="btn-line' + (m.vibe ? ' on' : '') + '" data-act="msbVibe" data-arg="[]" aria-pressed="' + (m.vibe ? 'true' : 'false') + '">' +
                 (m.vibe ? 'الاهتزاز مفتوح' : 'الاهتزاز مقفول') + '</button>'
             : '') +
-          '<button class="btn-line' + (m.sound ? ' on' : '') + '" onclick="App.msbSound()" aria-pressed="' + (m.sound ? 'true' : 'false') + '">' +
+          '<button class="btn-line' + (m.sound ? ' on' : '') + '" data-act="msbSound" data-arg="[]" aria-pressed="' + (m.sound ? 'true' : 'false') + '">' +
             (m.sound ? 'الصوت مفتوح' : 'الصوت مقفول') + '</button>' +
         '</div>' +
         (vibOk ? '' : '<div class="msb-hint" style="margin-top:10px;line-height:1.8">الاهتزاز مش مدعوم في المتصفح ده — بيشتغل في تطبيق أندرويد.</div>') +

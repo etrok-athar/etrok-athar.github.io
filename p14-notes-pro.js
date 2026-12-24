@@ -53,13 +53,13 @@
       list += '<div class="card" style="padding:12px 16px">' +
         '<div style="display:flex;align-items:center;gap:10px">' +
         (isVoice
-          ? '<button class="pb-play" onclick="App.notePlay(' + i + ')">' + A.IC.play + '</button>'
+          ? '<button class="pb-play" data-act="notePlay" data-arg="[&quot; + i + &quot;]">' + A.IC.play + '</button>'
           : '<div class="snum" style="background:var(--gold-tint);color:#C99A34">' + A.IC.note + '</div>') +
-        '<div style="flex:1;min-width:0" onclick="App.noteEdit(' + i + ')">' +
+        '<div style="flex:1;min-width:0" data-act="noteEdit" data-arg="[&quot; + i + &quot;]">' +
           '<div style="font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(n.t || (isVoice ? 'تسجيل' : 'ملاحظة')) + '</div>' +
           '<div class="muted" style="font-size:12px">' + esc(n.date) + (n.cat ? ' · ' + esc(n.cat) : '') + (isVoice ? ' · ' + A.arNum(n.dur || 0) + ' ثانية' : '') + '</div>' +
         '</div>' +
-        '<button class="btn-line mini" onclick="App.noteDelete(' + i + ')">حذف</button></div>' +
+        '<button class="btn-line mini" data-act="noteDelete" data-arg="[&quot; + i + &quot;]">حذف</button></div>' +
         (text ? '<div class="muted" style="font-size:13px;line-height:1.8;margin-top:8px;max-height:56px;overflow:hidden">' + esc(text.slice(0, 220)) + '</div>' : '') +
         linked + '</div>';
     }
@@ -69,9 +69,9 @@
     var cs = cats();
     if (cs.length) {
       catChips = '<div class="chips">' +
-        '<button class="chip' + (cat === '' ? ' on' : '') + '" onclick="App.noteCat(\'\')">كل التصنيفات</button>' +
+        '<button class="chip' + (cat === '' ? ' on' : '') + '" data-act="noteCat" data-arg="[&quot;&quot;]">كل التصنيفات</button>' +
         cs.map(function (c) {
-          return '<button class="chip' + (cat === c ? ' on' : '') + '" onclick="App.noteCat(\'' + esc(c).replace(/'/g, '&#39;') + '\')">' + esc(c) + '</button>';
+          return '<button class="chip' + (cat === c ? ' on' : '') + '" data-act="noteCat" data-arg="[&quot;' + esc(c).replace(/'/g, '&#39;') + '&quot;]">' + esc(c) + '</button>';
         }).join('') + '</div>';
     }
 
@@ -81,9 +81,9 @@
       '<div style="padding:0 18px 6px"><input class="search" placeholder="ابحث في الصفحات…" value="' + esc(search) + '" oninput="App.noteSearch(this.value)"></div>' +
       catChips +
       '<div class="card" style="text-align:center;padding:18px 16px">' +
-        '<button class="rec-btn" onclick="App.noteToggle()"><span class="rec-dot"></span>سجّل بصوتك</button>' +
+        '<button class="rec-btn" data-act="noteToggle" data-arg="[]"><span class="rec-dot"></span>سجّل بصوتك</button>' +
         '<div class="muted" style="font-size:12.5px;margin-top:10px" id="recState">يُحفظ التسجيل على جهازك ولا يُرسل إلى أي جهة</div>' +
-        '<button class="btn-line" style="width:100%;margin-top:12px" onclick="App.noteNew()">اكتب صفحة جديدة</button>' +
+        '<button class="btn-line" style="width:100%;margin-top:12px" data-act="noteNew" data-arg="[]">اكتب صفحة جديدة</button>' +
       '</div>' + list + '<div style="height:14px"></div>';
   };
 
@@ -169,7 +169,7 @@
     if (n.taskId) {
       var tt = null;
       for (var k = 0; k < s.tasks.length; k++) if (s.tasks[k].id === n.taskId) tt = s.tasks[k];
-      if (tt) linkTask = '<button class="chip" onclick="App.taskSheet(\'' + tt.id + '\')">مرتبطة بمهمة: ' + esc(tt.t) + '</button>';
+      if (tt) linkTask = '<button class="chip" data-act="taskSheet" data-arg="[&quot;' + tt.id + '&quot;]">مرتبطة بمهمة: ' + esc(tt.t) + '</button>';
     }
     A.openSheet('<input type="text" id="nEdT" value="' + esc(n.t || '') + '" placeholder="عنوان الصفحة" style="font-size:17px;font-weight:800" oninput="App.noteTouch()">' +
       '<div class="chips" style="margin:8px 0">' +
@@ -177,16 +177,16 @@
         linkTask +
       '</div>' +
       '<div class="ntool">' +
-        TOOLS.map(function (t) { return '<button onmousedown="event.preventDefault()" onclick="App.noteCmd(\'' + t[0] + '\')" title="' + t[2] + '">' + t[1] + '</button>'; }).join('') +
-        '<button onmousedown="event.preventDefault()" onclick="App.noteInsertCheck()" title="قائمة مهام">☑</button>' +
-        '<button onmousedown="event.preventDefault()" onclick="App.noteInsertTable()" title="جدول">▦</button>' +
-        '<button onmousedown="event.preventDefault()" onclick="App.noteInsertImage()" title="صورة">🖼</button>' +
-        '<button onmousedown="event.preventDefault()" onclick="App.noteInsertLink()" title="رابط">🔗</button>' +
+        TOOLS.map(function (t) { return '<button onmousedown="event.preventDefault()" data-act="noteCmd" data-arg="[&quot;' + t[0] + '&quot;]" title="' + t[2] + '">' + t[1] + '</button>'; }).join('') +
+        '<button onmousedown="event.preventDefault()" data-act="noteInsertCheck" data-arg="[]" title="قائمة مهام">☑</button>' +
+        '<button onmousedown="event.preventDefault()" data-act="noteInsertTable" data-arg="[]" title="جدول">▦</button>' +
+        '<button onmousedown="event.preventDefault()" data-act="noteInsertImage" data-arg="[]" title="صورة">🖼</button>' +
+        '<button onmousedown="event.preventDefault()" data-act="noteInsertLink" data-arg="[]" title="رابط">🔗</button>' +
       '</div>' +
       '<div id="nEd" class="nedit" contenteditable="true" oninput="App.noteTouch()">' + noteHtml(n) + '</div>' +
       '<div class="muted" style="font-size:11.5px;margin:6px 0 10px">يُحفظ تلقائيًا أثناء الكتابة.</div>' +
-      '<button class="go" onclick="App.noteDone()">تم</button>' +
-      '<button class="go ghost" style="margin-top:8px" onclick="App.noteDone()">إغلاق</button>');
+      '<button class="go" data-act="noteDone" data-arg="[]">تم</button>' +
+      '<button class="go ghost" style="margin-top:8px" data-act="noteDone" data-arg="[]">إغلاق</button>');
   };
   App.noteTouch = function () { scheduleSave(); };
 

@@ -69,37 +69,37 @@
         '<div class="row2" id="pOpts">' +
           ['high|عالية', 'mid|مهمة', 'low|عادية'].map(function (x) {
             var v = x.split('|');
-            return '<button class="opt' + (v[0] === 'mid' ? ' on' : '') + '" data-p="' + v[0] + '" onclick="App.pickP(this)">' + v[1] + '</button>';
+            return '<button class="opt' + (v[0] === 'mid' ? ' on' : '') + '" data-p="' + v[0] + '" data-act="pickP" data-arg="[&quot;@el&quot;]">' + v[1] + '</button>';
           }).join('') + '</div>' +
         '<div class="lbl-sm">اليوم</div>' +
         '<div class="row2" id="dOpts">' +
           ['today|اليوم', 'tomorrow|غدًا', 'week|الأسبوع'].map(function (x) {
             var v = x.split('|');
-            return '<button class="opt' + (v[0] === 'today' ? ' on' : '') + '" data-d="' + v[0] + '" onclick="App.pickD(this)">' + v[1] + '</button>';
+            return '<button class="opt' + (v[0] === 'today' ? ' on' : '') + '" data-d="' + v[0] + '" data-act="pickD" data-arg="[&quot;@el&quot;]">' + v[1] + '</button>';
           }).join('') + '</div>' +
         '<div class="lbl-sm">التكرار</div>' +
         '<div class="row2" id="rOpts">' +
           ['none|مرة واحدة', 'daily|كل يوم', 'weekly|كل أسبوع', 'monthly|كل شهر'].map(function (x) {
             var v = x.split('|');
-            return '<button class="opt' + (v[0] === 'none' ? ' on' : '') + '" data-r="' + v[0] + '" onclick="App.pickR(this)">' + v[1] + '</button>';
+            return '<button class="opt' + (v[0] === 'none' ? ' on' : '') + '" data-r="' + v[0] + '" data-act="pickR" data-arg="[&quot;@el&quot;]">' + v[1] + '</button>';
           }).join('') + '</div>' +
         '<div id="wdWrap" style="display:none"><div class="lbl-sm">أيام الأسبوع</div><div class="row2" id="wdOpts">' +
-          WD.map(function (w, i) { return '<button class="opt" data-w="' + i + '" onclick="App.pickWd(this)">' + w + '</button>'; }).join('') + '</div></div>' +
+          WD.map(function (w, i) { return '<button class="opt" data-w="' + i + '" data-act="pickWd" data-arg="[&quot;@el&quot;]">' + w + '</button>'; }).join('') + '</div></div>' +
         '<input type="text" id="ntime" placeholder="الوقت (مثال 18:00) — اختياري">' +
         '<input type="text" id="ntag" placeholder="مشروع أو وسم (اختياري) — مثلاً محتوى">' +
         '<div class="lbl-sm">اللون</div>' +
         '<div class="row2" id="cOpts" style="flex-wrap:wrap">' +
-          '<button class="opt on" data-c="" onclick="App.pickCol(this)" style="flex:0 0 auto;padding:8px 12px">بدون</button>' +
+          '<button class="opt on" data-c="" data-act="pickCol" data-arg="[&quot;@el&quot;]" style="flex:0 0 auto;padding:8px 12px">بدون</button>' +
           COLORS.map(function (c) {
-            return '<button class="opt" data-c="' + c + '" onclick="App.pickCol(this)" aria-label="لون" style="flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:' + c + ';border:2px solid var(--line)"></button>';
+            return '<button class="opt" data-c="' + c + '" data-act="pickCol" data-arg="[&quot;@el&quot;]" aria-label="لون" style="flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:' + c + ';border:2px solid var(--line)"></button>';
           }).join('') + '</div>' +
         '<div class="lbl-sm">التذكير</div>' +
         '<div class="row2" id="rmOpts" style="flex-wrap:wrap">' +
           REMINDS.map(function (r) {
-            return '<button class="opt' + (r[0] === 0 ? ' on' : '') + '" data-rm="' + r[0] + '" onclick="App.pickRem(this)" style="flex:0 0 auto">' + r[1] + '</button>';
+            return '<button class="opt' + (r[0] === 0 ? ' on' : '') + '" data-rm="' + r[0] + '" data-act="pickRem" data-arg="[&quot;@el&quot;]" style="flex:0 0 auto">' + r[1] + '</button>';
           }).join('') + '</div>' +
         '<textarea id="nnote" placeholder="ملاحظات على المهمة (اختياري)" style="width:100%;height:70px;border:1px solid var(--line);border-radius:14px;padding:12px;font-family:inherit;font-size:14px;background:var(--field);color:var(--ink)"></textarea>' +
-        '<button class="go" onclick="App.saveTask()">حفظ المهمة</button>');
+        '<button class="go" data-act="saveTask" data-arg="[]">حفظ المهمة</button>');
       setTimeout(function () { var i = document.getElementById('nt'); if (i) i.focus(); }, 60);
     };
   })(App.fab);
@@ -147,11 +147,11 @@
         '<div class="quran-text" style="font-size:14px;line-height:2">' + A.esc(p.q) + '</div>' +
         '<div class="muted" style="font-size:11.5px;margin-top:6px">' + A.esc(p.ref) + '</div>' +
         '<div class="muted" style="font-size:12px;margin-top:6px">' + p.t.map(function (x) { return A.esc(x[0]); }).join(' · ') + '</div>' +
-        '<button class="btn-teal" style="width:100%;margin-top:10px" onclick="App.addPreset(' + i + ')">أضف مهام المجموعة</button>' +
+        '<button class="btn-teal" style="width:100%;margin-top:10px" data-act="addPreset" data-arg="[&quot; + i + &quot;]">أضف مهام المجموعة</button>' +
         '</div>';
     }).join('');
     A.openSheet('<h3>مجموعات جاهزة</h3><div class="muted" style="font-size:12.5px;margin-bottom:10px">الاقتباسات من نص المصحف داخل التطبيق.</div>' + rows +
-      '<button class="go ghost" onclick="App.closeSheet()">إغلاق</button>');
+      '<button class="go ghost" data-act="closeSheet" data-arg="[]">إغلاق</button>');
   };
 
   App.addPreset = function (i) {
@@ -207,7 +207,7 @@
     if (!card) return;
     var wrap = document.createElement('div');
     wrap.style.cssText = 'padding:2px 18px 0';
-    wrap.innerHTML = '<button class="chip" id="presetBtn" onclick="App.presetsSheet()">مجموعات جاهزة</button>';
+    wrap.innerHTML = '<button class="chip" id="presetBtn" data-act="presetsSheet" data-arg="[]">مجموعات جاهزة</button>';
     if (card.nextSibling) el.insertBefore(wrap, card.nextSibling);
     else el.appendChild(wrap);
   };

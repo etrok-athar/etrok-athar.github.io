@@ -33,7 +33,7 @@
       else if (x[0] === 'witr') sub = 'بعد العشاء إلى الفجر';
       else sub = 'بعد العشاء';
       return '<div class="srow"><span style="display:flex;align-items:center;gap:9px;min-width:0">' +
-        '<button class="cb small' + (on ? ' on' : '') + '" onclick="App.sunnahToggle(\'' + x[0] + '\')">' + A.IC.check + '</button>' +
+        '<button class="cb small' + (on ? ' on' : '') + '" data-act="sunnahToggle" data-arg="[&quot;' + x[0] + '&quot;]">' + A.IC.check + '</button>' +
         '<span style="flex:none">' + x[1] + '</span>' +
         '<span class="muted" style="font-size:11px">' + sub + '</span></span></div>';
     }).join('');
@@ -133,7 +133,7 @@
     var acts = FRI.map(function (x) {
       var on = f.acts.indexOf(x[0]) >= 0;
       return '<div class="srow"><span style="display:flex;align-items:center;gap:9px">' +
-        '<button class="cb small' + (on ? ' on' : '') + '" onclick="App.friAct(\'' + x[0] + '\')">' + A.IC.check + '</button>' +
+        '<button class="cb small' + (on ? ' on' : '') + '" data-act="friAct" data-arg="[&quot;' + x[0] + '&quot;]">' + A.IC.check + '</button>' +
         x[1] + '</span></div>';
     }).join('');
     var win = '';
@@ -156,7 +156,7 @@
       '<div class="card-h" style="margin-top:12px"><h3 style="font-size:14.5px">الصلاة على النبي</h3>' +
       '<span class="pill p-mid">' + A.arNum(f.salawat) + '</span></div>' +
       '<div class="muted" style="font-size:12px;line-height:1.7">عدّاد للتذكير، مش عدّاد حسنات.</div>' +
-      '<button class="btn-teal" style="width:100%;margin-top:9px" onclick="App.friSalawat()">صلِّ على النبي</button>' +
+      '<button class="btn-teal" style="width:100%;margin-top:9px" data-act="friSalawat" data-arg="[]">صلِّ على النبي</button>' +
       win + '</div>';
   };
 })();

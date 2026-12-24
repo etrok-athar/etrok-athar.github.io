@@ -529,7 +529,7 @@
   function soundBtn() {
     return '<button class="snd' + (cardSound.on ? ' on' : '') + '" data-snd type="button" aria-pressed="' +
       (cardSound.on ? 'true' : 'false') + '" aria-label="' + (cardSound.on ? 'إيقاف الصوت' : 'تشغيل الصوت') +
-      '" onclick="App.cardSound.tap()">' +
+      '" data-act="cardSoundTap">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true">' +
         '<path class="spk" d="M4 9.4h3.3L12 5.5v13L7.3 14.6H4z"/>' +
         '<path class="wv w1" d="M15.3 8.7a4.7 4.7 0 0 1 0 6.6"/>' +
@@ -1043,10 +1043,41 @@
   document.addEventListener('click', function (e) {
     var el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
     if (!el) return;
-    var fn = ACTIONS[el.getAttribute('data-act')];
-    if (!fn) return;
+    var name = el.getAttribute('data-act');
+    var fn = ACTIONS[name];
     e.preventDefault();
-    try { fn(el.getAttribute('data-arg'), el, e); } catch (err) {}
+    if (fn) { try { fn(el.getAttribute('data-arg'), el, e); } catch (err) {} return; }
+    /* فعل عام: data-act="اسم الدالة في App" و data-arg="[وسائط JSON]"
+       و"@el" معناها الزر نفسه (بدل this) */
+    var target = App[name];
+    if (typeof target !== 'function') return;
+    var args = [];
+    try { args = JSON.parse(el.getAttribute('data-arg') || '[]'); } catch (err) { return; }
+    if (!Array.isArray(args)) args = [args];
+    for (var i = 0; i < args.length; i++) if (args[i] === '@el') args[i] = el;
+    try { target.apply(App, args); } catch (err) {}
+  });
+
+  /* أفعال مركّبة كانت مكتوبة كسلسلة أوامر جوه onclick */
+  App.action('closeOpenPage', function (arg) { App.closeSheet(); App.openPage(+arg); });
+  App.action('closeMushafTab', function (arg) { App.closeSheet(); App.mushafTab(String(arg)); });
+  App.action('shareText', function (arg) { App.shareCard({ text: String(arg) }); });
+  App.action('shareAyahCard', function (arg) {
+    var a2 = JSON.parse(arg || '[]');
+    App.shareCard({ text: String(a2[0] || ''), sub: String(a2[1] || '') });
+  });
+  App.action('shareNodeText', function (arg) {
+    var el = document.querySelector(String(arg));
+    App.shareCard({ text: el ? el.textContent : '' });
+  });
+  App.action('setValue', function (arg) {
+    var p2 = String(arg || '').split('|');
+    var el = document.getElementById(p2[0]);
+    if (el) el.value = p2.slice(1).join('|');
+  });
+  App.action('cardSoundTap', function () { try { cardSound.tap(); } catch (e) {} });
+  App.action('mushafChromeTap', function (arg, el) {
+    if (el && el._pressed) { el._pressed = false; try { App.mushafChrome(); } catch (e) {} }
   });
 
   function openSheet(html) {
@@ -1216,7 +1247,7 @@
     for (var i = 0; i < NAV_ITEMS.length; i++) {
       var it = NAV_ITEMS[i];
       var on = current === it[0];
-      h += '<button class="' + (on ? 'on' : '') + '" onclick="App.go(\'' + it[0] + '\')" aria-label="فتح ' + it[1] + '">' +
+      h += '<button class="' + (on ? 'on' : '') + '" data-act="go" data-arg="[&quot;' + it[0] + '&quot;]" aria-label="فتح ' + it[1] + '">' +
         '<span class="nico">' + IC[it[2]] + '</span><span class="nlb">' + it[1] + '</span></button>';
     }
     el.innerHTML = h;
@@ -1907,7 +1938,7 @@
   }
 
   function tile(key, label, sub, icon, tint, off) {
-    return '<button class="tile' + (off ? ' off' : '') + '" onclick="App.go(\'' + key + '\')">' +
+    return '<button class="tile' + (off ? ' off' : '') + '" data-act="go" data-arg="[&quot;' + key + '&quot;]">' +
       '<span class="ic ' + tint + '">' + icon + '</span>' +
       '<span class="t">' + label + '</span><span class="s">' + sub + '</span></button>';
   }
@@ -1983,7 +2014,7 @@
   function tasksCard() {
     var s = S();
     var list = s.tasks.filter(function (t) { return t.d === 'today'; }).slice(0, 4);
-    var h = '<div class="card"><div class="card-h"><h3>مهام اليوم</h3><a onclick="App.go(\'tasks\')">عرض الكل</a></div>';
+    var h = '<div class="card"><div class="card-h"><h3>مهام اليوم</h3><a data-act="go" data-arg="[&quot;tasks&quot;]">عرض الكل</a></div>';
     if (!list.length) h += App.emptyAct('لا توجد مهام اليوم.', '', 'إضافة مهمة', "App.go('tasks')");
     for (var i = 0; i < list.length; i++) h += App._.taskRow(list[i], true);
     return h + '</div>';
@@ -1993,7 +2024,7 @@
     var w = S().wird;
     var pct = Math.min(1, w.pages / Math.max(1, w.target));
     var left = Math.max(0, w.target - w.pages);
-    return '<div class="card" onclick="App.go(\'quran\')">' +
+    return '<div class="card" data-act="go" data-arg="[&quot;quran&quot;]">' +
       '<div class="card-h"><div><div class="sub muted" style="font-size:12px">ورد القرآن</div>' +
       '<div style="font-size:19px;font-weight:800">' + A.arNum(w.pages) + ' من ' + A.arNum(w.target) + ' صفحات</div></div>' +
       '<span class="pill p-low">' + (left ? 'متبقٍّ ' + A.arNum(left) + (left === 1 ? ' صفحة' : ' صفحتين') : 'أُنجز') + '</span></div>' +
@@ -2006,7 +2037,7 @@
     var s = S(), m = s.misbaha || {};
     var log = (m.log && m.log[A.today()]) || {}, today = 0;
     for (var k in log) if (log.hasOwnProperty(k)) today += log[k];
-    return '<div class="card msb-card" onclick="App.go(\'tasbih\')" style="cursor:pointer">' +
+    return '<div class="card msb-card" data-act="go" data-arg="[&quot;tasbih&quot;]" style="cursor:pointer">' +
       '<div class="msb-card-ic">' + A.IC.icTasbih + '</div>' +
       '<div class="msb-card-t"><b>المسبحة</b><span>متابعة التسبيح · عدّاد وهدف وسجل</span></div>' +
       (today ? '<span class="pill p-low">اليوم ' + A.arNum(today) + '</span>' : '') +
@@ -2027,12 +2058,12 @@
         '<div class="meta">اليوم: ' + A.arNum(t.count) + ' تسبيحة</div>' +
       '</div>' + A.ring(pct, 84, 8, '#F2C96D', 'rgba(255,255,255,.2)', inner) + '</div>' +
       '<div style="display:flex;gap:8px;align-items:stretch;margin-top:12px">' +
-        '<button class="btn-ghost" onclick="App.tasbeehReset()">صفّر</button>' +
-        '<button class="btn-gold" style="margin-top:0;flex:1" onclick="App.tasbeehTap()">سبّح</button>' +
+        '<button class="btn-ghost" data-act="tasbeehReset" data-arg="[]">صفّر</button>' +
+        '<button class="btn-gold" style="margin-top:0;flex:1" data-act="tasbeehTap" data-arg="[]">سبّح</button>' +
       '</div>' +
       '<div style="display:flex;gap:6px;margin-top:10px;overflow-x:auto">' +
         ['سبحان الله', 'الحمد لله', 'الله أكبر'].map(function (x) {
-          return '<button class="btn-ghost" style="flex:none;font-size:12px;padding:7px 12px" onclick="App.tasbeehPick(\'' + x + '\')">' + x + '</button>';
+          return '<button class="btn-ghost" style="flex:none;font-size:12px;padding:7px 12px" data-act="tasbeehPick" data-arg="[&quot;' + x + '&quot;]">' + x + '</button>';
         }).join('') +
       '</div></div>';
   }
@@ -2054,10 +2085,10 @@
   function ayahCard() {
     var t = ayahToday();
     if (!t) return '';
-    return '<div class="card" style="cursor:pointer" onclick="App.mushafOpenAt(' + t.s + ',' + t.a + ')">' +
+    return '<div class="card" style="cursor:pointer" data-act="mushafOpenAt" data-arg="[&quot; + t.s + &quot;, &quot; + t.a + &quot;]">' +
       '<div class="card-h" style="margin-bottom:6px"><h3 style="font-size:15px">آية اليوم</h3>' +
       '<span style="display:flex;align-items:center;gap:8px"><span class="pill p-tag">' + A.esc(t.name) + ' ' + A.arNum(t.a + 1) + '</span>' +
-      '<button class="mini-ic" aria-label="' + A.esc(A.t('مشاركة كصورة')) + '" onclick="event.stopPropagation();App.shareCard({text:' + JSON.stringify(t.text) + ',sub:' + JSON.stringify(t.name + ' ' + (t.a + 1)) + '})">' + A.IC.share + '</button></span></div>' +
+      '<button class="mini-ic" aria-label="' + A.esc(A.t('مشاركة كصورة')) + '" data-act="shareAyahCard" data-arg="' + A.esc(JSON.stringify([t.text, t.name + ' ' + (t.a + 1)])) + '">' + A.IC.share + '</button></span></div>' +
       '<div class="quran-text daily-ayah-text" lang="ar">' + A.esc(t.text) + '</div>' +
       '<div class="muted" style="font-size:11.5px;text-align:center;margin-top:8px">عرض التفسير والاستماع إلى التلاوة</div></div>';
   }
@@ -2068,7 +2099,7 @@
     var el = document.getElementById('s-home');
     el.innerHTML =
       '<div class="hdr"><div><div class="sub">' + A.dateLabel() + '</div><h1>' + greeting() + '</h1></div>' +
-      '<div class="hdr-r"><button class="round-btn" onclick="App.searchOpen()" aria-label="' + A.esc(A.t('بحث في كل حاجة')) + '">' + A.IC.search + '</button>' +
+      '<div class="hdr-r"><button class="round-btn" data-act="searchOpen" data-arg="[]" aria-label="' + A.esc(A.t('بحث في كل حاجة')) + '">' + A.IC.search + '</button>' +
       '<div class="brand" aria-hidden="true"><div class="avatar"><img src="img/avatar-logo.png" alt=""></div><div class="brand-nm">اترك أثر</div></div></div></div>' +
       heroHTML() + (App.dailyCard ? App.dailyCard() : '') + tilesHTML() + ayahCard() + (App.hadithCard ? App.hadithCard() : '') + tasksCard() + wirdCard() + misbahaCard();
   };
@@ -2086,9 +2117,9 @@
       '<span class="pill ' + pr[0] + '">' + pr[1] + '</span>' +
       (t.tag ? '<span class="pill p-tag">' + A.esc(t.tag) + '</span>' : '') + '</div>';
     return '<div class="task' + (t.done ? ' done' : '') + '">' +
-      '<div class="txt" onclick="App.toggleTask(\'' + t.id + '\')">' + A.esc(t.t) + (compact ? '' : meta) + '</div>' +
-      '<button class="task-more" onclick="App.taskSheet(\'' + t.id + '\')" aria-label="خيارات">⋯</button>' +
-      '<div class="cb' + (t.done ? ' on' : '') + '" onclick="App.toggleTask(\'' + t.id + '\')">' + A.IC.check.replace('stroke-width="1.9"', 'stroke-width="2.6"') + '</div>' +
+      '<div class="txt" data-act="toggleTask" data-arg="[&quot;' + t.id + '&quot;]">' + A.esc(t.t) + (compact ? '' : meta) + '</div>' +
+      '<button class="task-more" data-act="taskSheet" data-arg="[&quot;' + t.id + '&quot;]" aria-label="خيارات">⋯</button>' +
+      '<div class="cb' + (t.done ? ' on' : '') + '" data-act="toggleTask" data-arg="[&quot;' + t.id + '&quot;]">' + A.IC.check.replace('stroke-width="1.9"', 'stroke-width="2.6"') + '</div>' +
       '</div>';
   };
 
@@ -2135,7 +2166,7 @@
 
     var chips = [['today', 'اليوم'], ['tomorrow', 'غدًا'], ['week', 'الأسبوع'], ['all', 'الكل']];
     var chipH = '<div class="chips">' + chips.map(function (c) {
-      return '<button class="chip' + (filter === c[0] ? ' on' : '') + '" onclick="App.taskFilter(\'' + c[0] + '\')">' + c[1] + '</button>';
+      return '<button class="chip' + (filter === c[0] ? ' on' : '') + '" data-act="taskFilter" data-arg="[&quot;' + c[0] + '&quot;]">' + c[1] + '</button>';
     }).join('') + '</div>';
 
     /* tags */
@@ -2143,9 +2174,9 @@
     for (var q = 0; q < s.tasks.length; q++) if (s.tasks[q].tag) tags[s.tasks[q].tag] = (tags[s.tasks[q].tag] || 0) + 1;
     var tagKeys = Object.keys(tags);
     var tagH = tagKeys.length ? '<div class="chips">' +
-      '<button class="chip' + (tagFilter === '' ? ' on' : '') + '" onclick="App.taskTag(\'\')">كل المشاريع</button>' +
+      '<button class="chip' + (tagFilter === '' ? ' on' : '') + '" data-act="taskTag" data-arg="[&quot;&quot;]">كل المشاريع</button>' +
       tagKeys.map(function (k) {
-        return '<button class="chip' + (tagFilter === k ? ' on' : '') + '" onclick="App.taskTag(\'' + k + '\')">' + A.esc(k) + ' ' + A.arNum(tags[k]) + '</button>';
+        return '<button class="chip' + (tagFilter === k ? ' on' : '') + '" data-act="taskTag" data-arg="[&quot;' + k + '&quot;]">' + A.esc(k) + ' ' + A.arNum(tags[k]) + '</button>';
       }).join('') + '</div>' : '';
 
     /* week bars */
@@ -2237,23 +2268,23 @@
       '<div class="row2" id="pOpts">' +
         ['high|عالية', 'mid|مهمة', 'low|عادية'].map(function (x) {
           var v = x.split('|');
-          return '<button class="opt' + (v[0] === 'mid' ? ' on' : '') + '" data-p="' + v[0] + '" onclick="App.pickP(this)">' + v[1] + '</button>';
+          return '<button class="opt' + (v[0] === 'mid' ? ' on' : '') + '" data-p="' + v[0] + '" data-act="pickP" data-arg="[&quot;@el&quot;]">' + v[1] + '</button>';
         }).join('') + '</div>' +
       '<div style="font-size:13px;font-weight:700;margin:2px 0 6px">اليوم</div>' +
       '<div class="row2" id="dOpts">' +
         ['today|اليوم', 'tomorrow|غدًا', 'week|الأسبوع'].map(function (x) {
           var v = x.split('|');
-          return '<button class="opt' + (v[0] === 'today' ? ' on' : '') + '" data-d="' + v[0] + '" onclick="App.pickD(this)">' + v[1] + '</button>';
+          return '<button class="opt' + (v[0] === 'today' ? ' on' : '') + '" data-d="' + v[0] + '" data-act="pickD" data-arg="[&quot;@el&quot;]">' + v[1] + '</button>';
         }).join('') + '</div>' +
       '<div style="font-size:13px;font-weight:700;margin:2px 0 6px">متكررة؟</div>' +
       '<div class="row2" id="rOpts">' +
         ['none|غير متكررة', 'daily|كل يوم', 'weekly|كل أسبوع'].map(function (x) {
           var v = x.split('|');
-          return '<button class="opt' + (v[0] === 'none' ? ' on' : '') + '" data-r="' + v[0] + '" onclick="App.pickR(this)">' + v[1] + '</button>';
+          return '<button class="opt' + (v[0] === 'none' ? ' on' : '') + '" data-r="' + v[0] + '" data-act="pickR" data-arg="[&quot;@el&quot;]">' + v[1] + '</button>';
         }).join('') + '</div>' +
       '<input type="text" id="ntime" placeholder="الوقت (مثال 18:00) — اختياري">' +
       '<input type="text" id="ntag" placeholder="مشروع أو وسم (اختياري) — مثلاً محتوى">' +
-      '<button class="go" onclick="App.saveTask()">حفظ المهمة</button>');
+      '<button class="go" data-act="saveTask" data-arg="[]">حفظ المهمة</button>');
     setTimeout(function () { var i = document.getElementById('nt'); if (i) i.focus(); }, 60);
   };
   App.pickP = function (b) {
@@ -2299,17 +2330,17 @@
       '<div class="row2" id="pOpts">' +
         ['high|عالية', 'mid|مهمة', 'low|عادية'].map(function (x) {
           var v = x.split('|');
-          return '<button class="opt' + (v[0] === draft.p ? ' on' : '') + '" data-p="' + v[0] + '" onclick="App.pickP(this)">' + v[1] + '</button>';
+          return '<button class="opt' + (v[0] === draft.p ? ' on' : '') + '" data-p="' + v[0] + '" data-act="pickP" data-arg="[&quot;@el&quot;]">' + v[1] + '</button>';
         }).join('') + '</div>' +
       '<div style="font-size:13px;font-weight:700;margin:4px 0 6px">اليوم</div>' +
       '<div class="row2" id="dOpts">' +
         ['today|اليوم', 'tomorrow|غدًا', 'week|الأسبوع'].map(function (x) {
           var v = x.split('|');
-          return '<button class="opt' + (v[0] === draft.d ? ' on' : '') + '" data-d="' + v[0] + '" onclick="App.pickD(this)">' + v[1] + '</button>';
+          return '<button class="opt' + (v[0] === draft.d ? ' on' : '') + '" data-d="' + v[0] + '" data-act="pickD" data-arg="[&quot;@el&quot;]">' + v[1] + '</button>';
         }).join('') + '</div>' +
-      '<button class="go" onclick="App.saveTaskEdit(\'' + tid + '\')">حفظ التعديل</button>' +
-      '<button class="go ghost" style="margin-top:8px;color:#C4574A" onclick="App.deleteTask(\'' + tid + '\')">حذف المهمة</button>' +
-      '<button class="go ghost" style="margin-top:8px" onclick="App.closeSheet()">إلغاء</button>');
+      '<button class="go" data-act="saveTaskEdit" data-arg="[&quot;' + tid + '&quot;]">حفظ التعديل</button>' +
+      '<button class="go ghost" style="margin-top:8px;color:#C4574A" data-act="deleteTask" data-arg="[&quot;' + tid + '&quot;]">حذف المهمة</button>' +
+      '<button class="go ghost" style="margin-top:8px" data-act="closeSheet" data-arg="[]">إلغاء</button>');
   };
   App.saveTaskEdit = function (tid) {
     var s = S(), t = null;
@@ -2327,83 +2358,6 @@
     s.tasks = s.tasks.filter(function (x) { return x.id !== tid; });
     A.save(); A.closeSheet(); A.render(); A.toast('حُذفت');
   };
-
-  /* ---------- quran / wird ---------- */
-  function wirdDays() {
-    var w = S().wird;
-    if (!w.days) {
-      w.days = {};
-      if (w.date && w.pages) w.days[w.date] = w.pages;
-    }
-    return w.days;
-  }
-  function wirdStreak() {
-    var days = wirdDays(), n = 0, d = new Date();
-    for (var i = 0; i < 400; i++) {
-      var k = A.ymd(d);
-      if ((days[k] || 0) > 0) n++;
-      else if (i > 0) break;
-      d = A.addDays(d, -1);
-    }
-    return n;
-  }
-  function wirdTotal() {
-    var days = wirdDays(), n = 0;
-    for (var k in days) n += days[k] || 0;
-    return n;
-  }
-
-  App.screens.quran = function () {
-    var s = S(), w = s.wird;
-    var days = wirdDays();
-    if (w.date !== A.today()) { w.date = A.today(); w.pages = days[A.today()] || 0; A.save(); }
-    var pct = Math.min(1, w.pages / Math.max(1, w.target));
-    var inner = '<div class="big" style="font-size:30px">' + A.arNum(w.pages) + '</div><div class="small">من ' + A.arNum(w.target) + '</div>';
-    var streak = wirdStreak();
-    var last = s.mushaf && s.mushaf.mark;
-    document.getElementById('s-quran').innerHTML =
-      '<div class="hdr"><div><div class="sub">' + A.dateLabel() + ' · متتابع ' + A.arNum(streak) + ' يوم</div><h1>ورد القرآن</h1></div>' +
-      '<div class="round-btn">' + A.IC.book + '</div></div>' +
-      '<div class="card" style="text-align:center;padding:22px 16px">' +
-        '<div style="display:flex;justify-content:center">' +
-        A.ring(pct, 150, 11, 'var(--alt-accent,#2A8C70)', 'var(--line)', inner).replace('class="ring"', 'class="ring" style="width:150px;height:150px"') +
-        '</div>' +
-        '<div style="font-size:15px;font-weight:700;margin-top:14px">' +
-          (w.pages >= w.target ? 'أتممت ورد اليوم، بارك الله فيك' : (function () { var l = Math.max(0, w.target - w.pages); return l === 1 ? 'تبقّت صفحة واحدة لإتمام الورد' : (l === 2 ? 'تبقّت صفحتان لإتمام الورد' : 'متبقٍّ ' + A.arNum(l) + ' صفحات لإتمام الورد'); })()) + '</div>' +
-        '<div style="display:flex;gap:10px;margin-top:16px">' +
-          '<button class="btn-line" style="flex:1" onclick="App.wirdStep(-1)">− صفحة</button>' +
-          '<button class="btn-teal" style="flex:1.4" onclick="App.wirdStep(1)">+ صفحة</button>' +
-        '</div>' +
-        '<button class="btn-line" style="width:100%;margin-top:10px" onclick="App.go(\'mushaf\')">افتح المصحف للقراءة</button>' +
-      '</div>' +
-      (last && window.QURAN && window.QURAN.s ? '<div class="card" style="background:var(--teal-tint);cursor:pointer" onclick="App.mushafOpenAt(' + last.s + ',' + last.a + ')">' +
-        '<div class="card-h" style="margin-bottom:2px"><h3 style="font-size:15px">آخر موضع قراءة</h3><span class="pill p-low">علامة</span></div>' +
-        '<div style="font-size:13.5px;font-weight:700">' + A.esc(window.QURAN.s[last.s][0]) + ' · آية ' + A.arNum(last.a + 1) + '</div></div>' : '') +
-      '<div class="card"><div class="card-h"><h3>الورد اليومي</h3></div>' +
-        '<div class="srow"><span>هدف الورد اليومي</span>' +
-        '<select onchange="App.setWird(this.value)">' +
-        [1, 2, 3, 5, 10, 20].map(function (n) { return '<option value="' + n + '"' + (w.target === n ? ' selected' : '') + '>' + A.arNum(n) + ' صفحة</option>'; }).join('') +
-        '</select></div>' +
-        '<div class="srow"><span>أيام متتابعة</span><b style="color:var(--teal)">' + A.arNum(streak) + ' يوم</b></div>' +
-        '<div class="srow"><span>إجمالي ما قرأته</span><b>' + A.arNum(wirdTotal()) + ' صفحة</b></div>' +
-      '</div>' +
-      '<div class="card"><div class="card-h"><h3>نصيحة</h3></div>' +
-      '<div class="muted" style="font-size:13.5px;line-height:1.9">ورد قليل دائم خير من ورد كثير منقطع. تكفي صفحة يوميًا، وقد قال النبي ﷺ قال: «أحب الأعمال إلى الله أدومها وإن قل».' +
-      '</div></div>' +
-      '<div style="height:14px"></div>';
-  };
-
-  App.wirdStep = function (n) {
-    var w = S().wird, days = wirdDays(), t = A.today();
-    var cur = days[t] || 0;
-    var next = Math.max(0, cur + n);
-    days[t] = next;
-    w.pages = next; w.date = t;
-    if (n > 0) { try { App.haptic(20); } catch (e) {} }
-    A.save(); A.render();
-    if (next >= w.target && cur < w.target) A.toast('أتممت ورد اليوم، تقبّل الله منك');
-  };
-  App.setWird = function (v) { S().wird.target = +v; A.save(); A.render(); };
 
   /* ---------- goals ---------- */
   App.screens.goals = function () {
@@ -2423,18 +2377,18 @@
       for (var k = 0; k < g.steps.length; k++) {
         stepsH += '<div class="task" style="padding:7px 0">' +
           '<div class="txt" style="font-size:13.5px' + (g.steps[k].done ? ';text-decoration:line-through;color:var(--muted2)' : '') + '">' + A.esc(g.steps[k].t) + '</div>' +
-          '<button class="cb small' + (g.steps[k].done ? ' on' : '') + '" onclick="App.goalStepToggle(' + i + ',' + k + ')">' + A.IC.check + '</button>' +
-          '<button class="task-more" onclick="App.goalStepDel(' + i + ',' + k + ')">×</button></div>';
+          '<button class="cb small' + (g.steps[k].done ? ' on' : '') + '" data-act="goalStepToggle" data-arg="[&quot; + i + &quot;, &quot; + k + &quot;]">' + A.IC.check + '</button>' +
+          '<button class="task-more" data-act="goalStepDel" data-arg="[&quot; + i + &quot;, &quot; + k + &quot;]">×</button></div>';
       }
       h += '<div class="card"><div class="card-h" style="margin-bottom:6px">' +
         '<h3 style="font-size:15.5px">' + A.esc(g.t) + '</h3>' +
         '<span dir="ltr" style="font-size:13.5px;font-weight:800;color:var(--teal)">' + g.now + ' / ' + g.target + '</span></div>' +
         '<div class="bar"><i style="width:' + (pct * 100).toFixed(0) + '%"></i></div>' +
         '<div style="display:flex;gap:8px;margin-top:12px">' +
-          '<button class="btn-line" style="flex:1;padding:9px" onclick="App.goalStep(' + i + ',-1)">−</button>' +
-          '<button class="btn-teal" style="flex:1;padding:9px" onclick="App.goalStep(' + i + ',1)">+</button>' +
-          '<button class="btn-line" style="padding:9px 12px" onclick="App.goalAddStep(' + i + ')">+ خطوة</button>' +
-          '<button class="btn-line" style="padding:9px 12px;color:#C4574A" onclick="App.goalDelete(' + i + ')">حذف</button>' +
+          '<button class="btn-line" style="flex:1;padding:9px" data-act="goalStep" data-arg="[&quot; + i + &quot;, -1]">−</button>' +
+          '<button class="btn-teal" style="flex:1;padding:9px" data-act="goalStep" data-arg="[&quot; + i + &quot;, 1]">+</button>' +
+          '<button class="btn-line" style="padding:9px 12px" data-act="goalAddStep" data-arg="[&quot; + i + &quot;]">+ خطوة</button>' +
+          '<button class="btn-line" style="padding:9px 12px;color:#C4574A" data-act="goalDelete" data-arg="[&quot; + i + &quot;]">حذف</button>' +
         '</div>' +
         (g.steps.length ? '<div style="margin-top:10px"><div class="muted" style="font-size:11.5px;font-weight:700;margin-bottom:2px">الخطوات (' +
           A.arNum(stepsDone) + ' من ' + A.arNum(g.steps.length) + ')</div>' + stepsH + '</div>' : '') +
@@ -2456,7 +2410,7 @@
   App.goalAddStep = function (i) {
     var g = S().goals[i]; if (!g) return;
     A.openSheet('<h3>خطوة جديدة</h3><input type="text" id="gst" placeholder="خطوة صغيرة تقرّبك من الهدف…">' +
-      '<button class="go" onclick="App.saveGoalStep(' + i + ')">حفظ</button>');
+      '<button class="go" data-act="saveGoalStep" data-arg="[&quot; + i + &quot;]">حفظ</button>');
     setTimeout(function () { var el = document.getElementById('gst'); if (el) el.focus(); }, 60);
   };
   App.saveGoalStep = function (i) {
@@ -2471,8 +2425,8 @@
     var g = S().goals[i]; if (!g) return;
     A.openSheet('<h3>حذف هدف</h3><div class="muted" style="font-size:14px;line-height:1.9;margin-bottom:14px">سيؤدي هذا إلى حذف «' +
       A.esc(g.t) + '» وكل خطواته.</div>' +
-      '<button class="go" style="background:#C4574A" onclick="App.goalDeleteYes(' + i + ')">احذف</button>' +
-      '<button class="go ghost" style="margin-top:8px" onclick="App.closeSheet()">إلغاء</button>');
+      '<button class="go" style="background:#C4574A" data-act="goalDeleteYes" data-arg="[&quot; + i + &quot;]">احذف</button>' +
+      '<button class="go ghost" style="margin-top:8px" data-act="closeSheet" data-arg="[]">إلغاء</button>');
   };
   App.goalDeleteYes = function (i) {
     S().goals.splice(i, 1);
@@ -2487,7 +2441,7 @@
     A.openSheet('<h3>هدف جديد</h3>' +
       '<input type="text" id="gt" placeholder="اسم الهدف…">' +
       '<input type="number" id="gn" placeholder="القيمة المستهدفة؟" inputmode="numeric">' +
-      '<button class="go" onclick="App.saveGoal()">حفظ الهدف</button>');
+      '<button class="go" data-act="saveGoal" data-arg="[]">حفظ الهدف</button>');
     setTimeout(function () { var i = document.getElementById('gt'); if (i) i.focus(); }, 60);
   };
   App.saveGoal = function () {
@@ -2585,16 +2539,16 @@
     var catName = catLabel(c);   /* الاسم بلغة الواجهة مش عربي ثابت */
 
     var chipH = '<div class="chips">' + CATS.map(function (x) {
-      return '<button class="chip' + (c === x[0] ? ' on' : '') + '" onclick="App.adhkarCat(\'' + x[0] + '\')">' + catLabel(x[0]) + '</button>';
+      return '<button class="chip' + (c === x[0] ? ' on' : '') + '" data-act="adhkarCat" data-arg="[&quot;' + x[0] + '&quot;]">' + catLabel(x[0]) + '</button>';
     }).join('') + '</div>';
 
     var inner = '<div style="font-size:13px;font-weight:800;color:var(--alt-accent,#2A8C70)">' + A.arNum(reps) + '/' + A.arNum(it.c) + '</div>';
     var acts = isDone
-      ? '<div class="dhikr-act"><button class="btn-teal" onclick="App.adhkarNext()">' + A.t('التالي') + '</button>' +
+      ? '<div class="dhikr-act"><button class="btn-teal" data-act="adhkarNext" data-arg="[]">' + A.t('التالي') + '</button>' +
         '<span class="muted" style="font-size:13px">' + A.t('تم بحمد الله') + '</span></div>'
       : '<div class="dhikr-act">' +
-        '<button class="btn-teal" onclick="App.adhkarRep()">' + A.t('تسبيح / تم') + '</button>' +
-        '<button class="btn-line" onclick="App.adhkarNext()">' + A.t('لاحقًا') + '</button>' +
+        '<button class="btn-teal" data-act="adhkarRep" data-arg="[]">' + A.t('تسبيح / تم') + '</button>' +
+        '<button class="btn-line" data-act="adhkarNext" data-arg="[]">' + A.t('لاحقًا') + '</button>' +
         A.ring(it.c ? reps / it.c : 0, 52, 5, 'var(--alt-accent,#2A8C70)', 'var(--alt-soft,#E7F2EC)', inner).replace('class="ring"', 'class="mini-ring"') +
         '</div>';
 
@@ -2618,7 +2572,7 @@
 
     h += '<div class="dhikr-card">' +
       '<div class="dhikr-top"><span>' + A.t('الذكر') + ' ' + A.arNum(idx + 1) + ' ' + A.t('من') + ' ' + A.arNum(items.length) + '</span>' +
-      '<button class="mini-ic" aria-label="' + A.esc(A.t('مشاركة كصورة')) + '" onclick="App.shareCard({text:document.querySelector(\'#s-adhkar .dhikr-txt\').textContent})">' + A.IC.share + '</button>' +
+      '<button class="mini-ic" aria-label="' + A.esc(A.t('مشاركة كصورة')) + '" data-act="shareNodeText" data-arg="#s-adhkar .dhikr-txt">' + A.IC.share + '</button>' +
       '<span class="dhikr-num">' + (it.c > 1 ? A.t('يُقال') + ' ' + A.arNum(it.c) + ' ' + A.t('مرات') : A.t('يُقال مرة')) + '</span></div>' +
       (function () {
         var quran = isQuranDhikr(c, idx);
@@ -2628,7 +2582,7 @@
         var rtl = (tx === it.x);   /* النص العربي (آية أو ذكر بلا ترجمة) بيفضل من اليمين */
         var keep = quran ? ' data-keep-ar="1"' : '';
         var dir = rtl ? ' dir="rtl" style="text-align:right"' : ' dir="ltr" style="text-align:left"';
-        return '<div class="dhikr-txt"' + keep + ' onclick="App.adhkarRep()"' + dir + '>' + A.esc(tx) + '</div>' +
+        return '<div class="dhikr-txt"' + keep + ' data-act="adhkarRep" data-arg="[]"' + dir + '>' + A.esc(tx) + '</div>' +
           (tv ? '<div class="dhikr-v"' + keep + dir + '>' + A.esc(tv) + '</div>' : '');
       })() +
       acts + '</div>';
@@ -2637,7 +2591,7 @@
     h += '<div class="card" style="padding:8px 16px"><div class="card-h" style="margin:10px 0 4px"><h3 style="font-size:15px">' + A.t('كل الأذكار') + ' ' + catName + '</h3></div>';
     for (var i = 0; i < items.length; i++) {
       var dn = rec.done.indexOf(i) >= 0;
-      h += '<div class="task" onclick="App.adhkarOpen(' + i + ')" style="cursor:pointer">' +
+      h += '<div class="task" data-act="adhkarOpen" data-arg="[&quot; + i + &quot;]" style="cursor:pointer">' +
         '<div class="txt" style="font-size:13.5px;color:' + (dn ? '#B4BDB8' : '#17241F') + '">' +
         (function () {
           var quran = isQuranDhikr(c, i);
@@ -2655,7 +2609,7 @@
     /* عدّاد التسبيح اتشال من هنا: مكانه شاشة المسبحة، واللي بيفضل رابط قراءة فقط */
     var mm = S().misbaha || {}, ml = (mm.log && mm.log[A.today()]) || {}, mToday = 0;
     for (var mk in ml) if (ml.hasOwnProperty(mk)) mToday += ml[mk];
-    h += '<div class="card msb-card" onclick="App.go(\'tasbih\')" style="cursor:pointer;margin-top:10px">' +
+    h += '<div class="card msb-card" data-act="go" data-arg="[&quot;tasbih&quot;]" style="cursor:pointer;margin-top:10px">' +
       '<div class="msb-card-ic">' + A.IC.icTasbih + '</div>' +
       '<div class="msb-card-t"><b>المسبحة</b><span>' + (mToday ? 'عدّيت النهارده ' + A.arNum(mToday) + ' تسبيحة' : 'افتح المسبحة وابدأ العدّ') + '</span></div>' +
       '<span class="mchev" style="color:var(--muted)">‹</span></div>';

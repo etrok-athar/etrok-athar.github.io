@@ -146,11 +146,11 @@
       PKEYS.map(function (p) {
         return '<div class="srow"><span>' + p[1] + '</span>' +
           '<span style="display:flex;align-items:center;gap:10px">' +
-          '<button class="btn-line mini" onclick="App.qadaAdd(\'' + p[0] + '\',-1)">−</button>' +
+          '<button class="btn-line mini" data-act="qadaAdd" data-arg="[&quot;' + p[0] + '&quot;,-1]"">−</button>' +
           '<b style="min-width:26px;text-align:center">' + A.arNum(q[p[0]] || 0) + '</b>' +
-          '<button class="btn-line mini" onclick="App.qadaAdd(\'' + p[0] + '\',1)">+</button></span></div>';
+          '<button class="btn-line mini" data-act="qadaAdd" data-arg="[&quot;' + p[0] + '&quot;,1]"">+</button></span></div>';
       }).join('') +
-      '<button class="go" style="margin-top:10px" onclick="App.closeSheet()">تم</button>');
+      '<button class="go" style="margin-top:10px" data-act="closeSheet" data-arg="[]">تم</button>');
   };
 
   App.sunnahToggle = function (k) {
@@ -174,7 +174,7 @@
       rows += '<div class="prow' + (isNext ? ' next' : '') + (done ? ' prayed' : '') + '">' +
         '<span class="n">' + icon + (isNext ? '<span class="dot"></span>' : '') + p.n + '</span>' +
         '<span class="v">' + (isNext ? '<span class="badge-now">التالية</span>' : '') + A.fmtT(p.h) +
-          (isFard ? '<button class="pcheck' + (done ? ' on' : '') + '" onclick="App.prayerMark(\'' + p.k + '\')">✓</button>' : '') +
+          (isFard ? '<button class="pcheck' + (done ? ' on' : '') + '" data-act="prayerMark" data-arg="[&quot;' + p.k + '&quot;]">✓</button>' : '') +
         '</span></div>';
       /* الضحى نافذة بعد الشروق بربع ساعة، مش وقت الشروق نفسه: بنعرض
          الشروق بتوقيته والضحى بتوقيتها، زي التطبيق بالظبط */
@@ -208,7 +208,7 @@
         '<span class="pill p-low">' + A.arNum(sunDone) + ' من ' + A.arNum(SUNAN.length) + '</span></div>' +
         SUNAN.map(function (x) {
           return '<div class="srow"><span style="display:flex;align-items:center;gap:9px">' +
-            '<button class="cb small' + (sun[x[0]] ? ' on' : '') + '" onclick="App.sunnahToggle(\'' + x[0] + '\')">' + A.IC.check + '</button>' +
+            '<button class="cb small' + (sun[x[0]] ? ' on' : '') + '" data-act="sunnahToggle" data-arg="[&quot;' + x[0] + '&quot;]">' + A.IC.check + '</button>' +
             x[1] + '<span class="muted" style="font-size:11.5px">(' + x[2] + ')</span></span></div>';
         }).join('') +
         '<div class="hint">' + A.t('«من صلّى اثنتي عشرة ركعة في يوم وليلة بُني له بيت في الجنة» — رواه مسلم.') + '</div></div>' +
@@ -218,10 +218,10 @@
         '<span class="pill ' + (qt ? 'p-high' : 'p-low') + '">' + (qt ? A.arNum(qt) + ' متبقية' : 'لا يوجد') + '</span></div>' +
         '<div class="muted" style="font-size:13px;line-height:1.8">' +
         (qt ? 'عليك ' + A.arNum(qt) + ' صلاة فائتة. ابدأ بالفجر ثم اقضِ ما يليه بالترتيب.' : 'لا توجد صلوات فائتة مسجّلة.') + '</div>' +
-        '<button class="btn-line" style="width:100%;margin-top:10px" onclick="App.qadaSheet()">عدّل صلوات القضاء</button></div>' +
+        '<button class="btn-line" style="width:100%;margin-top:10px" data-act="qadaSheet" data-arg="[]">عدّل صلوات القضاء</button></div>' +
       (function () {
         var f = S().fast || {}, qd = f.qada || 0, td = (f.log || {})[A.today()] || '';
-        return '<div class="card" style="cursor:pointer" onclick="App.go(\'fast\')">' +
+        return '<div class="card" style="cursor:pointer" data-act="go" data-arg="[&quot;fast&quot;]">' +
           '<div class="card-h"><h3>الصيام</h3>' +
           '<span class="pill ' + (td === 'fasted' ? 'p-low' : 'p-mid') + '">' + (td === 'fasted' ? 'صائم اليوم' : 'لم يُسجَّل اليوم') + '</span></div>' +
           '<div class="muted" style="font-size:13px;line-height:1.8">' +
@@ -246,12 +246,12 @@
         '<div class="qibla-deg">' + A.arNum(Math.round(q)) + ' <span style="font-size:15px;font-weight:700;color:var(--muted)">درجة</span></div>' +
         '<div class="qibla-hint" id="qhint">ضع الهاتف على سطح مستوٍ وحرّكه حتى يشير السهم إلى الكعبة.</div></div>' +
       '<div class="card"><div class="card-h"><h3>الأذان</h3>' +
-        '<button class="switch' + (st.adhanOn ? ' on' : '') + '" onclick="App.toggleAdhan()"><i></i></button></div>' +
+        '<button class="switch' + (st.adhanOn ? ' on' : '') + '" data-act="toggleAdhan" data-arg="[]"><i></i></button></div>' +
         '<div class="muted" style="font-size:12.5px;line-height:1.8">' +
         (notifOk ? A.t('يعمل الأذان تلقائيًا عند دخول الوقت، حتى إذا كان التطبيق مغلقًا.') : 'الإشعارات غير مفعّلة — اسمح بالإشعارات لتفعيل تنبيه الأذان.') + '</div>' +
-        (notifOk ? '' : '<button class="btn-teal" style="width:100%;margin-top:10px" onclick="App.askNotif()">اسمح بالتنبيهات</button>') +
-        '<div class="rowlink" style="margin-top:6px" onclick="App.go(\'more\')"><span>صوت الأذان وصلوات الأذان والتذكير</span>' + A.IC.chev + '</div>' +
-        '<button class="btn-line" style="width:100%;margin-top:8px" onclick="App.stopAdhan()">إيقاف الأذان إذا كان جاريًا</button></div>' +
+        (notifOk ? '' : '<button class="btn-teal" style="width:100%;margin-top:10px" data-act="askNotif" data-arg="[]">اسمح بالتنبيهات</button>') +
+        '<div class="rowlink" style="margin-top:6px" data-act="go" data-arg="[&quot;more&quot;]"><span>صوت الأذان وصلوات الأذان والتذكير</span>' + A.IC.chev + '</div>' +
+        '<button class="btn-line" style="width:100%;margin-top:8px" data-act="stopAdhan" data-arg="[]">إيقاف الأذان إذا كان جاريًا</button></div>' +
       '<div style="height:14px"></div>';
 
     startCompass();
@@ -277,7 +277,7 @@
       var dt = new Date(now.getFullYear(), now.getMonth(), d);
       var t = A.timesFor(dt);
       var isToday = A.ymd(dt) === A.today();
-      h += '<div onclick="App.daySheet(' + d + ')" style="display:flex;gap:6px;font-size:12px;font-weight:700;padding:7px 2px;' +
+      h += '<div data-act="daySheet" data-arg="[&quot; + d + &quot;]" style="display:flex;gap:6px;font-size:12px;font-weight:700;padding:7px 2px;' +
         'border-top:1px solid var(--line);' + (isToday ? 'background:var(--teal-tint);border-radius:9px;' : '') + '">' +
         '<span style="flex:.7;color:' + (isToday ? 'var(--teal)' : 'inherit') + '">' + A.arNum(d) + '</span>' +
         ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'].map(function (k) {
@@ -300,7 +300,7 @@
       }).join('') +
       '<div class="hint">الضحى: تبدأ بعد الشروق بربع ساعة وتنتهي قبل الظهر بعشر دقايق.</div>' +
       '<div class="hint">الحساب: ' + window.Prayer.METHODS[S().settings.method].name + ' · العصر على رأي الجمهور</div>' +
-      '<button class="go" style="margin-top:10px" onclick="App.closeSheet()">تم</button>');
+      '<button class="go" style="margin-top:10px" data-act="closeSheet" data-arg="[]">تم</button>');
   };
 
   /* ---------- actions ---------- */
@@ -410,13 +410,13 @@
       list += '<div class="card" style="padding:12px 16px">' +
         '<div style="display:flex;align-items:center;gap:10px">' +
         (isVoice
-          ? '<button class="pb-play" onclick="App.notePlay(' + i + ')">' + A.IC.play + '</button>'
+          ? '<button class="pb-play" data-act="notePlay" data-arg="[&quot; + i + &quot;]">' + A.IC.play + '</button>'
           : '<div class="snum" style="background:var(--gold-tint);color:#C99A34">' + A.IC.note + '</div>') +
-        '<div style="flex:1;min-width:0" onclick="App.noteOpen(' + i + ')">' +
+        '<div style="flex:1;min-width:0" data-act="noteOpen" data-arg="[&quot; + i + &quot;]">' +
           '<div style="font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + A.esc(n.t || (isVoice ? 'تسجيل' : 'ملاحظة')) + '</div>' +
           '<div class="muted" style="font-size:12px">' + A.esc(n.date) + (isVoice ? ' · ' + A.arNum(n.dur || 0) + ' ثانية' : '') + '</div>' +
         '</div>' +
-        '<button class="btn-line mini" onclick="App.noteDelete(' + i + ')">حذف</button></div>' +
+        '<button class="btn-line mini" data-act="noteDelete" data-arg="[&quot; + i + &quot;]">حذف</button></div>' +
         (n.body ? '<div class="muted" style="font-size:13px;line-height:1.8;margin-top:8px;max-height:56px;overflow:hidden">' + A.esc(n.body) + '</div>' : '') +
         '</div>';
     }
@@ -426,11 +426,11 @@
       '<div class="hdr"><div><div class="sub">' + A.arNum(s.notes.length) + ' ملاحظة · على جهازك فقط</div><h1>المفكرة</h1></div>' +
       '<div class="round-btn">' + A.IC.mic + '</div></div>' +
       '<div class="card" style="text-align:center;padding:18px 16px">' +
-        '<button class="rec-btn' + (recording ? ' on' : '') + '" onclick="App.noteToggle()">' +
+        '<button class="rec-btn' + (recording ? ' on' : '') + '" data-act="noteToggle" data-arg="[]">' +
           '<span class="rec-dot"></span>' + (recording ? 'إيقاف' : 'سجّل بصوتك') + '</button>' +
         '<div class="muted" style="font-size:12.5px;margin-top:10px" id="recState">' +
           (recording ? 'جارٍ التسجيل… اضغط «إيقاف» عند الانتهاء' : 'يُحفظ التسجيل على جهازك ولا يُرسل إلى أي جهة') + '</div>' +
-        '<button class="btn-line" style="width:100%;margin-top:12px" onclick="App.noteNew()">اكتب ملاحظة نصية</button>' +
+        '<button class="btn-line" style="width:100%;margin-top:12px" data-act="noteNew" data-arg="[]">اكتب ملاحظة نصية</button>' +
       '</div>' + list + '<div style="height:14px"></div>';
   };
 
@@ -439,8 +439,8 @@
       '<input type="text" id="nTitle" placeholder="العنوان…">' +
       '<textarea id="nBody" placeholder="اكتب ملاحظتك…" style="width:100%;height:130px;border:1px solid var(--line);' +
       'border-radius:14px;padding:12px;font-family:inherit;font-size:15px;background:var(--field);color:var(--ink);margin-bottom:10px"></textarea>' +
-      '<button class="go" onclick="App.saveNote()">حفظ</button>' +
-      '<button class="go ghost" style="margin-top:8px" onclick="App.closeSheet()">إلغاء</button>');
+      '<button class="go" data-act="saveNote" data-arg="[]">حفظ</button>' +
+      '<button class="go ghost" style="margin-top:8px" data-act="closeSheet" data-arg="[]">إلغاء</button>');
     setTimeout(function () { var el = document.getElementById('nTitle'); if (el) el.focus(); }, 60);
   };
 
@@ -463,8 +463,8 @@
       '<textarea id="nEdit" style="width:100%;height:180px;border:1px solid var(--line);border-radius:14px;padding:12px;' +
       'font-family:inherit;font-size:15px;background:var(--field);color:var(--ink);margin-bottom:10px">' + A.esc(n.body || '') + '</textarea>' +
       '<input type="text" id="nEditT" value="' + A.esc(n.t || '') + '" placeholder="العنوان">' +
-      '<button class="go" onclick="App.saveNoteEdit(' + i + ')">حفظ التعديل</button>' +
-      '<button class="go ghost" style="margin-top:8px" onclick="App.closeSheet()">إغلاق</button>');
+      '<button class="go" data-act="saveNoteEdit" data-arg="[&quot; + i + &quot;]">حفظ التعديل</button>' +
+      '<button class="go ghost" style="margin-top:8px" data-act="closeSheet" data-arg="[]">إغلاق</button>');
   };
 
   App.saveNoteEdit = function (i) {

@@ -167,7 +167,7 @@
       var q = jSearch.trim();
       hits = Object.keys(st).filter(function (k) { return (st[k].text || '').indexOf(q) >= 0; })
         .sort().reverse().slice(0, 30).map(function (k) {
-          return '<div class="card" style="padding:10px 14px" onclick="App.journalGo(\'' + k + '\')">' +
+          return '<div class="card" style="padding:10px 14px" data-act="journalGo" data-arg="[&quot;' + k + '&quot;]">' +
             '<div style="font-size:13px;font-weight:800">' + A.esc(jLabel(k)) + '</div>' +
             '<div class="muted" style="font-size:12.5px;margin-top:4px">' + A.esc((st[k].text || '').slice(0, 90)) + '</div></div>';
         }).join('');
@@ -181,9 +181,9 @@
       '<div class="round-btn">' + A.IC.check + '</div></div>' +
       emptyHint +
       '<div style="display:flex;gap:8px;padding:0 18px 8px">' +
-        '<button class="btn-line" style="flex:1" onclick="App.journalStep(-1)">اليوم السابق</button>' +
-        '<button class="btn-line" style="flex:1" onclick="App.journalToday()">اليوم</button>' +
-        '<button class="btn-line" style="flex:1" onclick="App.journalStep(1)">اليوم التالي</button>' +
+        '<button class="btn-line" style="flex:1" data-act="journalStep" data-arg="[-1]">اليوم السابق</button>' +
+        '<button class="btn-line" style="flex:1" data-act="journalToday" data-arg="[]">اليوم</button>' +
+        '<button class="btn-line" style="flex:1" data-act="journalStep" data-arg="[1]">اليوم التالي</button>' +
       '</div>' +
       '<div style="padding:0 18px 8px"><input class="search" placeholder="ابحث في اليوميات…" value="' + A.esc(jSearch) + '" oninput="App.journalSearch(this.value)"></div>' +
       (jSearch.trim() ? hits :

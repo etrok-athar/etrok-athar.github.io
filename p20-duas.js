@@ -15,7 +15,7 @@
     var d = list(), body = '';
     for (var i = d.length - 1; i >= 0; i--) {
       var x = d[i];
-      body += '<div class="card" style="padding:14px 16px;cursor:pointer" onclick="App.duaOpen(' + i + ')">' +
+      body += '<div class="card" style="padding:14px 16px;cursor:pointer" data-act="duaOpen" data-arg="[&quot; + i + &quot;]">' +
         '<div class="card-h" style="margin-bottom:3px"><h3 style="font-size:15.5px">' + A.esc(x.t) + '</h3>' +
         '<span class="pill p-low">' + (x.date || '') + '</span></div>' +
         '<div class="muted" style="font-size:13px;line-height:1.8">' +
@@ -26,7 +26,7 @@
     document.getElementById('s-duas').innerHTML =
       '<div class="hdr"><div><div class="sub">' + A.arNum(d.length) + ' دعاء محفوظ</div><h1>أدعيتي</h1></div>' +
       '<div class="round-btn">' + A.IC.icAdhkar + '</div></div>' +
-      '<button class="btn-teal" style="width:100%;margin-bottom:12px" onclick="App.duaNew()">دعاء جديد</button>' +
+      '<button class="btn-teal" style="width:100%;margin-bottom:12px" data-act="duaNew" data-arg="[]">دعاء جديد</button>' +
       body + '<div style="height:14px"></div>';
   };
 
@@ -34,7 +34,7 @@
     A.openSheet('<h3>دعاء جديد</h3>' +
       '<input type="text" id="dqt" placeholder="عنوان الدعاء…">' +
       '<textarea id="dqb" rows="6" placeholder="اكتب الدعاء…" style="width:100%;margin-top:10px;font-family:inherit;font-size:14px;line-height:1.9;border:1px solid var(--line);border-radius:14px;padding:11px;background:var(--field);color:var(--ink)"></textarea>' +
-      '<button class="go" style="margin-top:10px" onclick="App.duaSave()">حفظ</button>');
+      '<button class="go" style="margin-top:10px" data-act="duaSave" data-arg="[]">حفظ</button>');
   };
 
   App.duaSave = function () {
@@ -51,10 +51,10 @@
     A.openSheet('<h3>' + A.esc(x.t) + '</h3>' +
       '<div style="font-size:15px;line-height:2;white-space:pre-wrap;margin:6px 0 12px">' + A.esc(x.body) + '</div>' +
       '<div style="display:flex;gap:8px">' +
-        '<button class="btn-line" style="flex:1" onclick="App.duaEdit(' + i + ')">تعديل</button>' +
-        '<button class="btn-line" style="flex:1" onclick="App.duaDelete(' + i + ')">حذف</button>' +
+        '<button class="btn-line" style="flex:1" data-act="duaEdit" data-arg="[&quot; + i + &quot;]">تعديل</button>' +
+        '<button class="btn-line" style="flex:1" data-act="duaDelete" data-arg="[&quot; + i + &quot;]">حذف</button>' +
       '</div>' +
-      '<button class="go" style="margin-top:10px" onclick="App.closeSheet()">تم</button>');
+      '<button class="go" style="margin-top:10px" data-act="closeSheet" data-arg="[]">تم</button>');
   };
 
   App.duaEdit = function (i) {
@@ -62,7 +62,7 @@
     A.openSheet('<h3>تعديل الدعاء</h3>' +
       '<input type="text" id="dqt" value="' + A.esc(x.t) + '">' +
       '<textarea id="dqb" rows="6" style="width:100%;margin-top:10px;font-family:inherit;font-size:14px;line-height:1.9;border:1px solid var(--line);border-radius:14px;padding:11px;background:var(--field);color:var(--ink)">' + A.esc(x.body) + '</textarea>' +
-      '<button class="go" style="margin-top:10px" onclick="App.duaUpdate(' + i + ')">حفظ التعديل</button>');
+      '<button class="go" style="margin-top:10px" data-act="duaUpdate" data-arg="[&quot; + i + &quot;]">حفظ التعديل</button>');
   };
 
   App.duaUpdate = function (i) {
@@ -79,8 +79,8 @@
     A.openSheet('<h3>حذف الدعاء</h3>' +
       '<div class="muted" style="font-size:14px;line-height:1.9;margin-bottom:14px">«' + A.esc(x.t) + '» هيتشال من القائمة.</div>' +
       '<div style="display:flex;gap:8px">' +
-        '<button class="btn-line" style="flex:1" onclick="App.closeSheet()">إلغاء</button>' +
-        '<button class="btn-teal" style="flex:1" onclick="App.duaDeleteNow(' + i + ')">حذف</button>' +
+        '<button class="btn-line" style="flex:1" data-act="closeSheet" data-arg="[]">إلغاء</button>' +
+        '<button class="btn-teal" style="flex:1" data-act="duaDeleteNow" data-arg="[&quot; + i + &quot;]">حذف</button>' +
       '</div>');
   };
 
@@ -92,7 +92,7 @@
   /* كارت المدخل في شاشة الأذكار */
   App.duasCard = function () {
     var n = list().length;
-    return '<div class="card" style="cursor:pointer" onclick="App.go(\'duas\')">' +
+    return '<div class="card" style="cursor:pointer" data-act="go" data-arg="[&quot;duas&quot;]">' +
       '<div class="msb-card"><div class="msb-card-ic">' + A.IC.icAdhkar + '</div>' +
       '<div class="msb-card-t"><b>أدعيتي</b><span>' +
       (n ? A.arNum(n) + ' دعاء محفوظ' : 'احفظ أدعيتك الخاصة هنا') + '</span></div>' +

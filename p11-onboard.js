@@ -118,7 +118,7 @@
     var code = cur && cur.code ? cur.code : 'EG';
     if (!A.countryName(code)) code = 'EG';
     return '<input type="hidden" id="' + id + '" value="' + code + '">' +
-      '<button type="button" class="ob-in ctry-field" onclick="App.countryOpen(\'' + id + '\')">' +
+      '<button type="button" class="ob-in ctry-field" data-act="countryOpen" data-arg="[&quot;' + id + '&quot;]">' +
         '<span class="ctry-val" id="' + id + '-val">' + A.flagImg(code) + '<span>' + esc(A.countryLabel(code)) + '</span></span>' +
         '<span class="ctry-chev">⌄</span>' +
       '</button>';
@@ -140,7 +140,7 @@
     for (var i = 0; i < COUNTRIES.length; i++) {
       var c = COUNTRIES[i][0];
       rows += '<button type="button" class="ctry-row' + (c === cur ? ' on' : '') + '" data-c="' + c + '" data-n="' + esc(COUNTRIES[i][1]) + '"' +
-        ' onclick="App.countryPick(\'' + c + '\')">' +
+        ' data-act="countryPick" data-arg="[&quot;' + c + '&quot;]">' +
         A.flagImg(c) + '<span class="ctry-nm">' + esc(A.countryName(c)) + '</span>' +
         (c === cur ? '<span class="ctry-tick">✓</span>' : '') + '</button>';
     }
@@ -149,11 +149,11 @@
       '<div class="ctry-search">' +
         '<input class="ob-in ctry-q" id="ctry-q" type="text" inputmode="search" autocomplete="off" spellcheck="false"' +
         ' placeholder="ابحث باسم الدولة أو الكود" oninput="App.countryFilter(this.value)">' +
-        '<button type="button" class="ctry-clr" id="ctry-clr" hidden aria-label="مسح البحث" onclick="App.countryClear()">×</button>' +
+        '<button type="button" class="ctry-clr" id="ctry-clr" hidden aria-label="مسح البحث" data-act="countryClear" data-arg="[]">×</button>' +
       '</div>' +
       '<div class="ctry-list" id="ctry-list">' + rows + '</div>' +
       '<div class="ctry-empty" id="ctry-empty" hidden>مفيش دولة بالاسم ده</div>' +
-      '<button class="btn-line" style="width:100%;margin-top:10px" onclick="App.closeSheet()">إغلاق</button>');
+      '<button class="btn-line" style="width:100%;margin-top:10px" data-act="closeSheet" data-arg="[]">إغلاق</button>');
   };
   A.countryFilter = function (q) {
     var list = document.getElementById('ctry-list');
@@ -213,13 +213,13 @@
       '<div class="chips" style="margin:0;padding:0;flex-wrap:wrap;overflow:visible">' +
       (window.I18N_LANGS || [['ar', 'العربية']]).map(function (L) {
         return '<button class="chip' + (cur === L[0] ? ' on' : '') +
-          '" onclick="App.setLang(\'' + L[0] + '\')">' + L[1] + '</button>';
+          '" data-act="setLang" data-arg="[&quot;' + L[0] + '&quot;]">' + L[1] + '</button>';
       }).join('') + '</div>' +
       '<div style="font-size:13px;font-weight:800;margin:14px 0 9px">' + A.t('وضع الشاشة') + '</div>' +
       '<div class="chips" style="margin:0;padding:0;flex-wrap:wrap;overflow:visible">' +
       [['auto', A.t('حسب النظام')], ['light', A.t('فاتح')], ['dark', A.t('داكن')]].map(function (T) {
         return '<button class="chip' + (th === T[0] ? ' on' : '') +
-          '" onclick="App.setTheme(\'' + T[0] + '\')">' + T[1] + '</button>';
+          '" data-act="setTheme" data-arg="[&quot;' + T[0] + '&quot;]">' + T[1] + '</button>';
       }).join('') + '</div></div>';
   }
 
@@ -229,8 +229,8 @@
     if (step === 2) {
       el.innerHTML = '<div class="hdr"><div><h1>موقعك</h1></div></div>' +
         '<div class="ob-lead">' + A.t('حدد موقعك لضبط مواقيت الصلاة بدقة') + '</div>' +
-        '<button class="btn-teal" id="ob-loc-btn" style="width:calc(100% - 36px);margin:14px 18px 0" onclick="App.obLocate()">اسمح بالموقع</button>' +
-        '<button class="btn-line" style="width:calc(100% - 36px);margin:10px 18px 0" onclick="App.obSkip()">تخطي الآن</button>';
+        '<button class="btn-teal" id="ob-loc-btn" style="width:calc(100% - 36px);margin:14px 18px 0" data-act="obLocate" data-arg="[]">اسمح بالموقع</button>' +
+        '<button class="btn-line" style="width:calc(100% - 36px);margin:10px 18px 0" data-act="obSkip" data-arg="[]">تخطي الآن</button>';
       return;
     }
     el.innerHTML = '<div class="hdr"><div><div class="sub">مرة واحدة · بياناتك تفضل على جهازك</div>' +
@@ -245,7 +245,7 @@
         A.countryField('ob-country', prof().country) +
         (err ? '<div class="ob-err">' + err + '</div>' : '') +
       '</div>' +
-      '<button class="btn-teal" style="width:calc(100% - 36px);margin:14px 18px 0" onclick="App.obNext()">تم</button>' +
+      '<button class="btn-teal" style="width:calc(100% - 36px);margin:14px 18px 0" data-act="obNext" data-arg="[]">تم</button>' +
       '';
   }
 

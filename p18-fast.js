@@ -78,7 +78,7 @@
       var cls = (v === 'fasted' || v === 'qada') ? 'btn-teal' : 'btn-line';
       week += '<div class="srow"><span>' + (i === 0 ? 'اليوم' : A.dateLabel(dt)) +
         ' <span class="muted" style="font-size:11.5px">' + A.hijriLabel(dt) + '</span></span>' +
-        '<button class="' + cls + ' mini" style="min-width:74px" onclick="App.fastCycle(\'' + k + '\')">' + lbl + '</button></div>';
+        '<button class="' + cls + ' mini" style="min-width:74px" data-act="fastCycle" data-arg="[&quot;' + k + '&quot;]">' + lbl + '</button></div>';
     }
 
     var upHTML = '';
@@ -99,9 +99,9 @@
         '<span class="pill ' + (td === 'fasted' ? 'p-low' : (td === 'broke' ? 'p-high' : 'p-mid')) + '">' +
         (td === 'fasted' ? 'صائم تطوّعًا' : (td === 'qada' ? 'صائم قضاءً' : (td === 'broke' ? 'مفطر' : 'لم يُسجَّل'))) + '</span></div>' +
         '<div style="display:flex;gap:7px">' +
-          '<button class="' + (td === 'fasted' ? 'btn-teal' : 'btn-line') + '" style="flex:1;padding:11px 4px;font-size:13px" onclick="App.fastSet(\'' + t + '\',\'fasted\')">صمتُ تطوّعًا</button>' +
-          '<button class="' + (td === 'qada' ? 'btn-teal' : 'btn-line') + '" style="flex:1;padding:11px 4px;font-size:13px" onclick="App.fastSet(\'' + t + '\',\'qada\')">صمتُ قضاءً</button>' +
-          '<button class="' + (td === 'broke' ? 'btn-teal' : 'btn-line') + '" style="flex:1;padding:11px 4px;font-size:13px" onclick="App.fastSet(\'' + t + '\',\'broke\')">أفطرت</button>' +
+          '<button class="' + (td === 'fasted' ? 'btn-teal' : 'btn-line') + '" style="flex:1;padding:11px 4px;font-size:13px" data-act="fastSet" data-arg="[&quot;' + t + '&quot;,&quot;fasted&quot;]"">صمتُ تطوّعًا</button>' +
+          '<button class="' + (td === 'qada' ? 'btn-teal' : 'btn-line') + '" style="flex:1;padding:11px 4px;font-size:13px" data-act="fastSet" data-arg="[&quot;' + t + '&quot;,&quot;qada&quot;]"">صمتُ قضاءً</button>' +
+          '<button class="' + (td === 'broke' ? 'btn-teal' : 'btn-line') + '" style="flex:1;padding:11px 4px;font-size:13px" data-act="fastSet" data-arg="[&quot;' + t + '&quot;,&quot;broke&quot;]"">أفطرت</button>' +
         '</div>' +
         '<div class="muted" style="font-size:11.5px;line-height:1.7;margin-top:8px">' + A.t('اليوم اللي بتسجّله قضاءً بيتخصم من عدّاد القضاء تحت.') + '</div></div>' +
       '<div class="card"><div class="card-h"><h3>آخر ٧ أيام</h3>' +
@@ -110,8 +110,8 @@
         '<div style="font-size:12.5px;color:var(--muted);font-weight:700">أيام الصيام المتبقية عليك قضاءً</div>' +
         '<div style="font-size:40px;font-weight:800;color:var(--teal);margin:2px 0">' + A.arNum(qLeft) + '</div>' +
         '<div style="display:flex;gap:8px;margin-top:14px">' +
-          '<button class="btn-line" style="flex:1" onclick="App.fastQada(-1)">− يوم</button>' +
-          '<button class="btn-teal" style="flex:1.4" onclick="App.fastQada(1)">+ يوم</button>' +
+          '<button class="btn-line" style="flex:1" data-act="fastQada" data-arg="[-1]">− يوم</button>' +
+          '<button class="btn-teal" style="flex:1.4" data-act="fastQada" data-arg="[1]">+ يوم</button>' +
         '</div>' +
         '<div class="muted" style="font-size:12px;line-height:1.8;margin-top:11px">' +
         (qadaLogged(f) ? 'اتقضى ' + A.arNum(qadaLogged(f)) + ' من ' + A.arNum(f.qada || 0) + ' يوم مسجّل. ' : '') +

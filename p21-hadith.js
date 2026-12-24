@@ -39,7 +39,7 @@
     return '<div class="card">' +
       '<div class="card-h" style="margin-bottom:6px"><h3 style="font-size:15px">حديث اليوم</h3>' +
       '<span style="display:flex;align-items:center;gap:8px"><span class="pill p-tag">' + A.esc(refOf(h)) + '</span>' +
-      '<button class="mini-ic" aria-label="' + A.esc(A.t('مشاركة كصورة')) + '" onclick="App.shareCard({text:' + JSON.stringify(h.t) + ',sub:' + JSON.stringify(refOf(h)) + '})">' + A.IC.share + '</button></span></div>' +
+      '<button class="mini-ic" aria-label="' + A.esc(A.t('مشاركة كصورة')) + '" data-act="shareAyahCard" data-arg="' + A.esc(JSON.stringify([h.t, refOf(h)])) + '">' + A.IC.share + '</button></span></div>' +
       '<div class="daily-hadith-text" lang="ar">' + A.esc(h.t) + '</div>' +
       (h.b ? '<div class="muted" style="font-size:11.5px;text-align:center;margin-top:8px">' + A.esc(h.b) + '</div>' : '') +
       '</div>';

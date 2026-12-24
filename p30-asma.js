@@ -21,7 +21,7 @@
       '<div class="muted" style="text-align:center;font-size:12px;margin-bottom:10px">' + A.arNum(it.n) + ' / ٩٩</div>' +
       (m ? '<div style="font-size:14.5px;line-height:2;text-align:center">' + A.esc(m) + '</div>'
          : '<div class="hint" style="text-align:center">' + A.esc(A.t('الشرح لسه ما وصلش — الاسم بس دلوقتي.')) + '</div>') +
-      '<button class="go ghost" style="margin-top:12px" onclick="App.closeSheet()">' + A.esc(A.t('إغلاق')) + '</button>');
+      '<button class="go ghost" style="margin-top:12px" data-act="closeSheet" data-arg="[]">' + A.esc(A.t('إغلاق')) + '</button>');
   };
 
   App.screens.asma = function () {
@@ -34,7 +34,7 @@
     } else {
       h += '<div class="asma-grid">';
       for (var i = 0; i < list.length; i++) {
-        h += '<button class="asma-cell" onclick="App.asmaOpen(' + i + ')">' +
+        h += '<button class="asma-cell" data-act="asmaOpen" data-arg="[&quot; + i + &quot;]">' +
           '<span class="asma-n">' + A.esc(list[i].a) + '</span>' +
           '<span class="asma-i">' + A.arNum(list[i].n) + '</span></button>';
       }
@@ -53,15 +53,15 @@
       var hid = (st.home.hidden || []).indexOf(d.k) >= 0;
       return '<div class="hc-row"><span class="hc-n">' + A.esc(d.label) + '</span>' +
         '<span class="hc-btns">' +
-        '<button class="mini-ic" onclick="App.homeMove(' + i + ',-1)" aria-label="' + A.esc(A.t('أعلى')) + '">↑</button>' +
-        '<button class="mini-ic" onclick="App.homeMove(' + i + ',1)" aria-label="' + A.esc(A.t('أسفل')) + '">↓</button>' +
-        '<button class="mini-ic tgl' + (hid ? ' off' : '') + '" onclick="App.homeToggle(\'' + d.k + '\')" aria-label="' + A.esc(A.t('إظهار أو إخفاء')) + '">' + (hid ? '◻' : '✓') + '</button>' +
+        '<button class="mini-ic" data-act="homeMove" data-arg="[&quot; + i + &quot;, -1]" aria-label="' + A.esc(A.t('أعلى')) + '">↑</button>' +
+        '<button class="mini-ic" data-act="homeMove" data-arg="[&quot; + i + &quot;, 1]" aria-label="' + A.esc(A.t('أسفل')) + '">↓</button>' +
+        '<button class="mini-ic tgl' + (hid ? ' off' : '') + '" data-act="homeToggle" data-arg="[&quot;' + d.k + '&quot;]" aria-label="' + A.esc(A.t('إظهار أو إخفاء')) + '">' + (hid ? '◻' : '✓') + '</button>' +
         '</span></div>';
     }
     A.openSheet('<h3>' + A.esc(A.t('تخصيص الرئيسية')) + '</h3>' +
       '<div class="hint" style="margin:0 0 10px">' + A.esc(A.t('رتّب المربعات أو اخفِ اللي مش محتاجه.')) + '</div>' +
       defs.map(row).join('') +
-      '<button class="go" style="margin-top:10px" onclick="App.closeSheet()">' + A.esc(A.t('تم')) + '</button>');
+      '<button class="go" style="margin-top:10px" data-act="closeSheet" data-arg="[]">' + A.esc(A.t('تم')) + '</button>');
   };
 
   App.homeToggle = function (k) {

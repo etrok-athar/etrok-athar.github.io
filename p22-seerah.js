@@ -24,7 +24,7 @@
     var L = list(), body = '';
     for (var i = 0; i < L.length; i++) {
       var c = L[i], vn = (c.v || []).length;
-      body += '<div class="card" style="padding:14px 16px;cursor:pointer" onclick="App.seerahOpen(' + i + ')">' +
+      body += '<div class="card" style="padding:14px 16px;cursor:pointer" data-act="seerahOpen" data-arg="[&quot; + i + &quot;]">' +
         '<div class="card-h" style="margin-bottom:4px"><h3 style="font-size:15.5px">' + A.esc(c.t || '') + '</h3>' +
         (vn ? '<span class="pill p-tag">' + A.arNum(vn) + ' آية</span>' : '') + '</div>' +
         '<div class="muted" style="font-size:11.5px;line-height:1.7;margin-bottom:5px">' +
@@ -78,6 +78,6 @@
       : '';
 
     A.openSheet(head + paras + verses + srcs +
-      '<button class="go" style="margin-top:12px" onclick="App.closeSheet()">تم</button>');
+      '<button class="go" style="margin-top:12px" data-act="closeSheet" data-arg="[]">تم</button>');
   };
 })();

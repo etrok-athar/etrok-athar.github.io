@@ -72,10 +72,10 @@
         '<b style="font-size:12.5px;color:var(--teal);max-width:58%;text-align:left;line-height:1.6">' +
         arDate(b.at) + ' · ' + sizeText(b.t) + '</b></div>' +
       '<div class="hint" style="margin:0 0 8px">نص واحد بيشيل كل بياناتك. انسخه واحفظه في مكان آمن، وارجع ألزقه في أي وقت — ونفس النص بيشتغل في التطبيق والعكس.</div>' +
-      '<button class="btn-teal" style="width:100%" onclick="App.backupCopy()">انسخ النسخة</button>' +
-      '<button class="btn-line" style="width:100%;margin-top:8px" onclick="App.backupExportFile()">حفظ كملف JSON</button>' +
-      '<button class="btn-line" style="width:100%;margin-top:8px" onclick="App.backupImportFile()">استيراد من ملف</button>' +
-      '<button class="btn-line" style="width:100%;margin-top:8px" onclick="App.backupRestore()">استعادة من نص</button>';
+      '<button class="btn-teal" style="width:100%" data-act="backupCopy" data-arg="[]">انسخ النسخة</button>' +
+      '<button class="btn-line" style="width:100%;margin-top:8px" data-act="backupExportFile" data-arg="[]">حفظ كملف JSON</button>' +
+      '<button class="btn-line" style="width:100%;margin-top:8px" data-act="backupImportFile" data-arg="[]">استيراد من ملف</button>' +
+      '<button class="btn-line" style="width:100%;margin-top:8px" data-act="backupRestore" data-arg="[]">استعادة من نص</button>';
   }
 
   function paint() {
@@ -125,8 +125,8 @@
       '<div class="hint" style="margin:0 0 10px">الصق نص النسخة هنا (نفس النص اللي نسخته من الموقع أو من التطبيق).</div>' +
       '<textarea id="pasteBox" dir="ltr" style="width:100%;height:140px;border:1px solid var(--line);border-radius:14px;' +
       'padding:12px;font-family:inherit;font-size:12px;background:var(--field);color:var(--ink)"></textarea>' +
-      '<button class="go" style="margin-top:10px" onclick="App.backupAskConfirm()">استرجع</button>' +
-      '<button class="go ghost" style="margin-top:8px" onclick="App.closeSheet()">إلغاء</button>');
+      '<button class="go" style="margin-top:10px" data-act="backupAskConfirm" data-arg="[]">استرجع</button>' +
+      '<button class="go ghost" style="margin-top:8px" data-act="closeSheet" data-arg="[]">إلغاء</button>');
   };
 
   App.backupAskConfirm = function () {
@@ -143,8 +143,8 @@
       'النسخة دي هتستبدل كل البيانات الحالية: المهام والأهداف والعادات والأذكار والملاحظات والمكتبة والمصروفات والإعدادات.' +
       '</div>' +
       '<div class="hint" style="margin:0 0 12px">مفيش رجوع بعد التأكيد إلا بنسخة تانية.</div>' +
-      '<button class="go" style="background:#C4574A" onclick="App.backupDoRestore()">تأكيد الاستعادة</button>' +
-      '<button class="go ghost" style="margin-top:8px" onclick="App.closeSheet()">إلغاء</button>');
+      '<button class="go" style="background:#C4574A" data-act="backupDoRestore" data-arg="[]">تأكيد الاستعادة</button>' +
+      '<button class="go ghost" style="margin-top:8px" data-act="closeSheet" data-arg="[]">إلغاء</button>');
   };
 
   App.backupDoRestore = function () {
@@ -249,8 +249,8 @@
       '<div class="muted" style="font-size:13.5px;line-height:1.9;margin-bottom:8px">الملف فيه:</div>' +
       '<div style="margin-bottom:10px">' + (rows || '<span class="muted">بيانات أساسية بس</span>') + '</div>' +
       '<div class="hint" style="margin:0 0 12px">الاستيراد بيستبدل البيانات الحالية. هنحفظ نسخة من الحالية قبلها، وتقدر ترجع لها بضغطة.</div>' +
-      '<button class="go" style="background:#C4574A" onclick="App.backupDoRestore()">استورد واستبدل</button>' +
-      '<button class="go ghost" style="margin-top:8px" onclick="App.closeSheet()">إلغاء</button>');
+      '<button class="go" style="background:#C4574A" data-act="backupDoRestore" data-arg="[]">استورد واستبدل</button>' +
+      '<button class="go ghost" style="margin-top:8px" data-act="closeSheet" data-arg="[]">إلغاء</button>');
   }
 
   App.backupImportFile = function () {

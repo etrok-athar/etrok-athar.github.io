@@ -512,7 +512,7 @@
         '<span>' + A.arNum(s2) + ' · غير متاحة لدى هذا القارئ</span></div></div>';
     }
     var on = !!(player && playing && player.rec === rec && player.s === (s2 - 1));
-    var play = '<button class="dlplay' + (on ? ' on' : '') + '" onclick="App.dlPlay(' + rec + ',' + s2 + ')">' +
+    var play = '<button class="dlplay' + (on ? ' on' : '') + '" data-act="dlPlay" data-arg="[&quot; + rec + &quot;, &quot; + s2 + &quot;]">' +
       (on ? A.IC.pause : A.IC.play) + '</button>';
     var job = dlJobs[dir + '|' + s2];
     var state;
@@ -520,11 +520,11 @@
       var bytes = surahBytes(rec,s2);
       var pct = bytes ? Math.min(99, Math.round(100 * (job.bytes || 0) / bytes)) : 0;
       state = '<div class="dlp" role="progressbar" aria-label="تقدّم التحميل" aria-valuenow="' + pct + '"><div class="dlbar"><i style="width:' + pct + '%"></i></div><span>' + A.arNum(pct) + '٪</span></div>' +
-        '<button class="dlb" onclick="App.dlCancelOne(' + rec + ',' + s2 + ')"' + (job.cancelled ? ' disabled>جارٍ الإيقاف…' : '>إيقاف') + '</button>';
+        '<button class="dlb" data-act="dlCancelOne" data-arg="[&quot; + rec + &quot;, &quot; + s2 + &quot;]"' + (job.cancelled ? ' disabled>جارٍ الإيقاف…' : '>إيقاف') + '</button>';
     } else {
-      var del = '<button class="dlb" onclick="App.dlDel(' + rec + ',' + s2 + ')" aria-label="حذف التنزيل">حذف</button>';
+      var del = '<button class="dlb" data-act="dlDel" data-arg="[&quot; + rec + &quot;, &quot; + s2 + &quot;]" aria-label="حذف التنزيل">حذف</button>';
       if (have >= need) state = '<span class="dlb ok">' + A.IC.check + (full ? ' محفوظة' : ' المتاح محفوظ') + '</span>' + del;
-      else state = '<button class="dlb" onclick="App.dlStart(' + rec + ',' + s2 + ')">' + A.IC.dl + (have ? ' متابعة' : ' تحميل') + '</button>' + (have ? del : '');
+      else state = '<button class="dlb" data-act="dlStart" data-arg="[&quot; + rec + &quot;, &quot; + s2 + &quot;]">' + A.IC.dl + (have ? ' متابعة' : ' تحميل') + '</button>' + (have ? del : '');
     }
     return '<div class="dlrow"><div class="dln"><b>' + A.esc(surahName(s2 - 1)) + '</b><span>' + meta + '</span></div>' +
       '<div class="dlacts">' + play + state + '</div></div>';
@@ -565,16 +565,16 @@
       body = '<div class="fbar"><i style="width:' + pct + '%"></i></div>' +
         '<div class="muted" style="font-size:12px">' + A.arNum(pct) + '٪ · تم التنزيل ' + humanMB(got) +
         ' من ' + humanMB(total) + ' ميبي بايت · متبقٍّ ' + humanMB(left) + ' ميبي بايت</div>' +
-        '<button class="dlb" style="margin-top:8px" onclick="App.fontStop()">إيقاف مؤقت</button>';
+        '<button class="dlb" style="margin-top:8px" data-act="fontStop" data-arg="[]">إيقاف مؤقت</button>';
     } else if (have > 0) {
       body = '<div class="fbar"><i style="width:' + pct + '%"></i></div>' +
         '<div class="muted" style="font-size:12px">متابعة: ' + A.arNum(have) + ' من ٦٠٤ صفحة · متبقٍّ ' +
         humanMB(left) + ' ميبي بايت</div>' +
-        '<button class="dlb" style="margin-top:8px" onclick="App.fontStart()">متابعة التنزيل</button>';
+        '<button class="dlb" style="margin-top:8px" data-act="fontStart" data-arg="[]">متابعة التنزيل</button>';
     } else {
       body = '<div class="muted" style="font-size:12px;line-height:1.7">يلزم تنزيل خطوط صفحات المصحف مرة واحدة · ' +
         humanMB(total) + ' ميبي بايت · تُحفظ على جهازك وتعمل بعدها من دون إنترنت</div>' +
-        '<button class="dlb" style="margin-top:8px" onclick="App.fontStart()">تنزيل المصحف</button>';
+        '<button class="dlb" style="margin-top:8px" data-act="fontStart" data-arg="[]">تنزيل المصحف</button>';
     }
     return '<div class="card" id="fontcard"><div class="dlsum"><div><b>خطوط المصحف</b>' +
       '<div class="muted" style="font-size:11.5px">' + A.arNum(have) + ' من ٦٠٤ صفحة جاهزة</div></div></div>' +
@@ -629,14 +629,14 @@
   function dlHTML() {
     if (!fontUi.st) App.fontRefresh();
     var head = '<div class="chips" style="margin-top:4px">' + RECITERS.map(function (r, i) {
-      return '<button class="chip' + (dlRec === i ? ' on' : '') + '" onclick="App.dlPick(' + i + ')">' + r.short + '</button>';
+      return '<button class="chip' + (dlRec === i ? ' on' : '') + '" data-act="dlPick" data-arg="[&quot; + i + &quot;]">' + r.short + '</button>';
     }).join('') + '</div>' +
       '<div class="card"><div class="dlsum"><div><div class="dlhname">' + RECITERS[dlRec].name + '</div>' +
       '<div class="dlhsub" id="dl-rec-count">' + dlSummary(dlRec) + '</div>' +
       '<div class="dlhsub">حجم ' + (dlCoverage(dlRec) === 114 ? 'المصحف الكامل' : 'التلاوات المتاحة') + ': ' + humanSize(recBytes(dlRec)) + '</div></div>' +
-      '<button class="dlb" id="dl-rec-all" onclick="App.dlAll(' + dlRec + ')"' + (!dlPending(dlRec) && !dlAnyJob(dlRec) ? ' disabled' : '') + '>' + (dlAnyJob(dlRec) ? 'إيقاف التحميل' : dlAllLabel(dlRec)) + '</button></div>' +
+      '<button class="dlb" id="dl-rec-all" data-act="dlAll" data-arg="[&quot; + dlRec + &quot;]"' + (!dlPending(dlRec) && !dlAnyJob(dlRec) ? ' disabled' : '') + '>' + (dlAnyJob(dlRec) ? 'إيقاف التحميل' : dlAllLabel(dlRec)) + '</button></div>' +
       '<div class="dlsum" style="margin-top:8px"><div class="muted" style="font-size:12px">القارئ الذي يبدأ به تشغيل التلاوة</div>' +
-      '<button class="chip' + ((S().settings.reciter === dlRec) ? ' on' : '') + '" onclick="App.dlDefault(' + dlRec + ')">' +
+      '<button class="chip' + ((S().settings.reciter === dlRec) ? ' on' : '') + '" data-act="dlDefault" data-arg="[&quot; + dlRec + &quot;]">' +
         ((S().settings.reciter === dlRec) ? '✓ افتراضي' : 'عيّنه قارئًا افتراضيًا') + '</button></div>' +
       '<div class="muted" style="font-size:11.5px;margin-top:6px">يُفضّل التنزيل عبر واي فاي. تُشغّل التلاوات المحفوظة من الجهاز، وتُبثّ التلاوات الأخرى عند الاتصال بالإنترنت إن توفّرت.</div></div>';
     var rows = '';
@@ -1244,14 +1244,14 @@
     var title = (a >= 0) ? (A.esc(surahName(s)) + ' · آية ' + A.arNum(a + 1)) : A.esc(surahName(s));
     bar.innerHTML =
       '<div class="pbar">' +
-        '<button class="pb-btn" onclick="App.mushafStop()">' + A.IC.close + '</button>' +
-        '<div class="pb-info" onclick="App.mushafOpenAt(' + s + ',' + Math.max(0, a) + ')">' +
+        '<button class="pb-btn" data-act="mushafStop" data-arg="[]">' + A.IC.close + '</button>' +
+        '<div class="pb-info" data-act="mushafOpenAt" data-arg="[&quot; + s + &quot;, &quot; + Math.max(0, a) + &quot;]">' +
           '<div class="pb-t">' + title + '</div>' +
           '<div class="pb-s">' + RECITERS[player.rec].short + ' · ' + (MODE_LABEL[player.mode] || '') + '</div>' +
         '</div>' +
-        '<button class="pb-btn" onclick="App.mushafPrev()">' + A.IC.prev + '</button>' +
-        '<button class="pb-play" onclick="App.mushafToggle()">' + (playing ? A.IC.pause : A.IC.play) + '</button>' +
-        '<button class="pb-btn" onclick="App.mushafNext()">' + A.IC.next + '</button>' +
+        '<button class="pb-btn" data-act="mushafPrev" data-arg="[]">' + A.IC.prev + '</button>' +
+        '<button class="pb-play" data-act="mushafToggle" data-arg="[]">' + (playing ? A.IC.pause : A.IC.play) + '</button>' +
+        '<button class="pb-btn" data-act="mushafNext" data-arg="[]">' + A.IC.next + '</button>' +
       '</div>';
   }
 
@@ -1330,10 +1330,10 @@
      الترتيب ونفس المقاسات. الفرق الوحيد إنه بقى ظاهر على طول بدل ما يحتاج لمسة. */
   function gtopHTML() {
     return '<div class="gtop">' +
-        '<button class="gbtn" onclick="App.go(\'home\')" aria-label="\u0627\u0644\u0642\u0627\u0626\u0645\u0629">' + A.IC.menu + '</button>' +
-        '<button class="gbtn" onclick="App.go(\'prayer\')" aria-label="\u0645\u0648\u0627\u0642\u064a\u062a \u0627\u0644\u0635\u0644\u0627\u0629">' + A.IC.bell + '</button>' +
-        '<button class="gsearch" onclick="App.mushafTab(\'ayat\')">' + A.IC.search + '<span>\u0628\u062d\u062b</span></button>' +
-        '<button class="gbtn" onclick="App.mushafSettings()" aria-label="\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u0645\u0635\u062d\u0641">' + A.IC.gear + '</button>' +
+        '<button class="gbtn" data-act="go" data-arg="[&quot;home&quot;]" aria-label="\u0627\u0644\u0642\u0627\u0626\u0645\u0629">' + A.IC.menu + '</button>' +
+        '<button class="gbtn" data-act="go" data-arg="[&quot;prayer&quot;]" aria-label="\u0645\u0648\u0627\u0642\u064a\u062a \u0627\u0644\u0635\u0644\u0627\u0629">' + A.IC.bell + '</button>' +
+        '<button class="gsearch" data-act="mushafTab" data-arg="[&quot;ayat&quot;]">' + A.IC.search + '<span>\u0628\u062d\u062b</span></button>' +
+        '<button class="gbtn" data-act="mushafSettings" data-arg="[]" aria-label="\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u0645\u0635\u062d\u0641">' + A.IC.gear + '</button>' +
       '</div>';
   }
 
@@ -1346,30 +1346,30 @@
        buttons float above the card, the card holds the transport row and the
        tools row under it. Every target below lands on something real. */
     return '<div class="tfloat" id="mtapFloat" hidden>' +
-        '<button class="tfpill" onclick="App.mTapTab(\'sor\')" aria-label="\u0641\u0647\u0631\u0633 \u0627\u0644\u0633\u0648\u0631">' +
+        '<button class="tfpill" data-act="mTapTab" data-arg="[&quot;sor&quot;]" aria-label="\u0641\u0647\u0631\u0633 \u0627\u0644\u0633\u0648\u0631">' +
           A.esc(surahName(su - 1)) + '</button>' +
-        '<button class="tfpill tfpage" onclick="App.mTapTab(\'page\')" aria-label="\u0634\u0628\u0643\u0629 \u0627\u0644\u0635\u0641\u062d\u0627\u062a">' +
+        '<button class="tfpill tfpage" data-act="mTapTab" data-arg="[&quot;page&quot;]" aria-label="\u0634\u0628\u0643\u0629 \u0627\u0644\u0635\u0641\u062d\u0627\u062a">' +
           '<span>\u0635\u0641\u062d\u0629 ' + A.arNum(p) + '</span><i></i></button>' +
-        '<button class="tfdoc" onclick="App.mTapTab(\'khatma\')" aria-label="\u0627\u0644\u062e\u062a\u0645\u0629">' + A.IC.spark + '</button>' +
-        '<button class="tfdoc" onclick="App.mTapTab(\'dl\')" aria-label="\u0627\u0644\u062a\u062d\u0645\u064a\u0644">' + A.IC.docGear + '</button>' +
+        '<button class="tfdoc" data-act="mTapTab" data-arg="[&quot;khatma&quot;]" aria-label="\u0627\u0644\u062e\u062a\u0645\u0629">' + A.IC.spark + '</button>' +
+        '<button class="tfdoc" data-act="mTapTab" data-arg="[&quot;dl&quot;]" aria-label="\u0627\u0644\u062a\u062d\u0645\u064a\u0644">' + A.IC.docGear + '</button>' +
       '</div>' +
       '<div class="tcard" id="mtapCard" hidden>' +
         '<div class="trow1">' +
-          '<button class="tchev" onclick="App.mTapMini()" aria-label="\u062a\u0635\u063a\u064a\u0631">' + A.IC.chevUp + '</button>' +
+          '<button class="tchev" data-act="mTapMini" data-arg="[]" aria-label="\u062a\u0635\u063a\u064a\u0631">' + A.IC.chevUp + '</button>' +
           '<div class="twho"><b>\u0627\u0633\u062a\u0645\u0627\u0639</b><span>' + A.esc(rec ? rec.short : '') + '</span></div>' +
           '<div class="tsp"></div>' +
-          '<button class="tbtn" onclick="App.mTapNav(1)" aria-label="\u0627\u0644\u062a\u0627\u0644\u064a">' + A.IC.next + '</button>' +
-          '<button class="tplay" id="mtapPlay" onclick="App.mTapPlay()" aria-label="\u062a\u0634\u063a\u064a\u0644">' + A.IC.play + '</button>' +
-          '<button class="tbtn" onclick="App.mTapNav(-1)" aria-label="\u0627\u0644\u0633\u0627\u0628\u0642">' + A.IC.prev + '</button>' +
+          '<button class="tbtn" data-act="mTapNav" data-arg="[1]" aria-label="\u0627\u0644\u062a\u0627\u0644\u064a">' + A.IC.next + '</button>' +
+          '<button class="tplay" id="mtapPlay" data-act="mTapPlay" data-arg="[]" aria-label="\u062a\u0634\u063a\u064a\u0644">' + A.IC.play + '</button>' +
+          '<button class="tbtn" data-act="mTapNav" data-arg="[-1]" aria-label="\u0627\u0644\u0633\u0627\u0628\u0642">' + A.IC.prev + '</button>' +
           '<button class="tbtn tloop' + ((st.settings.audioMode && st.settings.audioMode !== 'quran') ? ' on' : '') +
-            '" onclick="App.mTapMode()" aria-label="\u0627\u0644\u062a\u0643\u0631\u0627\u0631">' + A.IC.loop + '</button>' +
+            '" data-act="mTapMode" data-arg="[]" aria-label="\u0627\u0644\u062a\u0643\u0631\u0627\u0631">' + A.IC.loop + '</button>' +
         '</div>' +
         '<div class="trow2">' +
-          '<button class="tpill" onclick="App.go(\'quran\')">' + A.IC.brain + '<span>\u062a\u0635\u0641\u062d</span></button>' +
-          '<button class="ttool" onclick="App.mTapTab(\'sor\')" aria-label="\u0627\u0644\u0641\u0647\u0631\u0633">' + A.IC.gridFill + '</button>' +
-          '<button class="ttool" onclick="App.go(\'adhkar\')" aria-label="\u0627\u0644\u0623\u0630\u0643\u0627\u0631">' + A.IC.hands + '</button>' +
-          '<button class="ttool" onclick="App.mTapRecSheet()" aria-label="\u0627\u0644\u0642\u0627\u0631\u0626">' + A.IC.hp + '</button>' +
-          '<button class="ttool" onclick="App.mTapTafsir()" aria-label="\u062a\u0641\u0633\u064a\u0631">' + A.IC.books + '</button>' +
+          '<button class="tpill" data-act="go" data-arg="[&quot;quran&quot;]">' + A.IC.brain + '<span>\u062a\u0635\u0641\u062d</span></button>' +
+          '<button class="ttool" data-act="mTapTab" data-arg="[&quot;sor&quot;]" aria-label="\u0627\u0644\u0641\u0647\u0631\u0633">' + A.IC.gridFill + '</button>' +
+          '<button class="ttool" data-act="go" data-arg="[&quot;adhkar&quot;]" aria-label="\u0627\u0644\u0623\u0630\u0643\u0627\u0631">' + A.IC.hands + '</button>' +
+          '<button class="ttool" data-act="mTapRecSheet" data-arg="[]" aria-label="\u0627\u0644\u0642\u0627\u0631\u0626">' + A.IC.hp + '</button>' +
+          '<button class="ttool" data-act="mTapTafsir" data-arg="[]" aria-label="\u062a\u0641\u0633\u064a\u0631">' + A.IC.books + '</button>' +
         '</div>' +
       '</div>';
   }
@@ -1395,16 +1395,16 @@
     var surahLabel = starts.length ? surahName(starts[0] - 1) : '\u0627\u0644\u0645\u0635\u062d\u0641';
     /* شريط أعلى الصفحة: نفس HTML ١٫١٠٫٧٧ حرف بحرف (٨ أزرار، منها حفظ الصفحة) */
     return '<div class="mtop">' +
-        '<button class="mpill" onclick="App.mushafTab(\'sor\')"><span>' + A.esc(surahLabel) + '</span></button>' +
-        '<button class="mchev" onclick="App.mushafTab(\'sor\')" aria-label="\u0641\u0647\u0631\u0633 \u0627\u0644\u0633\u0648\u0631">\u2039</button>' +
+        '<button class="mpill" data-act="mushafTab" data-arg="[&quot;sor&quot;]"><span>' + A.esc(surahLabel) + '</span></button>' +
+        '<button class="mchev" data-act="mushafTab" data-arg="[&quot;sor&quot;]" aria-label="\u0641\u0647\u0631\u0633 \u0627\u0644\u0633\u0648\u0631">\u2039</button>' +
         '<div class="msp"></div>' +
-        '<button class="micon" onclick="App.mushafTab(\'ayat\')" aria-label="\u0628\u062d\u062b">' + A.IC.search + '</button>' +
-        '<button class="micon" onclick="App.mushafTab(\'sor\')" aria-label="\u0641\u0647\u0631\u0633">' + A.IC.gridFill + '</button>' +
+        '<button class="micon" data-act="mushafTab" data-arg="[&quot;ayat&quot;]" aria-label="\u0628\u062d\u062b">' + A.IC.search + '</button>' +
+        '<button class="micon" data-act="mushafTab" data-arg="[&quot;sor&quot;]" aria-label="\u0641\u0647\u0631\u0633">' + A.IC.gridFill + '</button>' +
         '<div class="msp"></div>' +
-        '<button class="mpill" onclick="App.mushafTab(\'juz\')"><span>\u0627\u0644\u062c\u0632\u0621 ' + A.arNum(P.j) + '</span></button>' +
-        '<button class="mchev" onclick="App.mushafTab(\'juz\')" aria-label="\u0641\u0647\u0631\u0633 \u0627\u0644\u0623\u062c\u0632\u0627\u0621">\u2039</button>' +
-        '<button class="micon" onclick="App.mushafSettings()" aria-label="\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u0645\u0635\u062d\u0641">' + A.IC.gear + '</button>' +
-        '<button class="micon' + (marked === p ? ' on' : '') + '" onclick="App.markPage()" aria-label="\u062d\u0641\u0638 \u0627\u0644\u0635\u0641\u062d\u0629" aria-pressed="' + (marked === p ? 'true' : 'false') + '">' + (marked === p ? A.IC.markOn : A.IC.bookmark) + '</button>' +
+        '<button class="mpill" data-act="mushafTab" data-arg="[&quot;juz&quot;]"><span>\u0627\u0644\u062c\u0632\u0621 ' + A.arNum(P.j) + '</span></button>' +
+        '<button class="mchev" data-act="mushafTab" data-arg="[&quot;juz&quot;]" aria-label="\u0641\u0647\u0631\u0633 \u0627\u0644\u0623\u062c\u0632\u0627\u0621">\u2039</button>' +
+        '<button class="micon" data-act="mushafSettings" data-arg="[]" aria-label="\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u0645\u0635\u062d\u0641">' + A.IC.gear + '</button>' +
+        '<button class="micon' + (marked === p ? ' on' : '') + '" data-act="markPage" data-arg="[]" aria-label="\u062d\u0641\u0638 \u0627\u0644\u0635\u0641\u062d\u0629" aria-pressed="' + (marked === p ? 'true' : 'false') + '">' + (marked === p ? A.IC.markOn : A.IC.bookmark) + '</button>' +
       '</div>' +
       gtopHTML() +
       '<div class="mbody"' + (noId ? '' : ' id="mbody"') +
@@ -1461,13 +1461,13 @@
     var pct = Math.round(((p - 1) / (TOTAL_PAGES - 1)) * 100);
     var cur = player ? player.s : -1;
     return '<div class="ovl' + (chromeHidden ? ' off' : '') + '" id="movl" onpointerdown="App.mushafKeep()">' +
-      '<div class="ovl-scrim" onpointerdown="this._pressed=true" onpointercancel="this._pressed=false" onclick="if(this._pressed){this._pressed=false;App.mushafChrome()}"></div>' +
+      '<div class="ovl-scrim" onpointerdown="this._pressed=true" onpointercancel="this._pressed=false" data-act="mushafChromeTap"></div>' +
       '<div class="ovl-card">' +
         '<div class="oc-row"><span class="oc-hash">#</span><div class="oc-t">' +
           '<b>\u0635\u0641\u062d\u0629 ' + A.arNum(p) + '</b>' +
           '<i>' + A.esc(sn) + ' \u00b7 \u0627\u0644\u062c\u0632\u0621 ' + A.arNum(P.j || 1) + '</i></div>' +
-          '<button class="oc-act" onclick="App.mushafTab(\'ayat\')" aria-label="\u0628\u062d\u062b">' + OV.search + '</button>' +
-          '<button class="oc-act" onclick="App.ovlAlerts()" aria-label="\u0627\u0644\u062a\u0646\u0628\u064a\u0647\u0627\u062a">' + OV.bell + '</button></div>' +
+          '<button class="oc-act" data-act="mushafTab" data-arg="[&quot;ayat&quot;]" aria-label="\u0628\u062d\u062b">' + OV.search + '</button>' +
+          '<button class="oc-act" data-act="ovlAlerts" data-arg="[]" aria-label="\u0627\u0644\u062a\u0646\u0628\u064a\u0647\u0627\u062a">' + OV.bell + '</button></div>' +
         '<div class="oc-sl">' +
           '<input id="ovsl" type="range" min="1" max="' + TOTAL_PAGES + '" value="' + p + '" ' +
             'role="slider" aria-label="\u0627\u0644\u062a\u0646\u0642\u0644 \u0628\u064a\u0646 \u0635\u0641\u062d\u0627\u062a \u0627\u0644\u0645\u0635\u062d\u0641" ' +
@@ -1481,24 +1481,24 @@
             '<span id="ocmid">\u0627\u0644\u0635\u0641\u062d\u0629 ' + A.arNum(p) + ' \u0645\u0646 ' + A.arNum(TOTAL_PAGES) + '</span>' +
             '<span>\u0646\u0647\u0627\u064a\u0629 \u0627\u0644\u0645\u0635\u062d\u0641</span></div>' +
       '</div>' +
-      '<button class="ov-back" id="ovback"' + (ovBackPage ? '' : ' hidden') + ' onclick="App.ovlBack()">' +
+      '<button class="ov-back" id="ovback"' + (ovBackPage ? '' : ' hidden') + ' data-act="ovlBack" data-arg="[]">' +
         (ovBackPage ? '<span>' + A.arNum(ovBackPage) + '</span>' + OV.arrow : '') + '</button>' +
       '<div class="ovl-panel">' +
-        '<div class="op-h" onclick="App.mushafOpenAt(' + (cur >= 0 ? cur : 0) + ',0)">' +
+        '<div class="op-h" data-act="mushafOpenAt" data-arg="[&quot; + (cur >= 0 ? cur : 0) + &quot;, 0]">' +
           '<div><b>\u0627\u0633\u062a\u0645\u0627\u0639</b><i>' + A.esc(surahName(cur >= 0 ? cur : ps - 1)) + '</i></div>' + OV.up + '</div>' +
         '<div class="op-c">' +
-          '<button class="op-rep' + (repeatMode() ? ' on' : '') + '" onclick="App.mushafRepeat()">' + OV.rep + (repeatMode() ? '<b>' + (repeatMode() === 1 ? '١' : '٢') + '</b>' : '') + '</button>' +
-          '<button onclick="App.mushafPrev()">' + OV.prev + '</button>' +
-          '<button class="op-play" onclick="App.mushafToggle()">' + (playing ? OV.pause : OV.play) + '</button>' +
-          '<button onclick="App.mushafNext()">' + OV.next + '</button>' +
+          '<button class="op-rep' + (repeatMode() ? ' on' : '') + '" data-act="mushafRepeat" data-arg="[]">' + OV.rep + (repeatMode() ? '<b>' + (repeatMode() === 1 ? '١' : '٢') + '</b>' : '') + '</button>' +
+          '<button data-act="mushafPrev" data-arg="[]">' + OV.prev + '</button>' +
+          '<button class="op-play" data-act="mushafToggle" data-arg="[]">' + (playing ? OV.pause : OV.play) + '</button>' +
+          '<button data-act="mushafNext" data-arg="[]">' + OV.next + '</button>' +
         '</div>' +
         '<div class="op-tabs" id="mtabs">' +
-          '<button class="' + (isMarked(p) ? 'on' : '') + '" onclick="App.markPage()" aria-pressed="' + (isMarked(p) ? 'true' : 'false') + '">' +
+          '<button class="' + (isMarked(p) ? 'on' : '') + '" data-act="markPage" data-arg="[]" aria-pressed="' + (isMarked(p) ? 'true' : 'false') + '">' +
             (isMarked(p) ? OV.markOn : OV.mark) + '\u0645\u0631\u062c\u0639\u064a\u0629</button>' +
-          '<button onclick="App.mushafNav(1)">' + OV.nav + '\u0627\u0646\u062a\u0642\u0627\u0644</button>' +
-          '<button onclick="App.mushafSettings()">' + OV.gear + '\u0625\u0639\u062f\u0627\u062f\u0627\u062a</button>' +
-          '<button onclick="App.mushafPrev()" aria-label="\u0627\u0644\u0635\u0641\u062d\u0629 \u0627\u0644\u0633\u0627\u0628\u0642\u0629">' + OV.prev + '\u0627\u0644\u0633\u0627\u0628\u0642</button>' +
-          '<button onclick="App.mushafNext()" aria-label="\u0627\u0644\u0635\u0641\u062d\u0629 \u0627\u0644\u062a\u0627\u0644\u064a\u0629">' + OV.next + '\u0627\u0644\u062a\u0627\u0644\u064a</button>' +
+          '<button data-act="mushafNav" data-arg="[1]">' + OV.nav + '\u0627\u0646\u062a\u0642\u0627\u0644</button>' +
+          '<button data-act="mushafSettings" data-arg="[]">' + OV.gear + '\u0625\u0639\u062f\u0627\u062f\u0627\u062a</button>' +
+          '<button data-act="mushafPrev" data-arg="[]" aria-label="\u0627\u0644\u0635\u0641\u062d\u0629 \u0627\u0644\u0633\u0627\u0628\u0642\u0629">' + OV.prev + '\u0627\u0644\u0633\u0627\u0628\u0642</button>' +
+          '<button data-act="mushafNext" data-arg="[]" aria-label="\u0627\u0644\u0635\u0641\u062d\u0629 \u0627\u0644\u062a\u0627\u0644\u064a\u0629">' + OV.next + '\u0627\u0644\u062a\u0627\u0644\u064a</button>' +
         '</div>' +
       '</div>' +
     '</div>';
@@ -1556,7 +1556,7 @@
     h += (App.contCard ? App.contCard() : '');
     var last = savedPos();
     if (last) {
-      h += '<div class="card" style="background:var(--teal-tint);cursor:pointer" onclick="App.openPage(' + last + ')">' +
+      h += '<div class="card" style="background:var(--teal-tint);cursor:pointer" data-act="openPage" data-arg="[&quot; + last + &quot;]">' +
         '<div class="card-h" style="margin-bottom:2px"><h3 style="font-size:15px">متابعة القراءة من آخر موضع</h3>' +
         '<span class="pill p-low">آخر موضع</span></div>' +
         '<div style="font-size:13.5px;font-weight:700">صفحة ' + A.arNum(last) + '</div>' +
@@ -1571,8 +1571,8 @@
       for (var i = 0; i < marks.length; i++) {
         var mm = marks[i];
         h += '<div class="srow" style="gap:8px">' +
-          '<span onclick="App.openPage(' + mm.pageNumber + ')" style="flex:1;font-weight:700;cursor:pointer">صفحة ' + A.arNum(mm.pageNumber) + '</span>' +
-          '<button class="btn-line mini" onclick="App.unmarkPage(' + mm.pageNumber + ')">شيل</button></div>';
+          '<span data-act="openPage" data-arg="[&quot; + mm.pageNumber + &quot;]" style="flex:1;font-weight:700;cursor:pointer">صفحة ' + A.arNum(mm.pageNumber) + '</span>' +
+          '<button class="btn-line mini" data-act="unmarkPage" data-arg="[&quot; + mm.pageNumber + &quot;]">شيل</button></div>';
       }
     }
     h += '</div>';
@@ -1588,9 +1588,9 @@
         '<span>' + (k.pages || 0) + ' من ' + TOTAL_PAGES + ' صفحة</span>' +
         '<span class="muted" style="font-weight:600">متبقٍّ ' + A.arNum(Math.ceil(left / perDay)) + ' يوم</span></div>' +
       '<div style="display:flex;gap:8px;margin-top:11px">' +
-        '<button class="btn-line" style="flex:1;padding:9px;font-size:13px" onclick="App.khatmaAdd(1)">+ صفحة</button>' +
-        '<button class="btn-line" style="flex:1;padding:9px;font-size:13px" onclick="App.khatmaAdd(5)">+ ٥ صفحات</button>' +
-        '<button class="btn-line" style="padding:9px 12px;font-size:13px" onclick="App.mushafTab(\'khatma\')">الخطة</button>' +
+        '<button class="btn-line" style="flex:1;padding:9px;font-size:13px" data-act="khatmaAdd" data-arg="[1]">+ صفحة</button>' +
+        '<button class="btn-line" style="flex:1;padding:9px;font-size:13px" data-act="khatmaAdd" data-arg="[5]">+ ٥ صفحات</button>' +
+        '<button class="btn-line" style="padding:9px 12px;font-size:13px" data-act="mushafTab" data-arg="[&quot;khatma&quot;]">الخطة</button>' +
       '</div></div>';
     return h;
   }
@@ -1602,7 +1602,7 @@
       /* الأسماء في الملف مشكولة («سُورَةُ الكَهْفِ»)، فالبحث بيتطابق بعد
          تجريد التشكيل وتوحيد الهمزات، عشان الكتابة العادية تلاقي السورة */
       if (q && norm(nm).indexOf(norm(q)) < 0 && String(i + 1) !== q) continue;
-      list += '<div class="srow2" onclick="App.openPage(' + pages().s[i] + ')">' +
+      list += '<div class="srow2" data-act="openPage" data-arg="[&quot; + pages().s[i] + &quot;]">' +
         '<div class="snum">' + A.arNum(i + 1) + '</div>' +
         '<div style="flex:1"><div class="snm">' + A.esc(nm) + '</div>' +
         '<div class="ssub">' + window.QURAN.s[i][3] + ' · ' + A.arNum(window.QURAN.s[i][2]) + ' آية · صفحة ' + A.arNum(pages().s[i]) + '</div></div></div>';
@@ -1617,7 +1617,7 @@
     for (var i = 1; i <= 30; i++) {
       if (q && qn && qn !== i) continue;
       if (q && !qn && String(i).indexOf(q) < 0) continue;
-      list += '<div class="srow2" onclick="App.openPage(' + pages().j[i - 1] + ')">' +
+      list += '<div class="srow2" data-act="openPage" data-arg="[&quot; + pages().j[i - 1] + &quot;]">' +
         '<div class="snum">' + A.arNum(i) + '</div>' +
         '<div style="flex:1"><div class="snm">الجزء ' + A.arNum(i) + '</div>' +
         '<div class="ssub">يبدأ من صفحة ' + A.arNum(pages().j[i - 1]) + '</div></div></div>';
@@ -1642,7 +1642,7 @@
       for (k = 0; k < hitsP.length; k++) {
         g += '<button class="pgbtn' + (hitsP[k] === page ? ' on' : '') + '"' +
           (hitsP[k] === page ? ' aria-current="page"' : '') +
-          ' onclick="App.openPage(' + hitsP[k] + ')">' + A.arNum(hitsP[k]) + '</button>';
+          ' data-act="openPage" data-arg="[&quot; + hitsP[k] + &quot;]">' + A.arNum(hitsP[k]) + '</button>';
       }
       return '<div class="card"><div class="card-h"><h3>نتيجة البحث</h3><span class="pill p-mid">' +
         A.arNum(hitsP.length) + '</span></div>' + g + '</div></div>';
@@ -1654,14 +1654,14 @@
     for (b = 0; b < blocks; b++) {
       var a1 = b * per + 1, a2 = Math.min(TOTAL_PAGES, (b + 1) * per);
       h += '<button class="pgblk' + (pgBlock === b ? ' on' : '') + '" aria-pressed="' + (pgBlock === b) + '" ' +
-        'onclick="App.pgPick(' + b + ')">' + A.arNum(a1) + '–' + A.arNum(a2) + '</button>';
+        'data-act="pgPick" data-arg="[&quot; + b + &quot;]">' + A.arNum(a1) + '–' + A.arNum(a2) + '</button>';
     }
     h += '</div><div class="pgrid">';
     var s1 = pgBlock * per + 1, s2 = Math.min(TOTAL_PAGES, (pgBlock + 1) * per);
     for (var pp = s1; pp <= s2; pp++) {
       var cur = pp === page;
       h += '<button class="pgbtn' + (cur ? ' on' : '') + '"' + (cur ? ' aria-current="page"' : '') +
-        ' onclick="App.openPage(' + pp + ')">' + A.arNum(pp) + '</button>';
+        ' data-act="openPage" data-arg="[&quot; + pp + &quot;]">' + A.arNum(pp) + '</button>';
     }
     return h + '</div></div>';
   }
@@ -1674,7 +1674,7 @@
     var rows = '';
     for (var i = 0; i < hits.length; i++) {
       var h = hits[i];
-      rows += '<div class="srow2" style="align-items:flex-start" onclick="App.mushafOpenAt(' + h.s + ',' + h.a + ')">' +
+      rows += '<div class="srow2" style="align-items:flex-start" data-act="mushafOpenAt" data-arg="[&quot; + h.s + &quot;, &quot; + h.a + &quot;]">' +
         '<div class="snum">' + A.arNum(h.a + 1) + '</div>' +
         '<div style="flex:1"><div class="ssub" style="margin:0 0 2px">' + A.esc(surahName(h.s)) + ' · صفحة ' + A.arNum(pageOfVerse((h.s + 1) + ':' + (h.a + 1))) + '</div>' +
         '<div class="quran-text" style="font-size:15.5px;line-height:1.95">' + A.esc(window.QURAN.a[h.s][h.a]) + '</div></div></div>';
@@ -1748,15 +1748,15 @@
       '<div style="font-size:13px;font-weight:700">من ' + TOTAL_PAGES + ' صفحة · <span dir="ltr">' + Math.round(pct * 100) + '%</span></div>' +
       '<div class="bar" style="margin-top:14px"><i style="width:' + (pct * 100).toFixed(1) + '%"></i></div>' +
       '<div style="display:flex;gap:8px;margin-top:14px">' +
-        '<button class="btn-line" style="flex:1" onclick="App.khatmaAdd(1)">+ صفحة</button>' +
-        '<button class="btn-teal" style="flex:1.4" onclick="App.khatmaAdd(5)">+ ٥ صفحات</button></div>' +
+        '<button class="btn-line" style="flex:1" data-act="khatmaAdd" data-arg="[1]">+ صفحة</button>' +
+        '<button class="btn-teal" style="flex:1.4" data-act="khatmaAdd" data-arg="[5]">+ ٥ صفحات</button></div>' +
       (finish ? '<div class="muted" style="font-size:12.5px;margin-top:12px">إذا واصلت قراءة ' + A.arNum(perDay) + ' صفحة يوميًا، فستتمّ الختمة نحو ' + A.esc(finish) + '</div>' : '') +
       '</div>' +
       '<div class="card"><div class="srow"><span>في كم يوم تريد إتمام الختمة؟</span><select onchange="App.khatmaDays(this.value)">' +
       [30, 60, 90, 180, 365].map(function (n) { return '<option value="' + n + '"' + (k.days === n ? ' selected' : '') + '>' + A.arNum(n) + ' يوم</option>'; }).join('') +
       '</select></div>' +
       '<div class="srow"><span>المطلوب كل يوم</span><b style="color:var(--teal)">' + A.arNum(perDay) + ' صفحة</b></div>' +
-      '<button class="btn-line" style="width:100%;margin-top:10px" onclick="App.khatmaReset()">ابدأ ختمة جديدة من الصفر</button></div>';
+      '<button class="btn-line" style="width:100%;margin-top:10px" data-act="khatmaReset" data-arg="[]">ابدأ ختمة جديدة من الصفر</button></div>';
   }
 
   /* ---------- the audio section ---------- */
@@ -1766,8 +1766,8 @@
         A.esc(surahName(player.s)) + ' \u00b7 ' + A.arNum(player.a + 1) + '</b></div>' +
       '<div class="srow"><span>الوضع</span><b>' + (MODE_LABEL[player.mode] || '') + '</b></div>' +
       '<div style="display:flex;gap:8px;margin-top:10px">' +
-      '<button class="btn-line" style="flex:1" onclick="App.mushafToggle()">' + (playing ? 'إيقاف مؤقت' : 'متابعة') + '</button>' +
-      '<button class="btn-line" style="flex:1" onclick="App.mushafStop()">إغلاق التلاوة</button></div></div>';
+      '<button class="btn-line" style="flex:1" data-act="mushafToggle" data-arg="[]">' + (playing ? 'إيقاف مؤقت' : 'متابعة') + '</button>' +
+      '<button class="btn-line" style="flex:1" data-act="mushafStop" data-arg="[]">إغلاق التلاوة</button></div></div>';
   }
 
   /* a star beside the reciter: he marks the ones he wants, and the mark is
@@ -1802,21 +1802,21 @@
     var mode = st.settings.audioMode || 'quran';
     var lp = st.settings.lastPlay;
     var modeChips = [['quran', 'متواصل'], ['surah', 'سورة واحدة'], ['one', 'آية واحدة']].map(function (m) {
-      return '<button class="chip' + (mode === m[0] ? ' on' : '') + '" onclick="App.audioMode(\'' + m[0] + '\')">' + m[1] + '</button>';
+      return '<button class="chip' + (mode === m[0] ? ' on' : '') + '" data-act="audioMode" data-arg="[&quot;' + m[0] + '&quot;]">' + m[1] + '</button>';
     }).join('');
     /* a vertical list: the name in full, and a portrait slot beside it. The
        slot carries a drawn mark until a verified photograph exists for that
        reciter, so nothing looks like a photo of a person when it is not. */
     var recChips = '<div class="rlist">' + RECITERS.map(function (r, i) {
       var fav = isFav(r.dir);
-      return '<div class="rrow' + (rec === i ? ' on' : '') + '" onclick="App.recOpen(' + i + ')">' +
+      return '<div class="rrow' + (rec === i ? ' on' : '') + '" data-act="recOpen" data-arg="[&quot; + i + &quot;]">' +
         '<span class="rpic">' + (r.img ? '<img src="' + r.img + '" alt="">' : OV.book) + '</span>' +
         '<span class="rnm">' + A.esc(r.name) +
           (r.src && r.have ? '<i style="display:block;font-style:normal;font-size:11.5px;font-weight:600;opacity:.7">' +
             A.arNum(r.have.length) + ' \u0633\u0648\u0631\u0629 \u0645\u062a\u0627\u062d\u0629</i>' : '') +
         '</span>' +
         '<button class="rfav' + (fav ? ' on' : '') + '" aria-label="مفضل" ' +
-          'onclick="event.stopPropagation();App.recFav(' + i + ')">' + starSvg(fav) + '</button>' +
+          'data-act="recFav" data-arg="[' + i + ']">' + starSvg(fav) + '</button>' +
         '</div>';
     }).join('') + '</div>';
     var opts = '';
@@ -1827,10 +1827,10 @@
       '<div class="card" style="padding:14px 16px">' +
         '<div style="font-size:13px;font-weight:800;margin-bottom:10px">' + cur + '</div>' +
         '<div class="op-c" style="gap:28px">' +
-          '<button onclick="App.mushafPrev()">' + OV.prev + '</button>' +
-          '<button class="op-play" onclick="App.mushafToggle()">' + (playing ? OV.pause : OV.play) + '</button>' +
-          '<button onclick="App.mushafNext()">' + OV.next + '</button>' +
-          '<button class="op-rep' + (repeatMode() ? ' on' : '') + '" onclick="App.mushafRepeat()">' + OV.rep + (repeatMode() ? '<b>' + (repeatMode() === 1 ? '١' : '٢') + '</b>' : '') + '</button>' +
+          '<button data-act="mushafPrev" data-arg="[]">' + OV.prev + '</button>' +
+          '<button class="op-play" data-act="mushafToggle" data-arg="[]">' + (playing ? OV.pause : OV.play) + '</button>' +
+          '<button data-act="mushafNext" data-arg="[]">' + OV.next + '</button>' +
+          '<button class="op-rep' + (repeatMode() ? ' on' : '') + '" data-act="mushafRepeat" data-arg="[]">' + OV.rep + (repeatMode() ? '<b>' + (repeatMode() === 1 ? '١' : '٢') + '</b>' : '') + '</button>' +
         '</div>' +
       '</div>';
     return transport + '<div class="card">' +
@@ -1839,10 +1839,10 @@
           'تستمر التلاوة تلقائيًا ولا تتوقف عند نهاية كل آية. في وضع «متواصل» تستمر حتى نهاية المصحف.' +
         '</div>' +
         '<div class="chips" style="padding:10px 0 0;flex-wrap:wrap">' + modeChips + '</div>' +
-        '<button class="btn-teal" style="display:block;width:100%;margin-top:12px" onclick="App.audioResume()">' +
+        '<button class="btn-teal" style="display:block;width:100%;margin-top:12px" data-act="audioResume" data-arg="[]">' +
           (lp ? 'المتابعة من «' + A.esc(surahName(lp.s)) + ' \u00b7 ' + A.arNum((lp.a || 0) + 1) + '»' : 'شغّل من بداية المصحف') +
         '</button>' +
-        '<button class="btn-line" style="display:block;width:100%;margin-top:8px" onclick="App.audioPlay(0,0)">شغّل من سورة الفاتحة</button>' +
+        '<button class="btn-line" style="display:block;width:100%;margin-top:8px" data-act="audioPlay" data-arg="[0, 0]">شغّل من سورة الفاتحة</button>' +
       '</div>' +
       now +
       '<div class="card">' +
@@ -1852,7 +1852,7 @@
         /* the dropdown under the list is gone (he marked it): the same job is
            done by one button that opens the surah list to pick from */
         '<div style="font-size:13.5px;font-weight:800;margin:14px 0 6px">تشغيل سورة</div>' +
-        '<button class="btn-line" style="width:100%" onclick="App.audioSurahSheet()">عرض قائمة السور</button>' +
+        '<button class="btn-line" style="width:100%" data-act="audioSurahSheet" data-arg="[]">عرض قائمة السور</button>' +
         '<div class="muted" style="font-size:12px;line-height:1.8;margin-top:10px">' +
           'للاستماع من دون إنترنت، نزّل السور من قسم «التحميل» ثم استمع إليها من جهازك.' +
         '</div>' +
@@ -1860,7 +1860,7 @@
       '<div class="card">' +
         '<div style="font-size:13.5px;font-weight:800;margin-bottom:8px">' + A.t('الأدعية') + '</div>' +
         '<div class="dlhsub" style="margin:0 0 10px">' + A.arNum((window.DUAS || []).length) + ' ' + A.t('دعاء مشهور بصوت قرّاء ومشايخ مختلفين') + '</div>' +
-        '<button class="btn-line" style="width:100%" onclick="App.duaSheet()">' + A.t('عرض قائمة الأدعية') + '</button>' +
+        '<button class="btn-line" style="width:100%" data-act="duaSheet" data-arg="[]">' + A.t('عرض قائمة الأدعية') + '</button>' +
       '</div>';
   }
 
@@ -1933,7 +1933,7 @@
         '<div class="dln"><b>' + A.esc(list[i].t) + '</b><span>' +
         (list[i].t.indexOf(list[i].r) >= 0 ? '' : A.esc(list[i].r) + ' \u00b7 ') + A.esc(list[i].d) + '</span></div>' +
         '<div class="dlacts"><button class="dlplay' + ((duaEl && !duaEl.paused && duaIdx === i) ? ' on' : '') + '" ' +
-        'onclick="App.duaPlay(' + i + ')">' + ((duaEl && !duaEl.paused && duaIdx === i) ? A.IC.pause : A.IC.play) + '</button></div></div>';
+        'data-act="duaPlay" data-arg="[&quot; + i + &quot;]">' + ((duaEl && !duaEl.paused && duaIdx === i) ? A.IC.pause : A.IC.play) + '</button></div></div>';
     }
     h += '</div>';
     A.openSheet('<h3>' + A.t('الأدعية') + '</h3>' + h);
@@ -1956,7 +1956,7 @@
     var list = '';
     for (var i = 0; i < 114; i++) {
       list += '<button class="srow2" style="width:100%;border:0;background:transparent;font-family:inherit;text-align:right" ' +
-        'onclick="App.audioSurahPlay(' + i + ')">' +
+        'data-act="audioSurahPlay" data-arg="[&quot; + i + &quot;]">' +
         '<div class="snum">' + A.arNum(i + 1) + '</div>' +
         '<div style="flex:1"><div class="snm">' + A.esc(surahName(i)) + '</div></div></button>';
     }
@@ -1984,7 +1984,7 @@
     var navH = '<div class="mtabs3" role="tablist">' + NAV_TABS.map(function (t) {
       var on = tab === t[0];
       return '<button class="mtab' + (on ? ' on' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') +
-        '" onclick="App.mushafTab(\'' + t[0] + '\')">' + t[1] + '</button>';
+        '" data-act="mushafTab" data-arg="[&quot;' + t[0] + '&quot;]">' + t[1] + '</button>';
     }).join('') + '</div>';
 
     /* حقل واحد لكل تبويب: «الصفحات» حقل رقمي وزرار «فتح» في مكوّن واحد،
@@ -1995,7 +1995,7 @@
         '<input class="search" id="pgjump" type="number" inputmode="numeric" min="1" max="' + TOTAL_PAGES + '" ' +
         'placeholder="رقم الصفحة (١ - ٦٠٤)" value="' + A.esc(query) + '" aria-label="رقم الصفحة" ' +
         'oninput="App.mushafSearch(this.value)">' +
-        '<button class="btn-teal mjump-b" id="jumpB" onclick="App.jumpPage()">فتح</button></div>';
+        '<button class="btn-teal mjump-b" id="jumpB" data-act="jumpPage" data-arg="[]">فتح</button></div>';
     } else if (inNav || tab === 'ayat') {
       var ph = tab === 'juz' ? 'ابحث برقم الجزء…'
         : tab === 'ayat' ? 'اكتب كلمة من الآية…'
@@ -2019,7 +2019,7 @@
       var ic = t[0] === 'ayat' ? A.IC.search : t[0] === 'audio' ? A.IC.hp
         : t[0] === 'khatma' ? A.IC.target : A.IC.dl;
       return '<button class="mtool' + (on ? ' on' : '') + '"' + (on ? ' aria-current="true"' : '') +
-        ' onclick="App.mushafTab(\'' + t[0] + '\')">' + ic + '<span>' + t[1] + '</span></button>';
+        ' data-act="mushafTab" data-arg="[&quot;' + t[0] + '&quot;]">' + ic + '<span>' + t[1] + '</span></button>';
     }).join('') + '</div>';
 
     return '<div class="hdr"><div><div class="sub">مصحف المدينة · ٦٠٤ صفحة · على جهازك</div><h1 class="xs">الانتقال في المصحف</h1></div>' +
@@ -2062,7 +2062,7 @@
   }
 
   function navRow(p, num, name, sub, cur, aria) {
-    return '<button class="mnav-row' + (cur ? ' cur' : '') + '" onclick="App.mnavGo(' + p + ')"' +
+    return '<button class="mnav-row' + (cur ? ' cur' : '') + '" data-act="mnavGo" data-arg="[&quot; + p + &quot;]"' +
       (aria ? ' aria-label="' + A.esc(aria) + '"' : '') + '>' +
       '<span class="mnav-num">' + A.arNum(num) + '</span>' +
       '<span class="mnav-txt"><b>' + A.esc(name) + '</b>' + (sub ? '<i>' + A.esc(sub) + '</i>' : '') + '</span>' +
@@ -2120,7 +2120,7 @@
       ];
       for (i = 0; i < tools.length; i++) {
         if (q && navNorm(tools[i][1]).indexOf(q) < 0) continue;
-        rows += '<button class="mnav-row" onclick="App.mnavTool(\'' + tools[i][0] + '\')">' +
+        rows += '<button class="mnav-row" data-act="mnavTool" data-arg="[&quot;' + tools[i][0] + '&quot;]">' +
           '<span class="mnav-num">' + (A.IC[tools[i][0] === 'ayat' ? 'search' : tools[i][0] === 'audio' ? 'hp' : tools[i][0] === 'khatma' ? 'mark' : 'dl'] || '') + '</span>' +
           '<span class="mnav-txt"><b>' + tools[i][1] + '</b><i>' + tools[i][2] + '</i></span></button>';
       }
@@ -2132,14 +2132,14 @@
   function navHTML() {
     var t = navTabNow();
     var tabs = [['sor', 'السور'], ['juz', 'الأجزاء'], ['page', 'الصفحات'], ['tools', 'أدوات']];
-    return '<div class="mnav-scrim" onclick="App.mushafNav(0)"></div>' +
+    return '<div class="mnav-scrim" data-act="mushafNav" data-arg="[0]"></div>' +
       '<div class="mnav-sheet' + (navSize === 1 ? ' big' : navSize === 2 ? ' small' : '') + '" role="dialog" aria-label="لوحة الانتقال">' +
-        '<div class="mnav-grab" onclick="App.mnavSize()" onpointerdown="App.mnavDrag(event)" role="button" aria-label="تغيير حجم اللوحة"><span></span></div>' +
+        '<div class="mnav-grab" data-act="mnavSize" data-arg="[]" onpointerdown="App.mnavDrag(event)" role="button" aria-label="تغيير حجم اللوحة"><span></span></div>' +
         '<div class="mnav-head"><b>انتقال</b>' +
-          '<button class="mnav-x" onclick="App.mushafNav(0)" aria-label="إغلاق">✕</button></div>' +
+          '<button class="mnav-x" data-act="mushafNav" data-arg="[0]" aria-label="إغلاق">✕</button></div>' +
         '<div class="mnav-tabs" role="tablist">' + tabs.map(function (x) {
           return '<button role="tab" aria-selected="' + (t === x[0] ? 'true' : 'false') + '" class="mnav-tab' + (t === x[0] ? ' on' : '') + '" ' +
-            'onclick="App.mnavTab(\'' + x[0] + '\')">' + x[1] + '</button>';
+            'data-act="mnavTab" data-arg="[&quot;' + x[0] + '&quot;]">' + x[1] + '</button>';
         }).join('') + '</div>' +
         '<div class="mnav-search"><input id="mnavq" class="search" type="search" value="' + A.esc(navQ) + '" ' +
           'placeholder="' + (t === 'sor' ? 'ابحث عن سورة أو رقمها…' : t === 'juz' ? 'ابحث عن جزء…' : t === 'page' ? 'ابحث عن صفحة…' : 'ابحث في الأدوات…') + '" ' +
@@ -2586,7 +2586,7 @@
   function fontStateHTML(p) {
     if (fontState[p] === 'fail') {
       return '<div class="mfontwarn" id="mfontwarn"><span>خط الصفحة غير محمّل — لن تُعرض الصفحة بخط بديل</span>' +
-        '<button onclick="App.retryFont()">حاول مجددًا</button></div>' +
+        '<button data-act="retryFont" data-arg="[]">حاول مجددًا</button></div>' +
         '<div class="mfontwait" id="mfontwait"><b>الصفحة ' + A.arNum(p) + ' تحتاج إلى خطّها المخصّص</b>' +
         '<span>تحقّق من اتصالك بالإنترنت وحاول مجددًا</span></div>';
     }
@@ -3012,8 +3012,8 @@
       '<div class="wbub-w">' + A.esc(txt) + '</div>' +
       '<div class="wbub-ref">' + A.esc(surahName(s)) + ' \u00b7 \u0622\u064a\u0629 ' + A.arNum(a + 1) + '</div>' +
       '<div class="wbub-row">' +
-        '<button class="wbub-b" onclick="App.mushafWordPlay(\'' + vk + '\')">استمع من هنا</button>' +
-        '<button class="wbub-b go" onclick="App.mushafWordSheet(\'' + vk + '\')">\u0627\u0644\u062a\u0641\u0633\u064a\u0631</button>' +
+        '<button class="wbub-b" data-act="mushafWordPlay" data-arg="[&quot;' + vk + '&quot;]">استمع من هنا</button>' +
+        '<button class="wbub-b go" data-act="mushafWordSheet" data-arg="[&quot;' + vk + '&quot;]">\u0627\u0644\u062a\u0641\u0633\u064a\u0631</button>' +
       '</div>';
     b.hidden = false;
     /* the word on the page is a glyph code of that page's own font: drawn in
@@ -3535,15 +3535,15 @@
         RECITERS.map(function (r, i) { return '<option value="' + i + '"' + (i === rec ? ' selected' : '') + '>' + A.esc(r.name || r.short) + '</option>'; }).join('') +
       '</select></div>' +
       '<div class="grp">القراءة</div>' +
-      '<div class="rowlink" onclick="App.mushafGoPos()"><span>آخر موضع قراءة</span><span class="val">' + (last ? 'صفحة ' + A.arNum(last) : 'لسه مفيش') + '</span></div>' +
+      '<div class="rowlink" data-act="mushafGoPos" data-arg="[]"><span>آخر موضع قراءة</span><span class="val">' + (last ? 'صفحة ' + A.arNum(last) : 'لسه مفيش') + '</span></div>' +
       '<div class="grp">المرجعيات</div>' +
       (marks.length
         ? '<div style="max-height:34vh;overflow:auto">' + marks.map(function (m) {
-            return '<div class="srow"><span onclick="App.closeSheet();App.openPage(' + m.pageNumber + ')" style="flex:1;font-weight:700;cursor:pointer">صفحة ' + A.arNum(m.pageNumber) + '</span>' +
-              '<button class="btn-line mini" onclick="App.unmarkPage(' + m.pageNumber + ')">شيل</button></div>';
+            return '<div class="srow"><span data-act="closeOpenPage" data-arg="' + m.pageNumber + '" style="flex:1;font-weight:700;cursor:pointer">صفحة ' + A.arNum(m.pageNumber) + '</span>' +
+              '<button class="btn-line mini" data-act="unmarkPage" data-arg="[&quot; + m.pageNumber + &quot;]">شيل</button></div>';
           }).join('') + '</div>'
         : '<div class="muted" style="font-size:14px;line-height:1.9;margin-bottom:10px">مفيش صفحات محفوظة.</div>') +
-      '<button class="go ghost" style="margin-top:10px" onclick="App.closeSheet()">إغلاق</button>');
+      '<button class="go ghost" style="margin-top:10px" data-act="closeSheet" data-arg="[]">إغلاق</button>');
   };
   /* «المزيد»: كل الأدوات الأقل استخدامًا في مكان واحد، عشان الشريط يفضل خمسة
      عناصر بس. مفيش زر إعدادات التطبيق العام هنا (مكانه الشريط الرئيسي). */
@@ -3551,13 +3551,13 @@
     var p = page, P = (pages().p || {})[p] || {}, juz = P.j || 1;
     var marks = qStore().marks.filter(function (m) { return m.editionId === EDITION; }).length;
     A.openSheet('<h3>المزيد</h3>' +
-      '<div class="rowlink" onclick="App.mushafSettings()"><span>إعدادات المصحف التفصيلية</span><span class="val">الخط والقارئ</span></div>' +
-      '<div class="rowlink" onclick="App.mushafMarks()"><span>المرجعيات المحفوظة</span><span class="val">' + A.arNum(marks) + '</span></div>' +
-      '<div class="rowlink" onclick="App.closeSheet();App.mushafTab(\'juz\')"><span>الانتقال إلى جزء أو حزب</span><span class="val">الجزء ' + A.arNum(juz) + '</span></div>' +
-      '<div class="rowlink" onclick="App.mushafPagePrompt()"><span>الانتقال إلى صفحة برقم</span><span class="val">صفحة ' + A.arNum(p) + '</span></div>' +
-      '<div class="rowlink" onclick="App.mushafPageInfo()"><span>معلومات الصفحة</span><span class="val">' + A.arNum(p) + ' من ' + A.arNum(TOTAL_PAGES) + '</span></div>' +
-      '<div class="rowlink" onclick="App.mushafCopyPage()"><span>نسخ رقم الصفحة</span><span class="val">' + A.arNum(p) + '</span></div>' +
-      '<button class="go ghost" style="margin-top:10px" onclick="App.closeSheet()">إغلاق</button>');
+      '<div class="rowlink" data-act="mushafSettings" data-arg="[]"><span>إعدادات المصحف التفصيلية</span><span class="val">الخط والقارئ</span></div>' +
+      '<div class="rowlink" data-act="mushafMarks" data-arg="[]"><span>المرجعيات المحفوظة</span><span class="val">' + A.arNum(marks) + '</span></div>' +
+      '<div class="rowlink" data-act="closeMushafTab" data-arg="juz"><span>الانتقال إلى جزء أو حزب</span><span class="val">الجزء ' + A.arNum(juz) + '</span></div>' +
+      '<div class="rowlink" data-act="mushafPagePrompt" data-arg="[]"><span>الانتقال إلى صفحة برقم</span><span class="val">صفحة ' + A.arNum(p) + '</span></div>' +
+      '<div class="rowlink" data-act="mushafPageInfo" data-arg="[]"><span>معلومات الصفحة</span><span class="val">' + A.arNum(p) + ' من ' + A.arNum(TOTAL_PAGES) + '</span></div>' +
+      '<div class="rowlink" data-act="mushafCopyPage" data-arg="[]"><span>نسخ رقم الصفحة</span><span class="val">' + A.arNum(p) + '</span></div>' +
+      '<button class="go ghost" style="margin-top:10px" data-act="closeSheet" data-arg="[]">إغلاق</button>');
   };
   App.mushafPagePrompt = function () {
     var v = window.prompt('رقم الصفحة من ١ إلى ٦٠٤', String(page));
@@ -3589,12 +3589,12 @@
     } else {
       h += '<div style="max-height:52vh;overflow:auto">';
       for (var i = 0; i < marks.length; i++) {
-        h += '<div class="srow"><span onclick="App.closeSheet();App.openPage(' + marks[i].pageNumber + ')" style="flex:1;font-weight:700;cursor:pointer">صفحة ' + A.arNum(marks[i].pageNumber) + '</span>' +
-          '<button class="btn-line mini" onclick="App.unmarkPage(' + marks[i].pageNumber + ')">شيل</button></div>';
+        h += '<div class="srow"><span data-act="closeOpenPage" data-arg="' + marks[i].pageNumber + '" style="flex:1;font-weight:700;cursor:pointer">صفحة ' + A.arNum(marks[i].pageNumber) + '</span>' +
+          '<button class="btn-line mini" data-act="unmarkPage" data-arg="[&quot; + marks[i].pageNumber + &quot;]">شيل</button></div>';
       }
       h += '</div>';
     }
-    h += '<button class="go ghost" style="margin-top:10px" onclick="App.mushafSettings()">رجوع لإعدادات المصحف</button>';
+    h += '<button class="go ghost" style="margin-top:10px" data-act="mushafSettings" data-arg="[]">رجوع لإعدادات المصحف</button>';
     A.openSheet(h);
   };
 
@@ -3723,13 +3723,13 @@
     A.openSheet('<h3>' + A.esc(surahName(s)) + ' · آية ' + A.arNum(a + 1) + '</h3>' +
       '<div class="ayah-prev quran-text" style="font-size:19px;line-height:2.15;max-height:170px">' + A.esc(window.QURAN.a[s][a]) + '</div>' +
       '<div class="am-audio">' +
-        '<button class="go" onclick="App.mushafPlay(' + s + ',' + a + ',\'one\')">شغّل من هنا</button>' +
-        '<button class="go ghost" onclick="App.mushafPlay(' + s + ',' + a + ',\'surah\')">من هذه الآية إلى نهاية السورة</button>' +
-        '<button class="go ghost" onclick="App.mushafPlay(' + s + ',' + a + ',\'quran\')">من هذه الآية إلى نهاية المصحف</button>' +
+        '<button class="go" data-act="mushafPlay" data-arg="[&quot; + s + &quot;, &quot; + a + &quot;, &quot;one&quot;]">شغّل من هنا</button>' +
+        '<button class="go ghost" data-act="mushafPlay" data-arg="[&quot; + s + &quot;, &quot; + a + &quot;, &quot;surah&quot;]">من هذه الآية إلى نهاية السورة</button>' +
+        '<button class="go ghost" data-act="mushafPlay" data-arg="[&quot; + s + &quot;, &quot; + a + &quot;, &quot;quran&quot;]">من هذه الآية إلى نهاية المصحف</button>' +
       '</div>' +
       '<details class="ams"><summary>القارئ</summary><div id="recOpts" style="padding-bottom:6px">' +
         RECITERS.map(function (r, i) {
-          return '<button class="opt wide' + (i === rec ? ' on' : '') + '" data-r="' + i + '" onclick="App.pickReciter(this)">' + r.name + '</button>';
+          return '<button class="opt wide' + (i === rec ? ' on' : '') + '" data-r="' + i + '" data-act="pickReciter" data-arg="[&quot;@el&quot;]">' + r.name + '</button>';
         }).join('') +
       '</details>' +
       menuSec('التفسير', 'المختصر في التفسير · QuranEnc', mukhtasarOf(s, a) || GAP_TAFSIR, true) +
@@ -3737,8 +3737,8 @@
       menuSec('المقاصد', '', GAP_MAQASID, false) +
       menuSec('أسباب النزول', asbabSrc(s, a), asbabBody(s, a), false) +
       '<div class="row2" style="margin-top:12px">' +
-        '<button class="opt" onclick="App.setMark(' + s + ',' + a + ')">علّم آخر موضع</button>' +
-        '<button class="opt" onclick="App.shareAyah(' + s + ',' + a + ')">شارك الآية</button>' +
+        '<button class="opt" data-act="setMark" data-arg="[&quot; + s + &quot;, &quot; + a + &quot;]">علّم آخر موضع</button>' +
+        '<button class="opt" data-act="shareAyah" data-arg="[&quot; + s + &quot;, &quot; + a + &quot;]">شارك الآية</button>' +
       '</div>');
   }
 
@@ -3788,7 +3788,7 @@
   App.mTapRecSheet = function () {
     var rec = S().settings.reciter || 0;
     A.openSheet('<h3>\u0627\u0644\u0642\u0627\u0631\u0626</h3>' + RECITERS.map(function (r, i) {
-      return '<button class="opt wide' + (i === rec ? ' on' : '') + '" onclick="App.mTapRec(' + i + ')">' + r.name + '</button>';
+      return '<button class="opt wide' + (i === rec ? ' on' : '') + '" data-act="mTapRec" data-arg="[&quot; + i + &quot;]">' + r.name + '</button>';
     }).join(''));
   };
   App.mTapRec = function (i) {

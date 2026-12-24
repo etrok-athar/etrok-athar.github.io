@@ -618,6 +618,47 @@ window.I18N_EXTRA = window.I18N_EXTRA || {};
   "شيلت من المفضلة": { "en": "Removed from favourites", "tr": "Favorilerden çıkarıldı", "it": "Rimosso dai preferiti", "es": "Quitado de favoritos" },
   "اتحفظ في المفضلة": { "en": "Saved to favourites", "tr": "Favorilere kaydedildi", "it": "Salvato nei preferiti", "es": "Guardado en favoritos" },
 
+  /* ---------- خريطة العادة ---------- */
+  "السجل": { "en": "History", "tr": "Geçmiş", "it": "Storico", "es": "Historial" },
+  "يوم متتابع": { "en": "day streak", "tr": "gün seri", "it": "giorni di fila", "es": "días seguidos" },
+  "الحد الأدنى": { "en": "min", "tr": "en az", "it": "min", "es": "mín" },
+  "{n} يوم مستهدف · {d} إنجاز · {p}%": {
+    "en": "{n} target days · {d} done · {p}%",
+    "tr": "{n} hedef gün · {d} tamam · {p}%",
+    "it": "{n} giorni previsti · {d} fatti · {p}%",
+    "es": "{n} días previstos · {d} hechos · {p}%"
+  },
+  "إنجاز": { "en": "Done", "tr": "Yapıldı", "it": "Fatto", "es": "Hecho" },
+  "فات": { "en": "Missed", "tr": "Kaçtı", "it": "Mancato", "es": "Fallado" },
+  "يوم مش مستهدف": { "en": "Not a target day", "tr": "Hedef gün değil", "it": "Giorno non previsto", "es": "Día no previsto" },
+  "إعدادات العادة": { "en": "Habit settings", "tr": "Alışkanlık ayarları", "it": "Impostazioni abitudine", "es": "Ajustes del hábito" },
+  "الهدف اليومي": { "en": "Daily target", "tr": "Günlük hedef", "it": "Obiettivo giornaliero", "es": "Objetivo diario" },
+  "الحد الأدنى للاحتساب": { "en": "Minimum to count", "tr": "Sayılması için en az", "it": "Minimo per contare", "es": "Mínimo para contar" },
+  "اختياري": { "en": "optional", "tr": "isteğe bağlı", "it": "facoltativo", "es": "opcional" },
+  "لو وصلت للحد الأدنى يتحسب اليوم إنجاز، حتى لو الهدف أكبر.": {
+    "en": "Reaching the minimum counts the day as done, even if the target is higher.",
+    "tr": "En aza ulaşmak, hedef daha yüksek olsa da günü tamam sayar.",
+    "it": "Raggiungere il minimo conta il giorno come fatto, anche se l'obiettivo è più alto.",
+    "es": "Llegar al mínimo cuenta el día como hecho, aunque el objetivo sea mayor."
+  },
+  "أيام الاستهداف": { "en": "Target days", "tr": "Hedef günler", "it": "Giorni previsti", "es": "Días previstos" },
+  "الأيام اللي مش مختارة بتظهر منقّطة، ومش بتتحسب فايتة.": {
+    "en": "Unselected days show dotted and never count as missed.",
+    "tr": "Seçilmeyen günler noktalı görünür ve kaçmış sayılmaz.",
+    "it": "I giorni non scelti appaiono tratteggiati e non contano come mancati.",
+    "es": "Los días no elegidos aparecen punteados y no cuentan como fallados."
+  },
+  "لازم يوم واحد على الأقل": { "en": "Pick at least one day", "tr": "En az bir gün seç", "it": "Scegli almeno un giorno", "es": "Elige al menos un día" },
+  "اتحفظت الإعدادات": { "en": "Settings saved", "tr": "Ayarlar kaydedildi", "it": "Impostazioni salvate", "es": "Ajustes guardados" },
+  "آخر ٧ أيام": { "en": "Last 7 days", "tr": "Son 7 gün", "it": "Ultimi 7 giorni", "es": "Últimos 7 días" },
+  "الأحد": { "en": "Sunday", "tr": "Pazar", "it": "Domenica", "es": "Domingo" },
+  "الاثنين": { "en": "Monday", "tr": "Pazartesi", "it": "Lunedì", "es": "Lunes" },
+  "الثلاثاء": { "en": "Tuesday", "tr": "Salı", "it": "Martedì", "es": "Martes" },
+  "الأربعاء": { "en": "Wednesday", "tr": "Çarşamba", "it": "Mercoledì", "es": "Miércoles" },
+  "الخميس": { "en": "Thursday", "tr": "Perşembe", "it": "Giovedì", "es": "Jueves" },
+  "الجمعة": { "en": "Friday", "tr": "Cuma", "it": "Venerdì", "es": "Viernes" },
+  "السبت": { "en": "Saturday", "tr": "Cumartesi", "it": "Sabato", "es": "Sábado" },
+
   /* ---------- فلتر المسبحة وتقويم الصلاة ---------- */
   "فلتر الأذكار": { "en": "Filter adhkar", "tr": "Zikir filtresi", "it": "Filtra i dhikr", "es": "Filtrar adhkar" },
   "ابحث في الأذكار…": { "en": "Search adhkar…", "tr": "Zikirlerde ara…", "it": "Cerca nei dhikr…", "es": "Buscar en los adhkar…" },

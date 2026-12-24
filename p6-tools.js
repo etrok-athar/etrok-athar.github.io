@@ -14,7 +14,7 @@
      وجرعات دواء لكل جرعة وقتها وتأكيدها. اليوم بيتحسب مكتمل لما الشرط يتحقق. */
   function hbDone(h, day) {
     if (!h) return false;
-    if (h.kind === 'count') return ((h.log && h.log[day]) || 0) >= (h.target || 1);
+    if (h.kind === 'count') return ((h.log && h.log[day]) || 0) >= (h.min || h.target || 1);
     if (h.kind === 'med') {
       var ds = h.doses || [];
       if (!ds.length) return false;
@@ -23,6 +23,13 @@
       return true;
     }
     return !!h.days[day];
+  }
+  /* هل اليوم ده مستهدف أصلًا؟ العادة اللي ليها أيام محددة مش بتتحسب فايتة
+     في الأيام التانية، ودي أساس نسبة الالتزام وخريطة الـ٩٠ يوم */
+  function hbTarget(h, day) {
+    var w = h && h.week;
+    if (!w || !w.length || w.length >= 7) return true;
+    return w.indexOf(new Date(day + 'T12:00:00').getDay()) >= 0;
   }
   function hbKeys(h) {
     var set = {};
@@ -35,7 +42,9 @@
   function streak(h) {
     var n = 0, d = new Date();
     for (var i = 0; i < 400; i++) {
-      if (hbDone(h, A.ymd(d))) { n++; d = A.addDays(d, -1); }
+      var k = A.ymd(d);
+      if (!hbTarget(h, k)) { d = A.addDays(d, -1); continue; }   /* يوم مش مستهدف: بيعدّي من غير ما يقطع */
+      if (hbDone(h, k)) { n++; d = A.addDays(d, -1); }
       else if (i === 0) { d = A.addDays(d, -1); }
       else break;
     }
@@ -55,9 +64,13 @@
     return best;
   }
   function monthPct(h) {
-    var days = lastN(30), on = 0;
-    for (var i = 0; i < days.length; i++) if (hbDone(h, days[i])) on++;
-    return Math.round(on / 30 * 100);
+    var days = lastN(30), on = 0, tot = 0;
+    for (var i = 0; i < days.length; i++) {
+      if (!hbTarget(h, days[i])) continue;   /* الأيام المستهدفة بس */
+      tot++;
+      if (hbDone(h, days[i])) on++;
+    }
+    return tot ? Math.round(on / tot * 100) : 0;
   }
 
   App.screens.habits = function () {
@@ -82,7 +95,8 @@
       for (var j = 0; j < days.length; j++) {
         var on = hbDone(hb, days[j]);
         var isToday = days[j] === A.today();
-        cells += '<button class="hcell' + (on ? ' on' : '') + (isToday ? ' today' : '') + '" data-act="habitToggle" data-arg="[' + i + ',&quot;' + days[j] + '&quot;]"">' +
+        var tgt = hbTarget(hb, days[j]);
+        cells += '<button class="hcell' + (on ? ' on' : '') + (isToday ? ' today' : '') + (tgt ? '' : ' off') + '" data-act="habitToggle" data-arg="[' + i + ',&quot;' + days[j] + '&quot;]"' + (tgt ? '' : ' aria-label="يوم مش مستهدف"') + '>' +
           '<span class="hd">' + A.dayLetter((new Date(days[j] + 'T12:00:00')).getDay()) + '</span>' +
           '<span class="hdot">' + (on ? '✓' : '') + '</span></button>';
       }
@@ -95,8 +109,10 @@
       var body = '';
       if (hb.kind === 'count') {
         var v = (hb.log && hb.log[A.today()]) || 0, tg = hb.target || 1;
+        var mn = hb.min || 0;
         body = '<div class="srow" style="margin-top:2px"><span>اليوم</span>' +
-          '<b style="color:var(--teal)">' + A.arNum(v) + ' من ' + A.arNum(tg) + '</b></div>' +
+          '<b style="color:var(--teal)">' + A.arNum(v) + ' من ' + A.arNum(tg) +
+          (mn && mn < tg ? ' <span class="muted" style="font-size:11.5px">· ' + A.t('الحد الأدنى') + ' ' + A.arNum(mn) + '</span>' : '') + '</b></div>' +
           '<div class="bar"><i style="width:' + Math.min(100, v / tg * 100).toFixed(0) + '%"></i></div>' +
           '<div style="display:flex;gap:8px;margin-top:10px">' +
             '<button class="btn-line" style="flex:1;padding:9px" data-act="habitAdd" data-arg="' + App._.esc(JSON.stringify([i,-1])) + '">− ١</button>' +
@@ -122,7 +138,8 @@
       }
       h += '<div class="card"><div class="card-h" style="margin-bottom:8px">' +
         '<h3 style="font-size:15.5px">' + A.esc(hb.t) + '</h3>' +
-        '<span class="pill p-low">' + streak(hb) + ' يوم متتابع</span></div>' +
+        '<button class="pill p-low" data-act="habitLog" data-arg="' + App._.esc(JSON.stringify([i])) + '">' + A.t('السجل') + '</button>' +
+        '<span class="pill p-low">' + streak(hb) + ' ' + A.t('يوم متتابع') + '</span></div>' +
         body +
         '<div class="hgrid">' + cells + '</div>' +
         '<div class="hstrip" title="آخر ٣٠ يوم">' + strip + '</div>' +

@@ -81,7 +81,7 @@
         '<span dir="ltr" style="font-size:13.5px;font-weight:800;color:var(--teal)">' + A.arNum(g.now || 0) + ' / ' + A.arNum(g.target || 0) + '</span></div>' +
         '<div class="bar"><i style="width:' + (pct * 100).toFixed(0) + '%"></i></div>' +
         '<div style="margin-top:10px">' + spark(g.log, g.unit || '') + '</div>' +
-        '<div style="display:flex;gap:8px;margin-top:12px">' +
+        '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">' +
           '<button class="btn-line" style="flex:1;padding:9px" data-act="goalStep" data-arg="' + App._.esc(JSON.stringify([i,-1])) + '">−</button>' +
           '<button class="btn-teal" style="flex:1;padding:9px" data-act="goalStep" data-arg="' + App._.esc(JSON.stringify([i,1])) + '">+</button>' +
           '<button class="btn-line" style="padding:9px 12px" data-act="goalAddStep" data-arg="' + App._.esc(JSON.stringify([i])) + '">' + T('+ مرحلة') + '</button>' +

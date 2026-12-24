@@ -104,7 +104,7 @@
         A.render();
         App.webRecTimer = setInterval(function () {
           var el = document.getElementById('recState');
-          if (el) el.textContent = 'جارٍ التسجيل… ' + A.arNum(Math.floor((Date.now() - App.webRecStart) / 1000)) + ' ثانية';
+          if (el) el.textContent = A.tf('جارٍ التسجيل… {n} ثانية', { n: A.arNum(Math.floor((Date.now() - App.webRecStart) / 1000)) });
         }, 500);
       }).catch(function () {
         App.webRecBusy = false;
@@ -116,13 +116,13 @@
     App.webAudio.stop().then(function (out) {
       App.webRecActive = false; App.webRecBusy = false;
       if (App.webRecTimer) { clearInterval(App.webRecTimer); App.webRecTimer = null; }
-      if (!out || !out.blob || !out.blob.size) { A.toast('التسجيل فشل — حاول تاني'); A.render(); return; }
+      if (!out || !out.blob || !out.blob.size) { A.toast(A.t('التسجيل فشل — حاول تاني')); A.render(); return; }
       var id = 'rec-' + Date.now();
       App.webAudio.save(id, out.blob).then(function () {
         var d = new Date();
         var hhmm = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
-        S().notes.unshift({ id: A.id(), rec: id, dur: out.dur, date: A.dateLabel(d) + ' · ' + A.fmtClock(hhmm), t: 'تسجيل صوتي' });
-        A.save(); A.render(); A.toast('حُفظ التسجيل');
+        S().notes.unshift({ id: A.id(), rec: id, dur: out.dur, date: A.dateLabel(d) + ' · ' + A.fmtClock(hhmm), t: A.t('تسجيل صوتي') });
+        A.save(); A.render(); A.toast(A.t('حُفظ التسجيل'));
       }).catch(function () { A.errToast('storage'); A.render(); });
     });
   };

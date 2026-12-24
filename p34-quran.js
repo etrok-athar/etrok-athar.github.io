@@ -60,6 +60,17 @@
     return A.arNum(n) + ' ' + uLabel(u, n);
   }
   function uShort(u) { return (UNITS[u] || UNITS.page).one; }
+  /* نفس المقدار لكن مترجم: «صفحتين» / «2 pages» */
+  function UP(u, n) {
+    if (A.isRtl()) return uPhrase(u, n);
+    n = Math.abs(+n || 0);
+    if (n === 0) return '0 ' + A.t(uName(u));
+    if (n === 1) return A.t(uShort(u));
+    if (n === 2) return A.t((UNITS[u] || UNITS.page).two);
+    return A.arNum(n) + ' ' + A.t(uName(u));
+  }
+  function T(x) { return A.t(x); }
+  function TF(x, v) { return A.tf(x, v); }
 
   /* ---------- الخطة ---------- */
   function planOf() {
@@ -123,12 +134,12 @@
     var st = planStats();
     var target = p.amount;
     var pct = Math.min(1, w.pages / Math.max(1, target));
-    var inner = '<div class="big" style="font-size:30px">' + A.arNum(w.pages) + '</div><div class="small">من ' + uPhrase(p.unit, target) + '</div>';
+    var inner = '<div class="big" style="font-size:30px">' + A.arNum(w.pages) + '</div><div class="small">' + (A.isRtl() ? 'من ' + uPhrase(p.unit, target) : UP(p.unit, target)) + '</div>';
     var streak = wirdStreak();
     var last = s.mushaf && s.mushaf.mark;
     var log = logOf();
 
-    var h = '<div class="hdr"><div><div class="sub">' + A.dateLabel() + ' · متتابع ' + A.arNum(streak) + ' يوم</div><h1>ورد القرآن</h1></div>' +
+    var h = '<div class="hdr"><div><div class="sub">' + A.dateLabel() + ' · متتابع ' + A.arNum(streak) + ' يوم</div><h1>' + T('ورد القرآن') + '</h1></div>' +
       '<div class="round-btn">' + A.IC.book + '</div></div>';
 
     h += '<div class="card" style="text-align:center;padding:22px 16px">' +
@@ -136,63 +147,64 @@
       A.ring(pct, 150, 11, 'var(--alt-accent,#2A8C70)', 'var(--line)', inner).replace('class="ring"', 'class="ring" style="width:150px;height:150px"') +
       '</div>' +
       '<div style="font-size:15px;font-weight:700;margin-top:14px">' +
-        (w.pages >= target ? 'أتممت ورد اليوم، بارك الله فيك' : (function () { var l = Math.max(0, target - w.pages); return l === 1 ? 'تبقّى ' + uLabel(p.unit, 1) + ' واحد لإتمام الورد' : (l === 2 ? 'تبقّى ' + uLabel(p.unit, 2) + ' لإتمام الورد' : 'متبقٍّ ' + A.arNum(l) + ' ' + uLabel(p.unit, l) + ' لإتمام الورد'); })()) + '</div>' +
+        (w.pages >= target ? T('أتممت ورد اليوم، بارك الله فيك') : TF('متبقٍّ {n} {u} لإتمام الورد', { n: A.arNum(Math.max(0, target - w.pages)), u: UP(p.unit, Math.max(0, target - w.pages)) })) + '</div>' +
       '<div style="display:flex;gap:10px;margin-top:16px">' +
-        '<button class="btn-line" style="flex:1" data-act="wirdStep" data-arg="[-1]">− ' + uShort(p.unit) + '</button>' +
-        '<button class="btn-teal" style="flex:1.4" data-act="wirdStep" data-arg="[1]">+ ' + uShort(p.unit) + '</button>' +
+        '<button class="btn-line" style="flex:1" data-act="wirdStep" data-arg="[-1]">− ' + T(uShort(p.unit)) + '</button>' +
+        '<button class="btn-teal" style="flex:1.4" data-act="wirdStep" data-arg="[1]">+ ' + T(uShort(p.unit)) + '</button>' +
       '</div>' +
-      '<button class="btn-line" style="width:100%;margin-top:10px" data-act="wirdLogSheet">سجّل قراءة</button>' +
-      '<button class="btn-line" style="width:100%;margin-top:10px" data-act="go" data-arg="[&quot;mushaf&quot;]">افتح المصحف للقراءة</button>' +
+      '<button class="btn-line" style="width:100%;margin-top:10px" data-act="wirdLogSheet">' + T('سجّل قراءة') + '</button>' +
+      '<button class="btn-line" style="width:100%;margin-top:10px" data-act="go" data-arg="[&quot;mushaf&quot;]">' + T('افتح المصحف للقراءة') + '</button>' +
     '</div>';
 
     /* الفايت + إعادة التوزيع */
     if (st.deficit > 0) {
       h += '<div class="card" style="background:var(--teal-tint)">' +
-        '<div class="card-h" style="margin-bottom:4px"><h3 style="font-size:15px">فايت من الورد</h3><span class="pill p-mid">' + A.arNum(st.missedDays) + ' يوم</span></div>' +
-        '<div style="font-size:13.5px;line-height:1.9">فايت عليك <b>' + A.arNum(st.deficit) + ' ' + uLabel(p.unit, st.deficit) + '</b> من أول الخطة.' +
-        '<br>لو وزّعتها على الـ <b>' + A.arNum(st.remain) + ' يوم</b> الباقية، تبقى <b>' + A.arNum(st.sug) + ' ' + uLabel(p.unit, st.sug) + ' في اليوم</b>.</div>' +
-        '<button class="btn-teal" style="width:100%;margin-top:10px" data-act="wirdRedistribute">وزّع الفايت على الباقي</button>' +
+        '<div class="card-h" style="margin-bottom:4px"><h3 style="font-size:15px">' + T('فايت من الورد') + '</h3><span class="pill p-mid">' + TF('{n} يوم', { n: A.arNum(st.missedDays) }) + '</span></div>' +
+        '<div style="font-size:13.5px;line-height:1.9">' +
+          TF('فايت عليك {n} {u} من أول الخطة.', { n: A.arNum(st.deficit), u: UP(p.unit, st.deficit) }) +
+        '<br>' + TF('لو وزّعتها على الـ {d} يوم الباقية، تبقى {s} {u} في اليوم.', { d: A.arNum(st.remain), s: A.arNum(st.sug), u: UP(p.unit, st.sug) }) + '</div>' +
+        '<button class="btn-teal" style="width:100%;margin-top:10px" data-act="wirdRedistribute">' + T('وزّع الفايت على الباقي') + '</button>' +
       '</div>';
     }
 
     /* الخطة */
-    h += '<div class="card"><div class="card-h"><h3>خطة الورد</h3>' +
-      '<button class="pill p-low" data-act="wirdPlanSheet">تعديل</button></div>' +
-      '<div class="srow"><span>الوحدة</span><b>' + uName(p.unit) + '</b></div>' +
-      '<div class="srow"><span>المقدار اليومي</span><b>' + uPhrase(p.unit, p.amount) + '</b></div>' +
-      '<div class="srow"><span>المدة</span><b>' + A.arNum(p.days) + ' يوم</b></div>' +
-      '<div class="srow"><span>البداية</span><b dir="ltr">' + esc(p.start) + '</b></div>' +
-      '<div class="srow"><span>الإجمالي المخطط</span><b>' + A.arNum(p.total) + ' ' + uLabel(p.unit, p.total) + '</b></div>' +
-      '<div class="srow"><span>خلصت من الخطة</span><b style="color:var(--teal)">' + A.arNum(st.done) + ' من ' + A.arNum(p.total) + '</b></div>' +
+    h += '<div class="card"><div class="card-h"><h3>' + T('خطة الورد') + '</h3>' +
+      '<button class="pill p-low" data-act="wirdPlanSheet">' + T('تعديل') + '</button></div>' +
+      '<div class="srow"><span>' + T('الوحدة') + '</span><b>' + T(uName(p.unit)) + '</b></div>' +
+      '<div class="srow"><span>' + T('المقدار اليومي') + '</span><b>' + UP(p.unit, p.amount) + '</b></div>' +
+      '<div class="srow"><span>' + T('المدة') + '</span><b>' + TF('{n} يوم', { n: A.arNum(p.days) }) + '</b></div>' +
+      '<div class="srow"><span>' + T('البداية') + '</span><b dir="ltr">' + esc(p.start) + '</b></div>' +
+      '<div class="srow"><span>' + T('الإجمالي المخطط') + '</span><b>' + UP(p.unit, p.total) + '</b></div>' +
+      '<div class="srow"><span>' + T('خلصت من الخطة') + '</span><b style="color:var(--teal)">' + A.arNum(st.done) + ' / ' + A.arNum(p.total) + '</b></div>' +
       '<div class="bar" style="margin-top:8px"><i style="width:' + (Math.min(1, st.done / Math.max(1, p.total)) * 100).toFixed(0) + '%"></i></div>' +
-      '<div class="muted" style="font-size:11.5px;margin-top:6px">اليوم ' + A.arNum(Math.min(st.idx + 1, p.days)) + ' من ' + A.arNum(p.days) + ' · باقي ' + A.arNum(st.remain) + ' يوم</div>' +
+      '<div class="muted" style="font-size:11.5px;margin-top:6px">' + TF('اليوم {a} من {b} · باقي {c} يوم', { a: A.arNum(Math.min(st.idx + 1, p.days)), b: A.arNum(p.days), c: A.arNum(st.remain) }) + '</div>' +
     '</div>';
 
     /* سجل القراءة */
-    h += '<div class="card"><div class="card-h"><h3>سجل القراءة</h3>' +
-      '<button class="pill p-low" data-act="wirdLogSheet">+ تسجيل</button></div>';
+    h += '<div class="card"><div class="card-h"><h3>' + T('سجل القراءة') + '</h3>' +
+      '<button class="pill p-low" data-act="wirdLogSheet">' + T('+ تسجيل') + '</button></div>';
     if (!log.length) {
-      h += '<div class="muted" style="font-size:13px;line-height:1.9">لسه مفيش تسجيلات. كل قراءة بتتسجل بتاريخها ووقتها، عشان تشوف قراءتك الفعلية مش الهدف بس.</div>';
+      h += '<div class="muted" style="font-size:13px;line-height:1.9">' + T('لسه مفيش تسجيلات. كل قراءة بتتسجل بتاريخها ووقتها، عشان تشوف قراءتك الفعلية مش الهدف بس.') + '</div>';
     } else {
       var shown = log.slice(-8).reverse();
       for (var i = 0; i < shown.length; i++) {
         var e = shown[i];
         h += '<div class="srow" style="align-items:center"><span>' + esc(e.d) + ' <span class="muted" dir="ltr">' + esc(e.at || '') + '</span>' +
           (e.n ? '<div class="muted" style="font-size:11.5px">' + esc(e.n) + '</div>' : '') + '</span>' +
-          '<b>' + uPhrase(e.u || p.unit, e.v) + '</b></div>';
+          '<b>' + UP(e.u || p.unit, e.v) + '</b></div>';
       }
-      h += '<div class="muted" style="font-size:11.5px;margin-top:6px">آخر ' + A.arNum(shown.length) + ' تسجيل من ' + A.arNum(log.length) + ' · إجمالي ' + A.arNum(wirdTotal()) + ' ' + uLabel(p.unit, wirdTotal()) + '</div>';
+      h += '<div class="muted" style="font-size:11.5px;margin-top:6px">' + TF('آخر {n} تسجيل من {m} · إجمالي {k} {u}', { n: A.arNum(shown.length), m: A.arNum(log.length), k: A.arNum(wirdTotal()), u: UP(p.unit, wirdTotal()) }) + '</div>';
     }
     h += '</div>';
 
     if (last && window.QURAN && window.QURAN.s) {
       h += '<div class="card" style="background:var(--teal-tint);cursor:pointer" data-act="mushafOpenAt" data-arg="' + App._.esc(JSON.stringify([last.s,last.a])) + '">' +
-        '<div class="card-h" style="margin-bottom:2px"><h3 style="font-size:15px">آخر موضع قراءة</h3><span class="pill p-low">علامة</span></div>' +
+        '<div class="card-h" style="margin-bottom:2px"><h3 style="font-size:15px">' + T('آخر موضع قراءة') + '</h3><span class="pill p-low">' + T('علامة') + '</span></div>' +
         '<div style="font-size:13.5px;font-weight:700">' + A.esc(window.QURAN.s[last.s][0]) + ' · آية ' + A.arNum(last.a + 1) + '</div></div>';
     }
 
-    h += '<div class="card"><div class="card-h"><h3>نصيحة</h3></div>' +
-      '<div class="muted" style="font-size:13.5px;line-height:1.9">ورد قليل دائم خير من ورد كثير منقطع. تكفي صفحة يوميًا، وقد قال النبي ﷺ قال: «أحب الأعمال إلى الله أدومها وإن قل».' +
+    h += '<div class="card"><div class="card-h"><h3>' + T('نصيحة') + '</h3></div>' +
+      '<div class="muted" style="font-size:13.5px;line-height:1.9">' + T('ورد قليل دائم خير من ورد كثير منقطع. تكفي صفحة يوميًا، وقد قال النبي ﷺ قال: «أحب الأعمال إلى الله أدومها وإن قل».') +
       '</div></div>' +
       '<div style="height:14px"></div>';
 
@@ -211,25 +223,25 @@
       addLog(n);
     }
     A.save(); A.render();
-    if (next >= planOf().amount && cur < planOf().amount) A.toast('أتممت ورد اليوم، تقبّل الله منك');
+    if (next >= planOf().amount && cur < planOf().amount) A.toast(T('أتممت ورد اليوم، تقبّل الله منك'));
   };
   App.action('wirdTarget', function (arg) { S().wird.target = +arg; A.save(); A.render(); });
 
   /* تسجيل قراءة بمقدار مخصص */
   App.action('wirdLogSheet', function () {
     var p = planOf();
-    A.openSheet('<h3>تسجيل قراءة</h3>' +
-      '<div class="muted" style="font-size:12.5px;margin-bottom:8px">اكتب اللي قرأته فعلًا، والمقدار بالـ' + uName(p.unit) + '.</div>' +
-      '<label class="ob-lbl">المقدار</label>' +
+    A.openSheet('<h3>' + T('تسجيل قراءة') + '</h3>' +
+      '<div class="muted" style="font-size:12.5px;margin-bottom:8px">' + TF('اكتب اللي قرأته فعلًا، والمقدار بالـ{u}.', { u: T(uName(p.unit)) }) + '</div>' +
+      '<label class="ob-lbl">' + T('المقدار') + '</label>' +
       '<input class="ob-in" id="wlV" type="number" inputmode="numeric" min="1" value="' + p.amount + '">' +
-      '<label class="ob-lbl" style="margin-top:10px">ملاحظة (اختياري)</label>' +
-      '<input class="ob-in" id="wlN" type="text" placeholder="مثال: من سورة الكهف">' +
-      '<button class="go" style="margin-top:12px" data-act="wirdLogSave">حفظ التسجيل</button>');
+      '<label class="ob-lbl" style="margin-top:10px">' + T('ملاحظة (اختياري)') + '</label>' +
+      '<input class="ob-in" id="wlN" type="text" placeholder="' + T('مثال: من سورة الكهف') + '">' +
+      '<button class="go" style="margin-top:12px" data-act="wirdLogSave">' + T('حفظ التسجيل') + '</button>');
   });
   App.action('wirdLogSave', function () {
     var v = +(document.getElementById('wlV').value || 0);
     var note = (document.getElementById('wlN').value || '').trim();
-    if (!(v > 0)) { A.toast('اكتب مقدار أكبر من صفر'); return; }
+    if (!(v > 0)) { A.toast(T('اكتب مقدار أكبر من صفر')); return; }
     var w = S().wird, days = wirdDays(), t = A.today();
     var cur = days[t] || 0;
     days[t] = cur + v;
@@ -237,26 +249,26 @@
     addLog(v);
     if (note) { var log = logOf(); log[log.length - 1].n = note; }
     A.save(); A.closeSheet(); A.render();
-    A.toast('اتسجل ' + A.arNum(v) + ' ' + uLabel(planOf().unit, v));
+    A.toast(TF('اتسجل {n} {u}', { n: A.arNum(v), u: UP(planOf().unit, v) }));
   });
 
   /* تعديل الخطة */
   App.action('wirdPlanSheet', function () {
     var p = planOf();
-    A.openSheet('<h3>خطة الورد</h3>' +
-      '<label class="ob-lbl">الوحدة</label>' +
+    A.openSheet('<h3>' + T('خطة الورد') + '</h3>' +
+      '<label class="ob-lbl">' + T('الوحدة') + '</label>' +
       '<select class="ob-in" id="wpU">' +
       ['page', 'face', 'hizb', 'juz', 'ayah'].map(function (u) {
-        return '<option value="' + u + '"' + (p.unit === u ? ' selected' : '') + '>' + uName(u) + '</option>';
+        return '<option value="' + u + '"' + (p.unit === u ? ' selected' : '') + '>' + T(uName(u)) + '</option>';
       }).join('') + '</select>' +
-      '<label class="ob-lbl" style="margin-top:10px">الإجمالي المخطط</label>' +
+      '<label class="ob-lbl" style="margin-top:10px">' + T('الإجمالي المخطط') + '</label>' +
       '<input class="ob-in" id="wpT" type="number" inputmode="numeric" min="1" value="' + p.total + '">' +
-      '<label class="ob-lbl" style="margin-top:10px">المدة (أيام)</label>' +
+      '<label class="ob-lbl" style="margin-top:10px">' + T('المدة (أيام)') + '</label>' +
       '<input class="ob-in" id="wpD" type="number" inputmode="numeric" min="1" value="' + p.days + '">' +
-      '<label class="ob-lbl" style="margin-top:10px">تاريخ البداية</label>' +
+      '<label class="ob-lbl" style="margin-top:10px">' + T('تاريخ البداية') + '</label>' +
       '<input class="ob-in" id="wpS" type="text" dir="ltr" value="' + esc(p.start) + '" placeholder="2026-12-24">' +
-      '<div class="muted" style="font-size:11.5px;margin-top:8px">المقدار اليومي بيتحسب من الإجمالي ÷ المدة، وتقدر تعدّله بعد كده بالسحب من الفايت.</div>' +
-      '<button class="go" style="margin-top:12px" data-act="wirdPlanSave">حفظ الخطة</button>');
+      '<div class="muted" style="font-size:11.5px;margin-top:8px">' + T('المقدار اليومي بيتحسب من الإجمالي ÷ المدة، وتقدر تعدّله بعد كده بالسحب من الفايت.') + '</div>' +
+      '<button class="go" style="margin-top:12px" data-act="wirdPlanSave">' + T('حفظ الخطة') + '</button>');
   });
   App.action('wirdPlanSave', function () {
     var p = planOf();
@@ -264,24 +276,24 @@
     var total = Math.round(+(document.getElementById('wpT').value || 0));
     var d = Math.round(+(document.getElementById('wpD').value || 0));
     var start = (document.getElementById('wpS').value || '').trim();
-    if (!(total > 0)) { A.toast('الإجمالي لازم يكون أكبر من صفر'); return; }
-    if (!(d > 0)) { A.toast('المدة لازم تكون يوم على الأقل'); return; }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(start) || isNaN(new Date(start + 'T00:00:00'))) { A.toast('التاريخ بالشكل 2026-12-24'); return; }
+    if (!(total > 0)) { A.toast(T('الإجمالي لازم يكون أكبر من صفر')); return; }
+    if (!(d > 0)) { A.toast(T('المدة لازم تكون يوم على الأقل')); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(start) || isNaN(new Date(start + 'T00:00:00'))) { A.toast(T('التاريخ بالشكل 2026-12-24')); return; }
     p.unit = UNITS[u] ? u : 'page';
     p.total = total; p.days = d; p.start = start;
     p.amount = Math.max(1, Math.ceil(total / d));
     p.since = start;
-    A.save(); A.closeSheet(); A.render(); A.toast('اتحفظت الخطة');
+    A.save(); A.closeSheet(); A.render(); A.toast(T('اتحفظت الخطة'));
   });
 
   /* توزيع الفايت على الأيام الباقية */
   App.action('wirdRedistribute', function () {
     var st = planStats();
-    if (!(st.deficit > 0)) { A.toast('مفيش فايت'); return; }
+    if (!(st.deficit > 0)) { A.toast(T('مفيش فايت')); return; }
     st.p.amount = st.sug;
     st.p.since = A.today();
     A.save(); A.render();
-    A.toast('بقى الورد ' + A.arNum(st.sug) + ' ' + uLabel(st.p.unit, st.sug) + ' في اليوم');
+    A.toast(TF('بقى الورد {n} {u} في اليوم', { n: A.arNum(st.sug), u: UP(st.p.unit, st.sug) }));
   });
 
 })();

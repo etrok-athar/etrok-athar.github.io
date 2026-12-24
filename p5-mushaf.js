@@ -1586,7 +1586,7 @@
             '<span class="muted" style="font-size:11.5px;font-weight:600"> · صفحة ' + A.arNum(mm.pageNumber) + '</span>' +
             (mm.note ? '<div class="muted" style="font-size:11.5px;line-height:1.7">' + A.esc(mm.note) + '</div>' : '') +
           '</span>' +
-          '<button class="btn-line mini" data-act="markEdit" data-arg="' + App._.esc(JSON.stringify([mm.pageNumber])) + '">تعديل</button>' +
+          '<button class="btn-line mini" data-act="markEdit" data-arg="' + App._.esc(JSON.stringify([mm.pageNumber])) + '">' + A.t('تعديل') + '</button>' +
           '<button class="btn-line mini" data-act="unmarkPage" data-arg="' + App._.esc(JSON.stringify([mm.pageNumber])) + '">شيل</button></div>';
       }
     }

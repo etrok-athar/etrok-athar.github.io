@@ -8,6 +8,8 @@
   var A = App._;
   function S() { return A.state(); }
   function esc(x) { return A.esc(x == null ? '' : String(x)); }
+  function T(x) { return A.t(x); }
+  function TF(x, v) { return A.tf(x, v); }
 
   function ensure(g) {
     if (!g.steps) g.steps = [];
@@ -20,7 +22,7 @@
   function spark(log, unit) {
     var pts = log.slice(-14);
     if (pts.length < 2) {
-      return '<div class="muted" style="font-size:11.5px">لسه مفيش تسجيلات كفاية للرسم — ضغط −/+ بيسجل نقطة.</div>';
+      return '<div class="muted" style="font-size:11.5px">' + T('لسه مفيش تسجيلات كفاية للرسم — ضغط −/+ بيسجل نقطة.') + '</div>';
     }
     var W = 220, H = 44, pad = 3;
     var vals = pts.map(function (p) { return +p.v || 0; });
@@ -37,25 +39,25 @@
       '<path d="' + d + '" fill="none" stroke="var(--teal)" stroke-width="2" stroke-linecap="round"/>' +
       '<circle cx="' + (pad + (vals.length - 1) * step).toFixed(1) + '" cy="' +
       (H - pad - ((last - min) / span) * (H - pad * 2)).toFixed(1) + '" r="3" fill="var(--teal)"/></svg>' +
-      '<div class="muted" style="font-size:11px">آخر ' + A.arNum(pts.length) + ' تسجيل · الوحدة: ' + esc(unit || '') + '</div>';
+      '<div class="muted" style="font-size:11px">' + TF('آخر {n} تسجيل · الوحدة: {u}', { n: A.arNum(pts.length), u: esc(T(unit || '')) }) + '</div>';
   }
 
   function reviewLine(g) {
     var r = g.reviews[g.reviews.length - 1];
     if (!r) return '';
     return '<div class="card" style="background:var(--teal-tint);margin-top:8px">' +
-      '<div style="font-size:12.5px;font-weight:800">آخر مراجعة · ' + esc(r.d) + '</div>' +
+      '<div style="font-size:12.5px;font-weight:800">' + TF('آخر مراجعة · {d}', { d: esc(r.d) }) + '</div>' +
       '<div class="muted" style="font-size:12px;line-height:1.9;margin-top:4px">' +
-      'التقدم: ' + esc(r.progress || '—') + '<br>العائق: ' + esc(r.blocker || '—') + '<br>الخطوة الجاية: ' + esc(r.next || '—') + '</div></div>';
+      TF('التقدم: {x}', { x: esc(r.progress || '—') }) + '<br>' + TF('العائق: {x}', { x: esc(r.blocker || '—') }) + '<br>' + TF('الخطوة الجاية: {x}', { x: esc(r.next || '—') }) + '</div></div>';
   }
 
   App.screens.goals = function () {
     var s = S();
     if (!s.goals) s.goals = [];
-    var h = '<div class="hdr"><div><div class="sub">' + A.arNum(s.goals.length) + ' أهداف قيد الإنجاز</div><h1>أهدافي</h1></div>' +
+    var h = '<div class="hdr"><div><div class="sub">' + TF('{n} أهداف قيد الإنجاز', { n: A.arNum(s.goals.length) }) + '</div><h1>' + T('أهدافي') + '</h1></div>' +
       '<div class="round-btn">' + A.IC.target + '</div></div>';
     if (!s.goals.length) {
-      h += '<div class="card">' + App.emptyAct('لا توجد أهداف بعد.', 'اضغط + لإضافة هدف، ثم قسّمه إلى مراحل صغيرة.', 'إضافة هدف', 'App.fab()') + '</div>';
+      h += '<div class="card">' + App.emptyAct(T('لا توجد أهداف بعد.'), T('اضغط + لإضافة هدف، ثم قسّمه إلى مراحل صغيرة.'), T('إضافة هدف'), 'App.fab()') + '</div>';
     }
     for (var i = 0; i < s.goals.length; i++) {
       var g = ensure(s.goals[i]);
@@ -67,8 +69,8 @@
         stepsH += '<div class="task" style="padding:8px 0;align-items:flex-start">' +
           '<div class="txt" style="font-size:13.5px">' +
             '<div' + (st.done ? ' style="text-decoration:line-through;color:var(--muted2)"' : '') + '>' + esc(st.t) + '</div>' +
-            (st.crit ? '<div class="muted" style="font-size:11.5px;margin-top:2px">المعيار: ' + esc(st.crit) + '</div>' : '') +
-            (st.due ? '<div class="muted" style="font-size:11.5px">الموعد: ' + esc(st.due) + '</div>' : '') +
+            (st.crit ? '<div class="muted" style="font-size:11.5px;margin-top:2px">' + TF('المعيار: {x}', { x: esc(st.crit) }) + '</div>' : '') +
+            (st.due ? '<div class="muted" style="font-size:11.5px">' + TF('الموعد: {x}', { x: esc(st.due) }) + '</div>' : '') +
           '</div>' +
           '<button class="cb small' + (st.done ? ' on' : '') + '" data-act="goalStepToggle" data-arg="' + App._.esc(JSON.stringify([i,k])) + '">' + A.IC.check + '</button>' +
           '<button class="task-more" data-act="goalStageEdit" data-arg="' + App._.esc(JSON.stringify([i,k])) + '">✎</button>' +
@@ -82,12 +84,12 @@
         '<div style="display:flex;gap:8px;margin-top:12px">' +
           '<button class="btn-line" style="flex:1;padding:9px" data-act="goalStep" data-arg="' + App._.esc(JSON.stringify([i,-1])) + '">−</button>' +
           '<button class="btn-teal" style="flex:1;padding:9px" data-act="goalStep" data-arg="' + App._.esc(JSON.stringify([i,1])) + '">+</button>' +
-          '<button class="btn-line" style="padding:9px 12px" data-act="goalAddStep" data-arg="' + App._.esc(JSON.stringify([i])) + '">+ مرحلة</button>' +
-          '<button class="btn-line" style="padding:9px 12px" data-act="goalReview" data-arg="' + App._.esc(JSON.stringify([i])) + '">مراجعة</button>' +
-          '<button class="btn-line" style="padding:9px 12px;color:#C4574A" data-act="goalDelete" data-arg="' + App._.esc(JSON.stringify([i])) + '">حذف</button>' +
+          '<button class="btn-line" style="padding:9px 12px" data-act="goalAddStep" data-arg="' + App._.esc(JSON.stringify([i])) + '">' + T('+ مرحلة') + '</button>' +
+          '<button class="btn-line" style="padding:9px 12px" data-act="goalReview" data-arg="' + App._.esc(JSON.stringify([i])) + '">' + T('مراجعة') + '</button>' +
+          '<button class="btn-line" style="padding:9px 12px;color:#C4574A" data-act="goalDelete" data-arg="' + App._.esc(JSON.stringify([i])) + '">' + T('حذف') + '</button>' +
         '</div>' +
-        (g.steps.length ? '<div style="margin-top:10px"><div class="muted" style="font-size:11.5px;font-weight:700;margin-bottom:2px">المراحل (' +
-          A.arNum(stepsDone) + ' من ' + A.arNum(g.steps.length) + ')</div>' + stepsH + '</div>' : '') +
+        (g.steps.length ? '<div style="margin-top:10px"><div class="muted" style="font-size:11.5px;font-weight:700;margin-bottom:2px">' +
+          TF('المراحل ({a} من {b})', { a: A.arNum(stepsDone), b: A.arNum(g.steps.length) }) + '</div>' + stepsH + '</div>' : '') +
         reviewLine(g) +
         '</div>';
     }
@@ -118,14 +120,14 @@
     var g = S().goals[i];
     if (!g || !g.steps[k]) return;
     var st = g.steps[k];
-    A.openSheet('<h3>المرحلة</h3>' +
-      '<label class="ob-lbl">اسم المرحلة</label>' +
+    A.openSheet('<h3>' + T('المرحلة') + '</h3>' +
+      '<label class="ob-lbl">' + T('اسم المرحلة') + '</label>' +
       '<input class="ob-in" id="gsT" type="text" value="' + esc(st.t) + '">' +
-      '<label class="ob-lbl" style="margin-top:10px">معيار الاكتمال</label>' +
-      '<input class="ob-in" id="gsC" type="text" value="' + esc(st.crit || '') + '" placeholder="إزاي تعرف إنها خلصت؟">' +
-      '<label class="ob-lbl" style="margin-top:10px">الموعد (اختياري)</label>' +
-      '<input class="ob-in" id="gsD" type="text" value="' + esc(st.due || '') + '" placeholder="مثال: ٢٨ ديسمبر">' +
-      '<button class="go" style="margin-top:12px" data-act="goalStageSave" data-arg="[' + i + ',' + k + ']">حفظ</button>');
+      '<label class="ob-lbl" style="margin-top:10px">' + T('معيار الاكتمال') + '</label>' +
+      '<input class="ob-in" id="gsC" type="text" value="' + esc(st.crit || '') + '" placeholder="' + T('إزاي تعرف إنها خلصت؟') + '">' +
+      '<label class="ob-lbl" style="margin-top:10px">' + T('الموعد (اختياري)') + '</label>' +
+      '<input class="ob-in" id="gsD" type="text" value="' + esc(st.due || '') + '" placeholder="' + T('مثال: ٢٨ ديسمبر') + '">' +
+      '<button class="go" style="margin-top:12px" data-act="goalStageSave" data-arg="[' + i + ',' + k + ']">' + T('حفظ') + '</button>');
   };
   App.action('goalStageSave', function (arg) {
     var p = JSON.parse(arg || '[]'), i = p[0], k = p[1];
@@ -143,14 +145,14 @@
     var i = +App._.arg1(arg);
     var g = S().goals[i];
     if (!g) return;
-    A.openSheet('<h3>مراجعة أسبوعية</h3>' +
-      '<label class="ob-lbl">إيه اللي اتحقق من التقدم؟</label>' +
+    A.openSheet('<h3>' + T('مراجعة أسبوعية') + '</h3>' +
+      '<label class="ob-lbl">' + T('إيه اللي اتحقق من التقدم؟') + '</label>' +
       '<input class="ob-in" id="rvP" type="text">' +
-      '<label class="ob-lbl" style="margin-top:10px">إيه العائق؟</label>' +
+      '<label class="ob-lbl" style="margin-top:10px">' + T('إيه العائق؟') + '</label>' +
       '<input class="ob-in" id="rvB" type="text">' +
-      '<label class="ob-lbl" style="margin-top:10px">الخطوة الجاية</label>' +
+      '<label class="ob-lbl" style="margin-top:10px">' + T('الخطوة الجاية') + '</label>' +
       '<input class="ob-in" id="rvN" type="text">' +
-      '<button class="go" style="margin-top:12px" data-act="goalReviewSave" data-arg="[' + i + ']">حفظ المراجعة</button>');
+      '<button class="go" style="margin-top:12px" data-act="goalReviewSave" data-arg="[' + i + ']">' + T('حفظ المراجعة') + '</button>');
   });
   App.action('goalReviewSave', function (arg) {
     var i = +arg, g = S().goals[i];
@@ -162,8 +164,8 @@
       blocker: (document.getElementById('rvB').value || '').trim(),
       next: (document.getElementById('rvN').value || '').trim()
     };
-    if (!r.progress && !r.blocker && !r.next) { A.toast('اكتب حاجة واحدة على الأقل'); return; }
+    if (!r.progress && !r.blocker && !r.next) { A.toast(T('اكتب حاجة واحدة على الأقل')); return; }
     g.reviews.push(r);
-    A.save(); A.closeSheet(); A.render(); A.toast('اتحفظت المراجعة');
+    A.save(); A.closeSheet(); A.render(); A.toast(T('اتحفظت المراجعة'));
   });
 })();

@@ -1,0 +1,718 @@
+/* Khaled Yousry — نصوص الأقسام الجديدة (الأهداف، الورد، المصحف، التفسير،
+   المفكرة الصوتية، مدير التنزيل) في الأربع لغات.
+   الشكل زي i18n-extra.js: { "النص العربي": { en, tr, it, es } }.
+   الجمل اللي فيها أرقام بتتكتب بـ{n} و{u} وبيتستبدلوا بعد الترجمة بـApp._.tf. */
+window.I18N_EXTRA = window.I18N_EXTRA || {};
+(function (D) {
+  for (var k in D) {
+    var e = window.I18N_EXTRA[k] || (window.I18N_EXTRA[k] = {});
+    for (var lg in D[k]) { if (!e[lg]) e[lg] = D[k][lg]; }
+  }
+})({
+
+  /* ---------- الورد ---------- */
+  "أتممت ورد اليوم، بارك الله فيك": {
+    "en": "You finished today's wird, may Allah bless you",
+    "tr": "Bugünkü virdi tamamladın, Allah razı olsun",
+    "it": "Hai completato il wird di oggi, che Allah ti benedica",
+    "es": "Has completado el wird de hoy, que Allah te bendiga"
+  },
+  "متبقٍّ {n} {u} لإتمام الورد": {
+    "en": "{n} {u} left to finish the wird",
+    "tr": "Virdi bitirmek için {n} {u} kaldı",
+    "it": "Mancano {n} {u} per completare il wird",
+    "es": "Quedan {n} {u} para completar el wird"
+  },
+  "سجّل قراءة": {
+    "en": "Log reading",
+    "tr": "Okuma kaydet",
+    "it": "Registra lettura",
+    "es": "Registrar lectura"
+  },
+  "افتح المصحف للقراءة": {
+    "en": "Open the Quran to read",
+    "tr": "Okumak için mushafı aç",
+    "it": "Apri il Corano per leggere",
+    "es": "Abre el Corán para leer"
+  },
+  "فايت من الورد": {
+    "en": "Missed wird",
+    "tr": "Kaçan vird",
+    "it": "Wird arretrato",
+    "es": "Wird pendiente"
+  },
+  "{n} يوم": {
+    "en": "{n} days",
+    "tr": "{n} gün",
+    "it": "{n} giorni",
+    "es": "{n} días"
+  },
+  "فايت عليك {n} {u} من أول الخطة.": {
+    "en": "You are {n} {u} behind since the plan started.",
+    "tr": "Plan başlayalı {n} {u} geridesin.",
+    "it": "Sei in ritardo di {n} {u} dall'inizio del piano.",
+    "es": "Llevas {n} {u} de retraso desde el inicio del plan."
+  },
+  "لو وزّعتها على الـ {d} يوم الباقية، تبقى {s} {u} في اليوم.": {
+    "en": "Spread over the {d} days left, that is {s} {u} a day.",
+    "tr": "Kalan {d} güne yayarsan günde {s} {u} olur.",
+    "it": "Distribuito sui {d} giorni rimasti, sono {s} {u} al giorno.",
+    "es": "Repartido en los {d} días que quedan, son {s} {u} al día."
+  },
+  "وزّع الفايت على الباقي": {
+    "en": "Spread the missed amount",
+    "tr": "Kaçanı kalan günlere yay",
+    "it": "Distribuisci l'arretrato",
+    "es": "Repartir lo pendiente"
+  },
+  "خطة الورد": {
+    "en": "Wird plan",
+    "tr": "Vird planı",
+    "it": "Piano del wird",
+    "es": "Plan del wird"
+  },
+  "تعديل": { "en": "Edit", "tr": "Düzenle", "it": "Modifica", "es": "Editar" },
+  "الوحدة": {
+    "en": "Unit",
+    "tr": "Birim",
+    "it": "Unità",
+    "es": "Unidad"
+  },
+  "المقدار اليومي": {
+    "en": "Daily amount",
+    "tr": "Günlük miktar",
+    "it": "Quantità giornaliera",
+    "es": "Cantidad diaria"
+  },
+  "المدة": {
+    "en": "Duration",
+    "tr": "Süre",
+    "it": "Durata",
+    "es": "Duración"
+  },
+  "البداية": {
+    "en": "Start",
+    "tr": "Başlangıç",
+    "it": "Inizio",
+    "es": "Inicio"
+  },
+  "الإجمالي المخطط": {
+    "en": "Planned total",
+    "tr": "Planlanan toplam",
+    "it": "Totale pianificato",
+    "es": "Total planificado"
+  },
+  "خلصت من الخطة": {
+    "en": "Done from the plan",
+    "tr": "Plandan tamamlanan",
+    "it": "Fatto del piano",
+    "es": "Hecho del plan"
+  },
+  "اليوم {a} من {b} · باقي {c} يوم": {
+    "en": "Day {a} of {b} · {c} days left",
+    "tr": "{b} günün {a}. günü · {c} gün kaldı",
+    "it": "Giorno {a} di {b} · mancano {c} giorni",
+    "es": "Día {a} de {b} · quedan {c} días"
+  },
+  "سجل القراءة": {
+    "en": "Reading log",
+    "tr": "Okuma kaydı",
+    "it": "Registro di lettura",
+    "es": "Registro de lectura"
+  },
+  "+ تسجيل": {
+    "en": "+ Log",
+    "tr": "+ Kaydet",
+    "it": "+ Registra",
+    "es": "+ Registrar"
+  },
+  "لسه مفيش تسجيلات. كل قراءة بتتسجل بتاريخها ووقتها، عشان تشوف قراءتك الفعلية مش الهدف بس.": {
+    "en": "No entries yet. Every reading is logged with its date and time, so you see what you actually read, not just the target.",
+    "tr": "Henüz kayıt yok. Her okuma tarihi ve saatiyle kaydedilir; böylece sadece hedefi değil gerçekte okuduğunu görürsün.",
+    "it": "Ancora nessuna voce. Ogni lettura è registrata con data e ora, così vedi quanto leggi davvero, non solo l'obiettivo.",
+    "es": "Aún no hay registros. Cada lectura se guarda con su fecha y hora, para que veas lo que realmente lees, no solo el objetivo."
+  },
+  "آخر {n} تسجيل من {m} · إجمالي {k} {u}": {
+    "en": "Last {n} of {m} entries · {k} {u} total",
+    "tr": "Son {n} / {m} kayıt · toplam {k} {u}",
+    "it": "Ultime {n} di {m} voci · totale {k} {u}",
+    "es": "Últimos {n} de {m} registros · total {k} {u}"
+  },
+  "آخر موضع قراءة": {
+    "en": "Last reading position",
+    "tr": "Son okuma yeri",
+    "it": "Ultima posizione di lettura",
+    "es": "Última posición de lectura"
+  },
+  "علامة": {
+    "en": "Bookmark",
+    "tr": "Yer imi",
+    "it": "Segnalibro",
+    "es": "Marcador"
+  },
+  "نصيحة": {
+    "en": "Tip",
+    "tr": "Öneri",
+    "it": "Consiglio",
+    "es": "Consejo"
+  },
+  "تسجيل قراءة": {
+    "en": "Log a reading",
+    "tr": "Okuma kaydet",
+    "it": "Registra una lettura",
+    "es": "Registrar una lectura"
+  },
+  "اكتب اللي قرأته فعلًا، والمقدار بالـ{u}.": {
+    "en": "Write what you actually read. The amount is in {u}.",
+    "tr": "Gerçekte okuduğunu yaz. Miktar {u} cinsinden.",
+    "it": "Scrivi ciò che hai letto davvero. La quantità è in {u}.",
+    "es": "Escribe lo que has leído de verdad. La cantidad va en {u}."
+  },
+  "المقدار": {
+    "en": "Amount",
+    "tr": "Miktar",
+    "it": "Quantità",
+    "es": "Cantidad"
+  },
+  "ملاحظة (اختياري)": {
+    "en": "Note (optional)",
+    "tr": "Not (isteğe bağlı)",
+    "it": "Nota (facoltativa)",
+    "es": "Nota (opcional)"
+  },
+  "مثال: من سورة الكهف": {
+    "en": "e.g. from Surah Al-Kahf",
+    "tr": "örn. Kehf suresinden",
+    "it": "es. dalla sura Al-Kahf",
+    "es": "p. ej. de la sura Al-Kahf"
+  },
+  "حفظ التسجيل": {
+    "en": "Save entry",
+    "tr": "Kaydı sakla",
+    "it": "Salva voce",
+    "es": "Guardar registro"
+  },
+  "اكتب مقدار أكبر من صفر": {
+    "en": "Enter an amount above zero",
+    "tr": "Sıfırdan büyük bir miktar gir",
+    "it": "Inserisci una quantità maggiore di zero",
+    "es": "Escribe una cantidad mayor que cero"
+  },
+  "اتسجل {n} {u}": {
+    "en": "Logged {n} {u}",
+    "tr": "{n} {u} kaydedildi",
+    "it": "Registrati {n} {u}",
+    "es": "Registrados {n} {u}"
+  },
+  "المدة (أيام)": {
+    "en": "Duration (days)",
+    "tr": "Süre (gün)",
+    "it": "Durata (giorni)",
+    "es": "Duración (días)"
+  },
+  "تاريخ البداية": {
+    "en": "Start date",
+    "tr": "Başlangıç tarihi",
+    "it": "Data di inizio",
+    "es": "Fecha de inicio"
+  },
+  "المقدار اليومي بيتحسب من الإجمالي ÷ المدة، وتقدر تعدّله بعد كده بالسحب من الفايت.": {
+    "en": "The daily amount is the total ÷ duration. You can change it later by spreading the missed amount.",
+    "tr": "Günlük miktar toplam ÷ süre. Sonradan kaçanı yayarak değiştirebilirsin.",
+    "it": "La quantità giornaliera è il totale ÷ durata. Puoi cambiarla dopo distribuendo l'arretrato.",
+    "es": "La cantidad diaria es el total ÷ duración. Puedes cambiarla luego repartiendo lo pendiente."
+  },
+  "حفظ الخطة": {
+    "en": "Save plan",
+    "tr": "Planı kaydet",
+    "it": "Salva piano",
+    "es": "Guardar plan"
+  },
+  "الإجمالي لازم يكون أكبر من صفر": {
+    "en": "The total must be above zero",
+    "tr": "Toplam sıfırdan büyük olmalı",
+    "it": "Il totale deve essere maggiore di zero",
+    "es": "El total debe ser mayor que cero"
+  },
+  "المدة لازم تكون يوم على الأقل": {
+    "en": "The duration must be at least one day",
+    "tr": "Süre en az bir gün olmalı",
+    "it": "La durata deve essere almeno un giorno",
+    "es": "La duración debe ser al menos un día"
+  },
+  "التاريخ بالشكل 2026-12-24": {
+    "en": "Date format: 2026-12-24",
+    "tr": "Tarih biçimi: 2026-12-24",
+    "it": "Formato data: 2026-12-24",
+    "es": "Formato de fecha: 2026-12-24"
+  },
+  "اتحفظت الخطة": {
+    "en": "Plan saved",
+    "tr": "Plan kaydedildi",
+    "it": "Piano salvato",
+    "es": "Plan guardado"
+  },
+  "مفيش فايت": {
+    "en": "Nothing missed",
+    "tr": "Kaçan yok",
+    "it": "Nessun arretrato",
+    "es": "Nada pendiente"
+  },
+  "بقى الورد {n} {u} في اليوم": {
+    "en": "The wird is now {n} {u} a day",
+    "tr": "Vird artık günde {n} {u}",
+    "it": "Ora il wird è {n} {u} al giorno",
+    "es": "Ahora el wird es {n} {u} al día"
+  },
+
+  /* وحدات الورد */
+  "صفحة": { "en": "page", "tr": "sayfa", "it": "pagina", "es": "página" },
+  "صفحتان": { "en": "2 pages", "tr": "2 sayfa", "it": "2 pagine", "es": "2 páginas" },
+  "صفحات": { "en": "pages", "tr": "sayfa", "it": "pagine", "es": "páginas" },
+  "وجه": { "en": "face", "tr": "yüz", "it": "faccia", "es": "cara" },
+  "وجهان": { "en": "2 faces", "tr": "2 yüz", "it": "2 facce", "es": "2 caras" },
+  "أوجه": { "en": "faces", "tr": "yüz", "it": "facce", "es": "caras" },
+  "حزب": { "en": "hizb", "tr": "hizip", "it": "hizb", "es": "hizb" },
+  "حزبان": { "en": "2 hizbs", "tr": "2 hizip", "it": "2 hizb", "es": "2 hizbs" },
+  "أحزاب": { "en": "hizbs", "tr": "hizip", "it": "hizb", "es": "hizbs" },
+  "جزء": { "en": "juz", "tr": "cüz", "it": "juz", "es": "yuz" },
+  "جزءان": { "en": "2 juz", "tr": "2 cüz", "it": "2 juz", "es": "2 yuz" },
+  "أجزاء": { "en": "juz", "tr": "cüz", "it": "juz", "es": "yuz" },
+  "آية": { "en": "verse", "tr": "ayet", "it": "versetto", "es": "versículo" },
+  "آيتان": { "en": "2 verses", "tr": "2 ayet", "it": "2 versetti", "es": "2 versículos" },
+  "آيات": { "en": "verses", "tr": "ayet", "it": "versetti", "es": "versículos" },
+
+  /* ---------- الأهداف ---------- */
+  "{n} أهداف قيد الإنجاز": {
+    "en": "{n} goals in progress",
+    "tr": "{n} hedef sürüyor",
+    "it": "{n} obiettivi in corso",
+    "es": "{n} objetivos en marcha"
+  },
+  "المعيار: {x}": {
+    "en": "Criterion: {x}",
+    "tr": "Ölçüt: {x}",
+    "it": "Criterio: {x}",
+    "es": "Criterio: {x}"
+  },
+  "الموعد: {x}": {
+    "en": "Due: {x}",
+    "tr": "Tarih: {x}",
+    "it": "Scadenza: {x}",
+    "es": "Fecha: {x}"
+  },
+  "المراحل ({a} من {b})": {
+    "en": "Stages ({a} of {b})",
+    "tr": "Aşamalar ({a} / {b})",
+    "it": "Tappe ({a} di {b})",
+    "es": "Etapas ({a} de {b})"
+  },
+  "+ مرحلة": {
+    "en": "+ Stage",
+    "tr": "+ Aşama",
+    "it": "+ Tappa",
+    "es": "+ Etapa"
+  },
+  "مراجعة": {
+    "en": "Review",
+    "tr": "Gözden geçir",
+    "it": "Revisione",
+    "es": "Revisión"
+  },
+  "آخر مراجعة · {d}": {
+    "en": "Last review · {d}",
+    "tr": "Son gözden geçirme · {d}",
+    "it": "Ultima revisione · {d}",
+    "es": "Última revisión · {d}"
+  },
+  "التقدم: {x}": {
+    "en": "Progress: {x}",
+    "tr": "İlerleme: {x}",
+    "it": "Progresso: {x}",
+    "es": "Progreso: {x}"
+  },
+  "العائق: {x}": {
+    "en": "Blocker: {x}",
+    "tr": "Engel: {x}",
+    "it": "Ostacolo: {x}",
+    "es": "Obstáculo: {x}"
+  },
+  "الخطوة الجاية: {x}": {
+    "en": "Next step: {x}",
+    "tr": "Sonraki adım: {x}",
+    "it": "Prossimo passo: {x}",
+    "es": "Siguiente paso: {x}"
+  },
+  "لسه مفيش تسجيلات كفاية للرسم — ضغط −/+ بيسجل نقطة.": {
+    "en": "Not enough entries to draw yet — each −/+ logs a point.",
+    "tr": "Çizmek için yeterli kayıt yok — her −/+ bir nokta kaydeder.",
+    "it": "Non ci sono ancora abbastanza voci per il grafico: ogni −/+ registra un punto.",
+    "es": "Aún no hay suficientes registros para el gráfico: cada −/+ guarda un punto."
+  },
+  "آخر {n} تسجيل · الوحدة: {u}": {
+    "en": "Last {n} entries · unit: {u}",
+    "tr": "Son {n} kayıt · birim: {u}",
+    "it": "Ultime {n} voci · unità: {u}",
+    "es": "Últimos {n} registros · unidad: {u}"
+  },
+  "المرحلة": {
+    "en": "Stage",
+    "tr": "Aşama",
+    "it": "Tappa",
+    "es": "Etapa"
+  },
+  "اسم المرحلة": {
+    "en": "Stage name",
+    "tr": "Aşama adı",
+    "it": "Nome della tappa",
+    "es": "Nombre de la etapa"
+  },
+  "معيار الاكتمال": {
+    "en": "Completion criterion",
+    "tr": "Tamamlanma ölçütü",
+    "it": "Criterio di completamento",
+    "es": "Criterio de finalización"
+  },
+  "الموعد (اختياري)": {
+    "en": "Due date (optional)",
+    "tr": "Tarih (isteğe bağlı)",
+    "it": "Scadenza (facoltativa)",
+    "es": "Fecha (opcional)"
+  },
+  "إزاي تعرف إنها خلصت؟": {
+    "en": "How do you know it's done?",
+    "tr": "Bittiğini nasıl anlarsın?",
+    "it": "Come sai che è finita?",
+    "es": "¿Cómo sabes que está hecha?"
+  },
+  "مثال: ٢٨ ديسمبر": {
+    "en": "e.g. 28 December",
+    "tr": "örn. 28 Aralık",
+    "it": "es. 28 dicembre",
+    "es": "p. ej. 28 de diciembre"
+  },
+  "مراجعة أسبوعية": {
+    "en": "Weekly review",
+    "tr": "Haftalık gözden geçirme",
+    "it": "Revisione settimanale",
+    "es": "Revisión semanal"
+  },
+  "إيه اللي اتحقق من التقدم؟": {
+    "en": "What progress happened?",
+    "tr": "Ne kadar ilerleme oldu?",
+    "it": "Quale progresso c'è stato?",
+    "es": "¿Qué progreso hubo?"
+  },
+  "إيه العائق؟": {
+    "en": "What is blocking?",
+    "tr": "Engel ne?",
+    "it": "Cosa ti blocca?",
+    "es": "¿Qué te bloquea?"
+  },
+  "الخطوة الجاية": {
+    "en": "Next step",
+    "tr": "Sonraki adım",
+    "it": "Prossimo passo",
+    "es": "Siguiente paso"
+  },
+  "حفظ المراجعة": {
+    "en": "Save review",
+    "tr": "Gözden geçirmeyi kaydet",
+    "it": "Salva revisione",
+    "es": "Guardar revisión"
+  },
+  "اكتب حاجة واحدة على الأقل": {
+    "en": "Write at least one thing",
+    "tr": "En az bir şey yaz",
+    "it": "Scrivi almeno una cosa",
+    "es": "Escribe al menos una cosa"
+  },
+  "اتحفظت المراجعة": {
+    "en": "Review saved",
+    "tr": "Gözden geçirme kaydedildi",
+    "it": "Revisione salvata",
+    "es": "Revisión guardada"
+  },
+
+  /* ---------- المصحف ---------- */
+  "مرجعية جديدة": {
+    "en": "New bookmark",
+    "tr": "Yeni yer imi",
+    "it": "Nuovo segnalibro",
+    "es": "Nuevo marcador"
+  },
+  "تعديل المرجعية": {
+    "en": "Edit bookmark",
+    "tr": "Yer imini düzenle",
+    "it": "Modifica segnalibro",
+    "es": "Editar marcador"
+  },
+  "صفحة {n}": {
+    "en": "Page {n}",
+    "tr": "Sayfa {n}",
+    "it": "Pagina {n}",
+    "es": "Página {n}"
+  },
+  "الاسم": {
+    "en": "Name",
+    "tr": "Ad",
+    "it": "Nome",
+    "es": "Nombre"
+  },
+  "مثال: أبدأ منها المراجعة": {
+    "en": "e.g. I start reviewing here",
+    "tr": "örn. gözden geçirmeye buradan başlarım",
+    "it": "es. inizio la revisione da qui",
+    "es": "p. ej. empiezo a repasar aquí"
+  },
+  "حفظ المرجعية": {
+    "en": "Save bookmark",
+    "tr": "Yer imini kaydet",
+    "it": "Salva segnalibro",
+    "es": "Guardar marcador"
+  },
+  "صفحة غير صالحة": {
+    "en": "Invalid page",
+    "tr": "Geçersiz sayfa",
+    "it": "Pagina non valida",
+    "es": "Página no válida"
+  },
+  "اتحفظت المرجعية": {
+    "en": "Bookmark saved",
+    "tr": "Yer imi kaydedildi",
+    "it": "Segnalibro salvato",
+    "es": "Marcador guardado"
+  },
+  "جلسة مراجعة": {
+    "en": "Review session",
+    "tr": "Gözden geçirme oturumu",
+    "it": "Sessione di revisione",
+    "es": "Sesión de repaso"
+  },
+  "مؤقت": {
+    "en": "Timer",
+    "tr": "Zamanlayıcı",
+    "it": "Timer",
+    "es": "Temporizador"
+  },
+  "المؤقت شغال. لو خلص الوقت الصوت بيقف لوحده.": {
+    "en": "Timer running. When it ends, the recitation stops by itself.",
+    "tr": "Zamanlayıcı çalışıyor. Süre bitince ses kendiliğinden durur.",
+    "it": "Timer attivo. Alla fine la recitazione si ferma da sola.",
+    "es": "Temporizador en marcha. Al terminar, la recitación se detiene sola."
+  },
+  "إنهاء الجلسة": {
+    "en": "End session",
+    "tr": "Oturumu bitir",
+    "it": "Termina sessione",
+    "es": "Terminar sesión"
+  },
+  "اختار مدة، والوقت بيعدّ بالدقيقة. لما يخلص، التلاوة بتقف لو كانت شغالة.": {
+    "en": "Pick a length. When it ends, the recitation stops if it was playing.",
+    "tr": "Bir süre seç. Süre bitince ses çalıyorsa durur.",
+    "it": "Scegli una durata. Alla fine, se la recitazione è in corso si ferma.",
+    "es": "Elige una duración. Al terminar, si la recitación estaba sonando, se detiene."
+  },
+  "{m} د": {
+    "en": "{m} min",
+    "tr": "{m} dk",
+    "it": "{m} min",
+    "es": "{m} min"
+  },
+  "سجل الجلسات": {
+    "en": "Session log",
+    "tr": "Oturum kaydı",
+    "it": "Registro sessioni",
+    "es": "Registro de sesiones"
+  },
+  "وقت الشاشة": {
+    "en": "Screen time",
+    "tr": "Ekran süresi",
+    "it": "Tempo a schermo",
+    "es": "Tiempo en pantalla"
+  },
+  "لسه مفيش جلسات. الوقت بيتحسب بس لما المصحف يكون مفتوح والشاشة شغالة.": {
+    "en": "No sessions yet. Time counts only while the Quran is open and the screen is on.",
+    "tr": "Henüz oturum yok. Süre yalnızca mushaf açıkken ve ekran açıkken sayılır.",
+    "it": "Ancora nessuna sessione. Il tempo conta solo con il Corano aperto e lo schermo acceso.",
+    "es": "Aún no hay sesiones. El tiempo cuenta solo con el Corán abierto y la pantalla encendida."
+  },
+  "{n} دقيقة": {
+    "en": "{n} minutes",
+    "tr": "{n} dakika",
+    "it": "{n} minuti",
+    "es": "{n} minutos"
+  },
+  "إجمالي {n} دقيقة في {m} جلسة": {
+    "en": "{n} minutes total across {m} sessions",
+    "tr": "{m} oturumda toplam {n} dakika",
+    "it": "{n} minuti in totale in {m} sessioni",
+    "es": "{n} minutos en total en {m} sesiones"
+  },
+  "بدأت جلسة {m} دقيقة": {
+    "en": "Started a {m}-minute session",
+    "tr": "{m} dakikalık oturum başladı",
+    "it": "Sessione di {m} minuti avviata",
+    "es": "Sesión de {m} minutos iniciada"
+  },
+  "قفلت الجلسة": {
+    "en": "Session closed",
+    "tr": "Oturum kapatıldı",
+    "it": "Sessione chiusa",
+    "es": "Sesión cerrada"
+  },
+  "خلصت جلسة المراجعة، والصوت وقف": {
+    "en": "Review session finished and the audio stopped",
+    "tr": "Gözden geçirme oturumu bitti ve ses durdu",
+    "it": "Sessione di revisione finita e audio fermato",
+    "es": "Sesión de repaso terminada y el audio se detuvo"
+  },
+  "مراجعة {t}": {
+    "en": "Review {t}",
+    "tr": "Gözden geçirme {t}",
+    "it": "Revisione {t}",
+    "es": "Repaso {t}"
+  },
+
+  /* ---------- التفسير ---------- */
+  "جارٍ تحميل التفسير…": {
+    "en": "Loading tafsir…",
+    "tr": "Tefsir yükleniyor…",
+    "it": "Caricamento del tafsir…",
+    "es": "Cargando el tafsir…"
+  },
+  "المصدر: Quran.com — {x}": {
+    "en": "Source: Quran.com — {x}",
+    "tr": "Kaynak: Quran.com — {x}",
+    "it": "Fonte: Quran.com — {x}",
+    "es": "Fuente: Quran.com — {x}"
+  },
+  "سورة {n}": { "en": "Surah {n}", "tr": "Sure {n}", "it": "Sura {n}", "es": "Sura {n}" },
+  "آية {n}": { "en": "verse {n}", "tr": "ayet {n}", "it": "versetto {n}", "es": "versículo {n}" },
+  "ابن كثير": { "en": "Ibn Kathir", "tr": "İbn Kesîr", "it": "Ibn Kathir", "es": "Ibn Kazir" },
+  "الوسيط": { "en": "Al-Wasit", "tr": "El-Vasît", "it": "Al-Wasit", "es": "Al-Wasit" },
+  "السعدي": { "en": "As-Saadi", "tr": "Sa'dî", "it": "As-Saadi", "es": "As-Saadi" },
+  "تعذّر تحميل التفسير — جرّب تاني": {
+    "en": "Couldn't load the tafsir — try again",
+    "tr": "Tefsir yüklenemedi — tekrar dene",
+    "it": "Impossibile caricare il tafsir — riprova",
+    "es": "No se pudo cargar el tafsir: inténtalo de nuevo"
+  },
+
+  "جارٍ التسجيل… {n} ثانية": {
+    "en": "Recording… {n} s",
+    "tr": "Kaydediliyor… {n} sn",
+    "it": "Registrazione… {n} s",
+    "es": "Grabando… {n} s"
+  },
+  "فشل {n}": {
+    "en": "{n} failed",
+    "tr": "{n} başarısız",
+    "it": "{n} non riuscite",
+    "es": "{n} fallidas"
+  },
+  /* ---------- المفكرة الصوتية ---------- */
+  "جارٍ التسجيل…": {
+    "en": "Recording…",
+    "tr": "Kaydediliyor…",
+    "it": "Registrazione…",
+    "es": "Grabando…"
+  },
+  "التسجيل فشل — حاول تاني": {
+    "en": "Recording failed — try again",
+    "tr": "Kayıt başarısız — tekrar dene",
+    "it": "Registrazione non riuscita — riprova",
+    "es": "La grabación falló: inténtalo de nuevo"
+  },
+  "حُفظ التسجيل": {
+    "en": "Recording saved",
+    "tr": "Kayıt saklandı",
+    "it": "Registrazione salvata",
+    "es": "Grabación guardada"
+  },
+  "تسجيل صوتي": {
+    "en": "Voice note",
+    "tr": "Sesli not",
+    "it": "Nota vocale",
+    "es": "Nota de voz"
+  },
+  "ثانية": { "en": "seconds", "tr": "saniye", "it": "secondi", "es": "segundos" },
+
+  /* ---------- مدير التنزيل ---------- */
+  "تنزيل التلاوة": {
+    "en": "Download recitation",
+    "tr": "Tilaveti indir",
+    "it": "Scarica la recitazione",
+    "es": "Descargar la recitación"
+  },
+  "جارٍ التنزيل…": {
+    "en": "Downloading…",
+    "tr": "İndiriliyor…",
+    "it": "Download in corso…",
+    "es": "Descargando…"
+  },
+  "تنزيل": { "en": "Download", "tr": "İndir", "it": "Scarica", "es": "Descargar" },
+  "نزّل الكل": {
+    "en": "Download all",
+    "tr": "Tümünü indir",
+    "it": "Scarica tutto",
+    "es": "Descargar todo"
+  },
+  "محفوظة": { "en": "Saved", "tr": "Kayıtlı", "it": "Salvata", "es": "Guardada" },
+  "المحفوظ: {n}": {
+    "en": "Saved: {n}",
+    "tr": "Kayıtlı: {n}",
+    "it": "Salvate: {n}",
+    "es": "Guardadas: {n}"
+  },
+  "خلص التنزيل": {
+    "en": "Download finished",
+    "tr": "İndirme bitti",
+    "it": "Download completato",
+    "es": "Descarga completada"
+  },
+  "خلص مع فشل في {n}": {
+    "en": "Finished, {n} failed",
+    "tr": "Bitti, {n} başarısız",
+    "it": "Finito, {n} non riuscite",
+    "es": "Terminado, {n} fallidas"
+  },
+  "التنزيل فشل — جرّب تاني": {
+    "en": "Download failed — try again",
+    "tr": "İndirme başarısız — tekrar dene",
+    "it": "Download non riuscito — riprova",
+    "es": "La descarga falló: inténtalo de nuevo"
+  },
+  "فشل تنزيل: {x}": {
+    "en": "Download failed: {x}",
+    "tr": "İndirme başarısız: {x}",
+    "it": "Download non riuscito: {x}",
+    "es": "Descarga fallida: {x}"
+  },
+  "كل السور اتنزلت": {
+    "en": "All surahs downloaded",
+    "tr": "Tüm sureler indirildi",
+    "it": "Tutte le sure scaricate",
+    "es": "Todas las suras descargadas"
+  },
+  "امسح المحفوظ": {
+    "en": "Clear saved",
+    "tr": "Kayıtlıları sil",
+    "it": "Cancella i salvati",
+    "es": "Borrar lo guardado"
+  },
+  "تمام": { "en": "OK", "tr": "Tamam", "it": "Va bene", "es": "Vale" },
+  "سورة. التنزيل بيشتغل بعدها من غير إنترنت.": {
+    "en": "surah. Downloads then work offline.",
+    "tr": "sure. İndirilenler sonra çevrimdışı çalışır.",
+    "it": "sura. Poi i download funzionano offline.",
+    "es": "sura. Después las descargas funcionan sin conexión."
+  },
+  "القارئ الحالي بيقرأ آية آية من everyayah، وتنزيله بيتم من قائمة القرّاء في التطبيق. اختر قارئًا ملفه سورة كاملة (فارس عباد أو مصطفى إسماعيل) من الإعدادات وبعدها تقدر تنزّل سوره هنا.": {
+    "en": "The current reciter plays verse by verse from everyayah, and its download happens from the reciter list in the app. Choose a reciter whose file is a full surah (Fares Abbad or Mustafa Ismail) in the settings, then you can download his surahs here.",
+    "tr": "Geçerli kâri everyayah üzerinden ayet ayet okur ve indirmesi uygulamadaki kâri listesinden yapılır. Ayarlardan dosyası tam sure olan bir kâri seç (Fares Abbad veya Mustafa İsmail), sonra surelerini buradan indirebilirsin.",
+    "it": "Il recitatore attuale legge versetto per versetto da everyayah e il suo download avviene dalla lista dei recitatori nell'app. Scegli nelle impostazioni un recitatore il cui file è una sura intera (Fares Abbad o Mustafa Ismail), poi puoi scaricare le sue sure qui.",
+    "es": "El recitador actual lee versículo a versículo desde everyayah y su descarga se hace desde la lista de recitadores de la app. Elige en los ajustes un recitador cuyo archivo sea una sura completa (Fares Abbad o Mustafa Ismail) y luego podrás descargar sus suras aquí."
+  }
+
+});

@@ -6,6 +6,8 @@
   var A = App._;
   function S() { return A.state(); }
   function esc(x) { return A.esc(x == null ? '' : String(x)); }
+  function T(x) { return A.t(x); }
+  function TF(x, v) { return A.tf(x, v); }
   var EDITION = App.MUSHAF_EDITION || 'madinah-604-v1';
 
   function qstore() {
@@ -25,13 +27,13 @@
   /* ---------- مرجعية باسم وملاحظة ---------- */
   function bookmarkSheet(n, existing) {
     var m = existing || {};
-    A.openSheet('<h3>' + (existing ? 'تعديل المرجعية' : 'مرجعية جديدة') + '</h3>' +
-      '<div class="muted" style="font-size:12.5px;margin-bottom:8px">صفحة ' + A.arNum(n) + '</div>' +
-      '<label class="ob-lbl">الاسم</label>' +
-      '<input class="ob-in" id="bmN" type="text" value="' + esc(m.name || ('صفحة ' + A.arNum(n))) + '">' +
-      '<label class="ob-lbl" style="margin-top:10px">ملاحظة (اختياري)</label>' +
-      '<textarea class="ob-in" id="bmNote" rows="3" placeholder="مثال: أبدأ منها المراجعة">' + esc(m.note || '') + '</textarea>' +
-      '<button class="go" style="margin-top:12px" data-act="markSave" data-arg="' + App._.esc(JSON.stringify([n])) + '">حفظ المرجعية</button>');
+    A.openSheet('<h3>' + T(existing ? 'تعديل المرجعية' : 'مرجعية جديدة') + '</h3>' +
+      '<div class="muted" style="font-size:12.5px;margin-bottom:8px">' + TF('صفحة {n}', { n: A.arNum(n) }) + '</div>' +
+      '<label class="ob-lbl">' + T('الاسم') + '</label>' +
+      '<input class="ob-in" id="bmN" type="text" value="' + esc(m.name || TF('صفحة {n}', { n: A.arNum(n) })) + '">' +
+      '<label class="ob-lbl" style="margin-top:10px">' + T('ملاحظة (اختياري)') + '</label>' +
+      '<textarea class="ob-in" id="bmNote" rows="3" placeholder="' + T('مثال: أبدأ منها المراجعة') + '">' + esc(m.note || '') + '</textarea>' +
+      '<button class="go" style="margin-top:12px" data-act="markSave" data-arg="' + App._.esc(JSON.stringify([n])) + '">' + T('حفظ المرجعية') + '</button>');
   }
 
   var prevMarkPage = App.markPage;
@@ -48,7 +50,7 @@
   });
   App.action('markSave', function (arg) {
     var n = +App._.arg1(arg);
-    if (!n) { A.toast('صفحة غير صالحة'); return; }
+    if (!n) { A.toast(T('صفحة غير صالحة')); return; }
     var name = (document.getElementById('bmN').value || '').trim();
     var note = (document.getElementById('bmNote').value || '').trim();
     var q = qstore();
@@ -57,10 +59,10 @@
       m = { id: 'bm-' + n + '-' + Date.now(), editionId: EDITION, pageNumber: n, createdAt: A.dateLabel() };
       q.marks.unshift(m);
     }
-    m.name = name || ('صفحة ' + A.arNum(n));
+    m.name = name || TF('صفحة {n}', { n: A.arNum(n) });
     m.note = note;
     A.save(); A.closeSheet(); A.render();
-    A.toast('اتحفظت المرجعية');
+    A.toast(T('اتحفظت المرجعية'));
   });
 
   /* ---------- جلسة المراجعة ---------- */
@@ -85,18 +87,18 @@
   }
 
   function reviewCard() {
-    var h = '<div class="card"><div class="card-h"><h3 style="font-size:15px">جلسة مراجعة</h3>' +
-      (rv.left > 0 ? '<span class="pill p-mid" id="rvLeft">' + mmss(rv.left) + '</span>' : '<span class="pill p-low">مؤقت</span>') + '</div>';
+    var h = '<div class="card"><div class="card-h"><h3 style="font-size:15px">' + T('جلسة مراجعة') + '</h3>' +
+      (rv.left > 0 ? '<span class="pill p-mid" id="rvLeft">' + mmss(rv.left) + '</span>' : '<span class="pill p-low">' + T('مؤقت') + '</span>') + '</div>';
     if (rv.left > 0) {
       h += '<div style="font-size:30px;font-weight:800;text-align:center;margin:6px 0" id="rvBig">' + mmss(rv.left) + '</div>' +
         '<div class="bar"><i id="rvBar" style="width:' + (100 * (1 - rv.left / Math.max(1, rv.total))).toFixed(1) + '%"></i></div>' +
-        '<div class="muted" style="font-size:12px;margin-top:8px">المؤقت شغال. لو خلص الوقت الصوت بيقف لوحده.</div>' +
-        '<button class="btn-line" style="width:100%;margin-top:10px;color:#C4574A" data-act="mshReviewStop">إنهاء الجلسة</button>';
+        '<div class="muted" style="font-size:12px;margin-top:8px">' + T('المؤقت شغال. لو خلص الوقت الصوت بيقف لوحده.') + '</div>' +
+        '<button class="btn-line" style="width:100%;margin-top:10px;color:#C4574A" data-act="mshReviewStop">' + T('إنهاء الجلسة') + '</button>';
     } else {
-      h += '<div class="muted" style="font-size:12.5px;line-height:1.9">اختار مدة، والوقت بيعدّ بالدقيقة. لما يخلص، التلاوة بتقف لو كانت شغالة.</div>' +
+      h += '<div class="muted" style="font-size:12.5px;line-height:1.9">' + T('اختار مدة، والوقت بيعدّ بالدقيقة. لما يخلص، التلاوة بتقف لو كانت شغالة.') + '</div>' +
         '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">' +
         [5, 10, 15, 25].map(function (m) {
-          return '<button class="btn-line" style="flex:1;padding:9px" data-act="mshReviewStart" data-arg="' + App._.esc(JSON.stringify([m])) + '">' + A.arNum(m) + ' د</button>';
+          return '<button class="btn-line" style="flex:1;padding:9px" data-act="mshReviewStart" data-arg="' + App._.esc(JSON.stringify([m])) + '">' + TF('{m} د', { m: A.arNum(m) }) + '</button>';
         }).join('') + '</div>';
     }
     return h + '</div>';
@@ -104,21 +106,21 @@
 
   function sessionsCard() {
     var arr = sessions(), h = '';
-    h += '<div class="card"><div class="card-h"><h3 style="font-size:15px">سجل الجلسات</h3>' +
-      '<span class="pill p-low">وقت الشاشة</span></div>';
+    h += '<div class="card"><div class="card-h"><h3 style="font-size:15px">' + T('سجل الجلسات') + '</h3>' +
+      '<span class="pill p-low">' + T('وقت الشاشة') + '</span></div>';
     if (!arr.length) {
-      h += '<div class="muted" style="font-size:12.5px;line-height:1.9">لسه مفيش جلسات. الوقت بيتحسب بس لما المصحف يكون مفتوح والشاشة شغالة.</div>';
+      h += '<div class="muted" style="font-size:12.5px;line-height:1.9">' + T('لسه مفيش جلسات. الوقت بيتحسب بس لما المصحف يكون مفتوح والشاشة شغالة.') + '</div>';
     } else {
       var shown = arr.slice(-7).reverse();
       for (var i = 0; i < shown.length; i++) {
         var e = shown[i];
         var mins = Math.max(1, Math.round(e.sec / 60));
         h += '<div class="srow"><span>' + esc(e.d) + ' <span class="muted" dir="ltr">' + esc(e.at || '') + '</span></span>' +
-          '<b>' + A.arNum(mins) + ' دقيقة</b></div>';
+          '<b>' + TF('{n} دقيقة', { n: A.arNum(mins) }) + '</b></div>';
       }
       var total = 0;
       for (var j = 0; j < arr.length; j++) total += arr[j].sec || 0;
-      h += '<div class="muted" style="font-size:11.5px;margin-top:6px">إجمالي ' + A.arNum(Math.round(total / 60)) + ' دقيقة في ' + A.arNum(arr.length) + ' جلسة</div>';
+      h += '<div class="muted" style="font-size:11.5px;margin-top:6px">' + TF('إجمالي {n} دقيقة في {m} جلسة', { n: A.arNum(Math.round(total / 60)), m: A.arNum(arr.length) }) + '</div>';
     }
     return h + '</div>';
   }
@@ -143,7 +145,7 @@
       if (rv.left === 0) {
         try { App.mushafStopAudio(); } catch (e) {}
         logSession('review', rv.total);
-        try { A.toast('خلصت جلسة المراجعة، والصوت وقف'); } catch (e) {}
+        try { A.toast(T('خلصت جلسة المراجعة، والصوت وقف')); } catch (e) {}
         try { A.render(); } catch (e) {}
       }
     }
@@ -154,7 +156,7 @@
     var m = +App._.arg1(arg) || 10;
     rv.total = m * 60;
     rv.left = m * 60;
-    try { A.toast('بدأت جلسة ' + A.arNum(m) + ' دقيقة'); } catch (e) {}
+    try { A.toast(TF('بدأت جلسة {m} دقيقة', { m: A.arNum(m) })); } catch (e) {}
     A.render();
   });
   App.action('mshReviewStop', function () {
@@ -162,7 +164,7 @@
     rv.left = 0; rv.total = 0;
     logSession('review', spent);
     A.render();
-    A.toast('قفلت الجلسة');
+    A.toast(T('قفلت الجلسة'));
   });
 
   /* ---------- دمج الكروت في شاشة المصحف ---------- */
@@ -180,7 +182,7 @@
           var pill = document.createElement('div');
           pill.id = 'mshPro';
           pill.style.cssText = 'position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:60;background:var(--teal,#2A8C70);color:#fff;font-weight:800;font-size:13px;padding:6px 14px;border-radius:20px';
-          pill.textContent = 'مراجعة ' + mmss(rv.left);
+          pill.textContent = TF('مراجعة {t}', { t: mmss(rv.left) });
           document.body.appendChild(pill);
         }
         return;

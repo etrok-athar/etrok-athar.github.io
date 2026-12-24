@@ -55,16 +55,16 @@
     var body = '<div class="chips" style="margin:6px 0 10px">' + SOURCES.map(function (x) {
       return '<button class="chip' + (x.id === cur ? ' on' : '') + '" data-act="tafsirPick" data-arg="[' + s + ',' + a + ',' + x.id + ']">' + x.name + '</button>';
     }).join('') + '</div>' +
-      '<div id="tafsirBody" class="tafsir-body"><div class="muted">جارٍ تحميل التفسير…</div></div>' +
-      '<div class="hint" style="margin-top:8px">المصدر: Quran.com — ' + SOURCES.filter(function (x) { return x.id === cur; })[0].name + '</div>';
-    A.openSheet('<h3>' + A.esc(App._.surahName ? App._.surahName(s) : ('سورة ' + (s + 1))) + ' · آية ' + A.arNum(a + 1) + '</h3>' + body);
+      '<div id="tafsirBody" class="tafsir-body"><div class="muted">' + A.t('جارٍ تحميل التفسير…') + '</div></div>' +
+      '<div class="hint" style="margin-top:8px">' + A.tf('المصدر: Quran.com — {x}', { x: A.t(SOURCES.filter(function (x) { return x.id === cur; })[0].name) }) + '</div>';
+    A.openSheet('<h3>' + A.esc((window.QURAN && window.QURAN.s && window.QURAN.s[s]) ? window.QURAN.s[s][0] : A.tf('سورة {n}', { n: A.arNum(s + 1) })) + ' · ' + A.tf('آية {n}', { n: A.arNum(a + 1) }) + '</h3>' + body);
     paint(s, a, cur);
   };
 
   function paint(s, a, id) {
     var host = document.getElementById('tafsirBody');
     if (!host) return;
-    host.innerHTML = '<div class="muted">جارٍ تحميل التفسير…</div>';
+    host.innerHTML = '<div class="muted">' + A.t('جارٍ تحميل التفسير…') + '</div>';
     App.tafsirFetch(id, s, a).then(function (txt) {
       var h = document.getElementById('tafsirBody');
       if (!h) return;

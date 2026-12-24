@@ -258,6 +258,12 @@
     var d = (window.I18N || {})[lang()];
     return (d && d[str]) || str;
   }
+  /* ترجمة جملة فيها أرقام: {n} و{g} بيتستبدلوا بعد الترجمة */
+  function tf(str, vars) {
+    var s = t(str);
+    if (vars) for (var k in vars) s = s.split('{' + k + '}').join(String(vars[k]));
+    return s;
+  }
   /* حرف يوم الأسبوع بلغة الواجهة (التقويمات الصغيرة) */
   function dayLetter(i) {
     if (isRtl()) return ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'][i];
@@ -1851,6 +1857,7 @@
     toast: toast, openSheet: openSheet, closeSheet: closeSheet, render: render, current: function () { return current; },
     validState: validShape,
     /* أول وسيط من data-arg: بيقبل [x] أو x */
+    tf: tf,
     arg1: function (a) {
       try { var v = JSON.parse(a); return Array.isArray(v) ? v[0] : v; } catch (e) { return a; }
     },

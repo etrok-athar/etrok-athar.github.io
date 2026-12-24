@@ -710,7 +710,7 @@ html:not([data-theme="dark"]) #s-mushaf .mpage{
 .mpage{height:calc(100vh - 6px);min-height:0;padding-top:58px}
 .mpage .mbody{padding:0 3.2% 34px}
 .mtop{padding:8px 10px 2px;gap:2px}
-.mtop .mpill{height:25px;padding:0 10px;font-size:11.5px;gap:6px;box-shadow:none;box-sizing:border-box}
+.mtop .mpill{height:26px;padding:0 10px;font-size:12.5px;gap:6px;box-shadow:none;box-sizing:border-box}
 .mtop .mchev{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;flex:none;
   border:0;padding:0;margin:0 2px;border-radius:5px;background:var(--pg-chip,#D8C1A3);
   color:var(--pg-chip-ink,#784615);font-size:12px;line-height:1;font-weight:700;font-family:Tajawal,sans-serif}
@@ -1844,6 +1844,9 @@ html[dir="ltr"] .screen{padding-bottom:120px}
 .seg button:focus,.opt:focus,.chip:focus,.tfchip:focus,.tsb:focus,.palette-choice:focus{
   outline:0;box-shadow:none;
 }
+/* الشيت نفسه بياخد التركيز عند الفتح (عشان ما يبانش إطار على خيار مش مختار)
+   — فما ينفعش الشيت كله ياخد إطار تركيز حواليه */
+.sheet:focus,.sheet:focus-visible{outline:0;box-shadow:none}
 .seg button:focus-visible,.opt:focus-visible,.chip:focus-visible,.tfchip:focus-visible,
 .tsb:focus-visible,.palette-choice:focus-visible{
   outline:2px dashed var(--alt-accent,var(--teal));outline-offset:-3px;box-shadow:none;border-radius:999px;

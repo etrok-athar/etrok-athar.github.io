@@ -76,8 +76,31 @@
     });
   }
 
+  /* النسخة اللي جوه شيت الآية: نفس المحتوى بس من غير شيت جديد */
+  App.tafsirInlineHTML = function (s, a, id) {
+    var cur = id || 14;
+    var one = SOURCES.filter(function (x) { return x.id === cur; })[0] || SOURCES[0];
+    return '<div class="chips" style="margin:6px 0 10px">' + SOURCES.map(function (x) {
+      return '<button class="chip' + (x.id === cur ? ' on' : '') + '" data-act="tafsirPick" data-arg="[' + s + ',' + a + ',' + x.id + ']">' + x.name + '</button>';
+    }).join('') + '</div>' +
+      '<div id="tafsirBody" class="tafsir-body"><div class="muted">' + A.t('جارٍ تحميل التفسير…') + '</div></div>' +
+      '<div class="hint" style="margin-top:8px">' + A.tf('المصدر: Quran.com — {x}', { x: A.t(one.name) }) + '</div>';
+  };
+  App.tafsirPaint = paint;
+
   App.action('tafsirPick', function (arg) {
     var p = JSON.parse(arg || '[]');
-    App.tafsirSheet(p[0], p[1], p[2]);
+    var s = (+p[0]) | 0, a = (+p[1]) | 0, id = (+p[2]) || 14;
+    var st = A.state();
+    if (!st.settings) st.settings = {};
+    st.settings.tafsirSrc = id;
+    st.settings.tafsirOpen = true;
+    try { A.save(); } catch (e) {}
+    if (App.ayahSheet) {
+      App.ayahSheet((s + 1) + ':' + (a + 1));
+      paint(s, a, id);
+    } else {
+      App.tafsirSheet(s, a, id);
+    }
   });
 })();

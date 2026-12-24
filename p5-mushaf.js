@@ -218,6 +218,68 @@
     }
     return false;
   }
+  /* ---------- المرجعيات: الاسم والوقت النسبي ----------
+     الاسم بيتولد من السورة اللي الصفحة جواها + رقم الصفحة، وبنجرّد التشكيل
+     عشان الاسم يتقري بخط الواجهة من غير ما العلامات تتلخبط. */
+  var PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>';
+  function plainName(nm) {
+    return String(nm || '')
+      .replace(/\u0627\u0653/g, '\u0622')          /* ا + مدّة = آ (آل عمران) */
+      .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+      .replace(/\u0671/g, 'ا').replace(/\s+/g, ' ').trim();
+  }
+  /* فهرس السورة اللي الصفحة جواها (٠ = الفاتحة). لاحظ إن surahOfPage الموجودة
+     تحت بترجّع أرقام السور اللي على الصفحة، فدي حاجة تانية. */
+  function surahIdxOfPage(p) {
+    var S = (pages() && pages().s) || [], idx = 0;
+    for (var i = 0; i < S.length; i++) if (S[i] <= (p | 0)) idx = i;
+    return idx;
+  }
+  function markLabel(p) {
+    var nm = window.QURAN && window.QURAN.s ? plainName(window.QURAN.s[surahIdxOfPage(p)][0]) : '';
+    return (nm ? nm + ' · ' : '') + 'صفحة ' + A.arNum(p);
+  }
+  /* الوقت النسبي: اليوم / أمس / قبل يومين / قبل N أيام / قبل أسبوع / قبل أسبوعين /
+     قبل N أسابيع / قبل شهر، وبعد شهرين التاريخ العادي */
+  function relLabel(at, fallback) {
+    if (!at) return fallback || '';
+    var d = new Date(at);
+    if (isNaN(d.getTime())) return fallback || '';
+    var t = new Date();
+    var n = Math.round((new Date(t.getFullYear(), t.getMonth(), t.getDate()) -
+      new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+    if (n <= 0) return 'اليوم';
+    if (n === 1) return 'أمس';
+    if (n === 2) return 'قبل يومين';
+    if (n <= 6) return 'قبل ' + A.arNum(n) + ' أيام';
+    if (n <= 13) return 'قبل أسبوع';
+    if (n <= 20) return 'قبل أسبوعين';
+    if (n <= 29) return 'قبل ' + A.arNum(Math.floor(n / 7)) + ' أسابيع';
+    if (n <= 59) return 'قبل شهر';
+    return fallback || A.dateLabel(d);
+  }
+  /* الأحدث فوق: اللي ليه وقت يتقدم، والقديم اللي مالوش وقت يفضل بترتيبه */
+  function marksSorted() {
+    return qStore().marks.filter(function (m) { return m.editionId === EDITION; })
+      .slice().sort(function (x, y) { return (y.at || 0) - (x.at || 0); });
+  }
+  function markRowHTML(m, opts) {
+    opts = opts || {};
+    var name = m.name || markLabel(m.pageNumber);
+    if (name.indexOf('صفحة') < 0) name += ' · صفحة ' + A.arNum(m.pageNumber);
+    var when = relLabel(m.at, m.createdAt);
+    var arg = App._.esc(JSON.stringify([m.pageNumber]));
+    return '<div class="srow bmrow">' +
+      '<span data-act="' + (opts.openAct || 'openPage') + '" data-arg="' + (opts.openAct ? m.pageNumber : arg) + '" style="flex:1;min-width:0;cursor:pointer">' +
+        '<div class="bm-name">' + A.esc(name) + '</div>' +
+        (m.note ? '<div class="bm-note">' + A.esc(m.note) + '</div>' : '') +
+        (when ? '<div class="bm-time">' + A.esc(when) + '</div>' : '') +
+      '</span>' +
+      '<button class="bm-ic" data-act="markEdit" data-arg="' + arg + '" aria-label="تعديل المرجعية" title="تعديل المرجعية">' + PEN + '</button>' +
+      '<button class="bm-ic on" data-act="unmarkPage" data-arg="' + arg + '" aria-label="شيل المرجعية" title="شيل المرجعية">' + A.IC.markOn + '</button>' +
+    '</div>';
+  }
+
   function savedPos() {
     var q = qStore();
     if (!q.pos || q.pos.editionId !== EDITION) return 0;
@@ -1589,23 +1651,13 @@
         '<div style="font-size:13.5px;font-weight:700">صفحة ' + A.arNum(last) + '</div>' +
         '<div class="muted" style="font-size:11.5px;margin-top:3px">' + (q.pos && q.pos.updatedAt ? A.dateLabel(new Date(q.pos.updatedAt)) : '') + '</div></div>';
     }
-    var marks = q.marks.filter(function (m) { return m.editionId === EDITION; });
+    var marks = marksSorted();
     h += '<div class="card"><div class="card-h"><h3 style="font-size:15px">المرجعيات</h3>' +
       '<span class="pill p-mid">' + A.arNum(marks.length) + '</span></div>';
     if (!marks.length) {
       h += '<div class="empty">مفيش مرجعيات محفوظة.<br>افتح أي صفحة واضغط علامة الحفظ فوق.</div>';
     } else {
-      for (var i = 0; i < marks.length; i++) {
-        var mm = marks[i];
-        h += '<div class="srow" style="gap:8px;align-items:flex-start">' +
-          '<span data-act="openPage" data-arg="' + App._.esc(JSON.stringify([mm.pageNumber])) + '" style="flex:1;cursor:pointer">' +
-            '<span style="font-weight:700">' + A.esc(mm.name || ('صفحة ' + A.arNum(mm.pageNumber))) + '</span>' +
-            '<span class="muted" style="font-size:11.5px;font-weight:600"> · صفحة ' + A.arNum(mm.pageNumber) + '</span>' +
-            (mm.note ? '<div class="muted" style="font-size:11.5px;line-height:1.7">' + A.esc(mm.note) + '</div>' : '') +
-          '</span>' +
-          '<button class="btn-line mini" data-act="markEdit" data-arg="' + App._.esc(JSON.stringify([mm.pageNumber])) + '">' + A.t('تعديل') + '</button>' +
-          '<button class="btn-line mini" data-act="unmarkPage" data-arg="' + App._.esc(JSON.stringify([mm.pageNumber])) + '">شيل</button></div>';
-      }
+      for (var i = 0; i < marks.length; i++) h += markRowHTML(marks[i]);
     }
     h += '</div>';
 
@@ -3567,7 +3619,7 @@
     var SZ = A.MUSHAF_SIZES || [{ n: 'صغير', px: 18 }, { n: 'طبيعي', px: 20 }, { n: 'متوسط', px: 21.5 }, { n: 'كبير', px: 23 }, { n: 'كبير جدًا', px: 24.5 }];
     var idx = Math.max(0, Math.min(SZ.length - 1, st.mushafSize == null ? 1 : (st.mushafSize | 0)));
     var rec = st.reciter || 0;
-    var marks = qStore().marks.filter(function (m) { return m.editionId === EDITION; });
+    var marks = marksSorted();
     var last = savedPos();
     A.openSheet('<h3>إعدادات المصحف</h3>' +
       '<div class="grp">حجم خط المصحف</div>' +
@@ -3582,8 +3634,7 @@
       '<div class="grp">المرجعيات</div>' +
       (marks.length
         ? '<div style="max-height:34vh;overflow:auto">' + marks.map(function (m) {
-            return '<div class="srow"><span data-act="closeOpenPage" data-arg="' + m.pageNumber + '" style="flex:1;font-weight:700;cursor:pointer">صفحة ' + A.arNum(m.pageNumber) + '</span>' +
-              '<button class="btn-line mini" data-act="unmarkPage" data-arg="' + App._.esc(JSON.stringify([m.pageNumber])) + '">شيل</button></div>';
+            return markRowHTML(m, { openAct: 'closeOpenPage' });
           }).join('') + '</div>'
         : '<div class="muted" style="font-size:14px;line-height:1.9;margin-bottom:10px">مفيش صفحات محفوظة.</div>') +
       '<button class="go ghost" style="margin-top:10px" data-act="closeSheet" data-arg="[]">إغلاق</button>');
@@ -3625,16 +3676,13 @@
   };
 
   App.mushafMarks = function () {
-    var marks = qStore().marks.filter(function (m) { return m.editionId === EDITION; });
+    var marks = marksSorted();
     var h = '<h3>المرجعيات</h3>';
     if (!marks.length) {
       h += '<div class="muted" style="font-size:14px;line-height:1.9;margin-bottom:14px">مفيش صفحات محفوظة. افتح صفحة واضغط علامة الحفظ في شريط المصحف.</div>';
     } else {
       h += '<div style="max-height:52vh;overflow:auto">';
-      for (var i = 0; i < marks.length; i++) {
-        h += '<div class="srow"><span data-act="closeOpenPage" data-arg="' + marks[i].pageNumber + '" style="flex:1;font-weight:700;cursor:pointer">صفحة ' + A.arNum(marks[i].pageNumber) + '</span>' +
-          '<button class="btn-line mini" data-act="unmarkPage" data-arg="' + App._.esc(JSON.stringify([marks[i].pageNumber])) + '">شيل</button></div>';
-      }
+      for (var i = 0; i < marks.length; i++) h += markRowHTML(marks[i], { openAct: 'closeOpenPage' });
       h += '</div>';
     }
     h += '<button class="go ghost" style="margin-top:10px" data-act="mushafSettings" data-arg="[]">رجوع لإعدادات المصحف</button>';
@@ -3647,6 +3695,7 @@
     App.mushafPlay(+p[0] - 1, +p[1] - 1, 'one');
   };
   App.mushafWordSheet = function (vk) { hideWordBubble(); openAyahSheet(vk); };
+  App.ayahSheet = function (vk) { openAyahSheet(vk); };
   /* فعل: يفتح شيت التفسير من شيت الآية */
   if (App.action) App.action('tafsirOpen', function (arg) {
     var p = JSON.parse(arg || '[]');
@@ -3677,14 +3726,15 @@
       if (q.marks[i].editionId === EDITION && q.marks[i].pageNumber === n) { at = i; break; }
     }
     if (at >= 0) q.marks.splice(at, 1);
-    else q.marks.unshift({ id: 'bm-' + n + '-' + Date.now(), editionId: EDITION, pageNumber: n, createdAt: A.dateLabel() });
+    else q.marks.unshift({ id: 'bm-' + n + '-' + Date.now(), editionId: EDITION, pageNumber: n, createdAt: A.dateLabel(), at: Date.now() });
     var ok = true;
     try { A.save(); } catch (e) { ok = false; }
     if (!ok) { q.marks = before; A.toast('تعذّر الحفظ — جرّب تاني'); return; }
     A.render();
-    A.toast(at >= 0 ? 'شيلت مرجعية صفحة ' + A.arNum(n) : 'حفظت صفحة ' + A.arNum(n) + ' في المرجعيات');
+    A.toast(at >= 0 ? 'شيلت مرجعية صفحة ' + A.arNum(n) : 'اتحفظت: ' + markLabel(n));
   }
   App.markPage = function () { toggleMark(page); };
+  App.mushafMarkLabel = markLabel;
   App.unmarkPage = function (n) { toggleMark(n); };
 
   /* ---------- ayah sheet ---------- */
@@ -3764,6 +3814,36 @@
       '<div class="cmt-b">' + A.esc(body) + '</div>' +
     '</details>';
   }
+  /* بار التفسير: سهم بيتقلب (تحت = مقفول، فوق = مفتوح)، والحالة بتتحفظ
+     مع باقي الإعدادات عشان يفتح على نفس الوضع اللي سابه */
+  function chevSVG(open) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+      (open ? 'm6 15 6-6 6 6' : 'm6 9 6 6 6-6') + '"/></svg>';
+  }
+  function tafsirBlock(s, a) {
+    var st = S();
+    if (!st.settings) st.settings = {};
+    var open = !!st.settings.tafsirOpen;
+    var src = +st.settings.tafsirSrc || 14;
+    var h = '<div class="tsr">' +
+      '<button class="tsr-bar" data-act="tafsirToggle" data-arg="' + App._.esc(JSON.stringify([s, a])) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+        '<span class="tsr-t">التفسير — ابن كثير · الوسيط · السعدي</span>' + chevSVG(open) +
+      '</button>';
+    if (open && App.tafsirInlineHTML) h += '<div class="tsr-in">' + App.tafsirInlineHTML(s, a, src) + '</div>';
+    return h + '</div>';
+  }
+  if (App.action) App.action('tafsirToggle', function (arg) {
+    var p = JSON.parse(arg || '[]'), s = (+p[0]) | 0, a = (+p[1]) | 0;
+    var st = S();
+    if (!st.settings) st.settings = {};
+    st.settings.tafsirOpen = !st.settings.tafsirOpen;
+    try { A.save(); } catch (e) {}
+    openAyahSheet((s + 1) + ':' + (a + 1));
+    if (st.settings.tafsirOpen && App.tafsirPaint) {
+      try { App.tafsirPaint(s, a, +st.settings.tafsirSrc || 14); } catch (e) {}
+    }
+  });
+
   function openAyahSheet(vk) {
     var parts = vk.split(':');
     var s = +parts[0] - 1, a = +parts[1] - 1;
@@ -3783,9 +3863,7 @@
       '</details>' +
       /* التفسير الموسّع (ابن كثير · الوسيط · السعدي) من Quran.com،
          والمختصر في التفسير لسه موجود كخيار رابع جوه نفس الشيت */
-      '<div class="am-audio" style="margin-top:6px">' +
-        '<button class="go" data-act="tafsirOpen" data-arg="[' + s + ',' + a + ']">التفسير — ابن كثير · الوسيط · السعدي</button>' +
-      '</div>' +
+      tafsirBlock(s, a) +
       menuSec('المختصر في التفسير', 'QuranEnc', mukhtasarOf(s, a) || GAP_TAFSIR, true) +
       menuSec('معاني الكلمات', '', GAP_WORDS, false) +
       menuSec('المقاصد', '', GAP_MAQASID, false) +
@@ -3794,6 +3872,13 @@
         '<button class="opt" data-act="setMark" data-arg="' + App._.esc(JSON.stringify([s,a])) + '">علّم آخر موضع</button>' +
         '<button class="opt" data-act="shareAyah" data-arg="' + App._.esc(JSON.stringify([s,a])) + '">شارك الآية</button>' +
       '</div>');
+    /* لو بار التفسير مفتوح من آخر مرة، الشيت بيرسم وهو مفتوح —
+       فبنطلب النص على طول بدل ما يفضل «جارٍ التحميل» */
+    if (S().settings && S().settings.tafsirOpen && App.tafsirPaint) {
+      setTimeout(function () {
+        try { App.tafsirPaint(s, a, +S().settings.tafsirSrc || 14); } catch (e) {}
+      }, 40);
+    }
   }
 
   var pickedReciter = null;

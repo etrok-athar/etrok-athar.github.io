@@ -36,11 +36,25 @@
       '<button class="go" style="margin-top:12px" data-act="markSave" data-arg="' + App._.esc(JSON.stringify([n])) + '">' + T('حفظ المرجعية') + '</button>');
   }
 
-  var prevMarkPage = App.markPage;
+  /* علامة الحفظ بقت ضغطة واحدة: تحفظ على طول باسم السورة ورقم الصفحة،
+     أو تشيل الحفظ لو الصفحة محفوظة. مفيش أي شيت اسم وملاحظة عند الحفظ —
+     التسمية والملاحظة لسه موجودين من أيقونة القلم جنب المرجع في القائمة. */
   App.markPage = function () {
     var n = App.mushafPage ? App.mushafPage() : 0;
-    if (!n || findMark(n)) { if (prevMarkPage) prevMarkPage(); return; }
-    bookmarkSheet(n, null);
+    if (!n) return;
+    var q = qstore();
+    var m = findMark(n);
+    if (m) {
+      q.marks.splice(q.marks.indexOf(m), 1);
+      try { A.save(); } catch (e) { q.marks.unshift(m); A.toast(T('تعذّر الحفظ — جرّب تاني')); return; }
+      A.render();
+      A.toast(TF('شيلت مرجعية صفحة {n}', { n: A.arNum(n) }));
+      return;
+    }
+    q.marks.unshift({ id: 'bm-' + n + '-' + Date.now(), editionId: EDITION, pageNumber: n, createdAt: A.dateLabel(), at: Date.now() });
+    try { A.save(); } catch (e) { q.marks.shift(); A.toast(T('تعذّر الحفظ — جرّب تاني')); return; }
+    A.render();
+    A.toast(TF('اتحفظت: {x}', { x: App.mushafMarkLabel ? App.mushafMarkLabel(n) : TF('صفحة {n}', { n: A.arNum(n) }) }));
   };
   App.action('markEdit', function (arg) {
     var n = +App._.arg1(arg);
@@ -56,7 +70,7 @@
     var q = qstore();
     var m = findMark(n);
     if (!m) {
-      m = { id: 'bm-' + n + '-' + Date.now(), editionId: EDITION, pageNumber: n, createdAt: A.dateLabel() };
+      m = { id: 'bm-' + n + '-' + Date.now(), editionId: EDITION, pageNumber: n, createdAt: A.dateLabel(), at: Date.now() };
       q.marks.unshift(m);
     }
     m.name = name || TF('صفحة {n}', { n: A.arNum(n) });

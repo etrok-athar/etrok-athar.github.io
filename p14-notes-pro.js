@@ -18,7 +18,7 @@
     return String(html || '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function noteHtml(n) {
-    if (n.html) return n.html;
+    if (n.html) return App.clean(n.html);
     return esc(n.body || '').replace(/\n/g, '<br>');
   }
   function cats() {
@@ -114,7 +114,16 @@
       '</div>' + list + '<div style="height:14px"></div>';
   };
 
-  App.noteSearch = function (v) { search = v; App.screens.notes(); };
+  /* البحث بيعيد رسم الشاشة، فبنرجّع التركيز والمؤشر لمكانه بدل ما يضيع */
+  App.noteSearch = function (v) {
+    search = v;
+    var el = document.getElementById('s-notes');
+    var old = el && el.querySelector('.search');
+    var pos = old ? (old.selectionStart || 0) : 0;
+    App.screens.notes();
+    var inp = el && el.querySelector('.search');
+    if (inp) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch (e) {} }
+  };
   App.noteCat = function (c) { cat = c; App.screens.notes(); };
   App.noteTag = function (t) { tagSel = t; App.screens.notes(); };
   App.notePin = function (i) {
@@ -191,7 +200,7 @@
     if (cEl) n.cat = (cEl.value || '').trim();
     var tgEl = document.getElementById('nEdTags');
     if (tgEl) n.tags = (tgEl.value || '').split(/[،,]/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 12);
-    if (bEl) { n.html = bEl.innerHTML; n.body = plain(n.html).slice(0, 4000); }
+    if (bEl) { n.html = App.clean(bEl.innerHTML); n.body = plain(n.html).slice(0, 4000); }
     n.date = n.date || nowStamp();
     A.save();
     if (!quiet) A.toast('حُفظت الصفحة');

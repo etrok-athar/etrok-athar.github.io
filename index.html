@@ -93,6 +93,14 @@
   <script src="data/seerah-p8.js"></script>
   <script src="data/i18n.js"></script>
 <script src="data/hijri-uaq.js"></script>
+<!--
+  ترتيب تحميل السكربتات جزء من السلوك، مش تفصيلة:
+  كل ملف بياخد الشاشة أو الدالة اللي قبله ويوسّعها (App.screens.X / App.taskRow /
+  App.taskSheet …). اللي بيتحمّل الأخير هو اللي بيشتغل. فممنوع إعادة الترتيب أو
+  حذف وسم من غير مراجعة الملفات اللي بتعمل wrap لنفس الشاشة.
+  القاعدة: app.js الأول (فيه App._ وكل الأساسيات)، بعده الملفات p11…p49 بالترتيب
+  الرقمي، وأي ملف جديد يتحط في الآخر برقم أكبر.
+-->
 <script src="app.js"></script>
 <script src="p5-mushaf.js"></script>
 <script src="p6-tools.js"></script>
@@ -125,7 +133,6 @@
 <script src="p35-voice.js"></script>
 <script src="p36-downloads.js"></script>
 <script src="p37-tafsir.js"></script>
-<script src="p38-goals-pro.js"></script>
 <script src="p39-mushaf-pro.js"></script>
 <script src="p40-adhkar-pro.js"></script>
 <script src="p41-tasbih-filter.js"></script>

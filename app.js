@@ -36,19 +36,65 @@
   var saveFails = 0, bakAt = 0;
 
   /* the shape every saved or imported state must have before it is trusted */
+  /* تحقق عميق: مش بس إن الحاجة مصفوفة، كمان كل عنصر جواها شكله صح،
+     وفيه سقف لعدد العناصر عشان ملف ضخم أو مش صالح ما يعلّقش التطبيق. */
+  var MAX_ITEMS = 20000;
+  function objOf(x) { return x && typeof x === 'object' && !Array.isArray(x); }
   function validShape(s) {
-    if (!s || typeof s !== 'object' || Array.isArray(s)) return false;
-    if (!s.settings || typeof s.settings !== 'object' || Array.isArray(s.settings)) return false;
+    if (!objOf(s)) return false;
+    if (!objOf(s.settings)) return false;
     var arrs = ['tasks', 'goals', 'habits', 'board', 'notes', 'books', 'expenses'];
     for (var i = 0; i < arrs.length; i++) {
-      if (s[arrs[i]] != null && !Array.isArray(s[arrs[i]])) return false;
+      var a = s[arrs[i]];
+      if (a == null) continue;
+      if (!Array.isArray(a) || a.length > MAX_ITEMS) return false;
+      for (var k = 0; k < a.length; k++) {
+        if (!objOf(a[k])) return false;
+        if (typeof a[k].id !== 'string' || !a[k].id) return false;
+      }
     }
-    var objs = ['mushaf', 'wird', 'tasbeeh', 'qada', 'adhkar', 'prayerLog', 'sunnah'];
+    var objs = ['mushaf', 'wird', 'tasbeeh', 'qada', 'adhkar', 'prayerLog', 'sunnah', 'journal', 'goalSections', 'fast', 'friday'];
     for (var j = 0; j < objs.length; j++) {
-      if (s[objs[j]] != null && (typeof s[objs[j]] !== 'object' || Array.isArray(s[objs[j]]))) return false;
+      if (s[objs[j]] != null && !objOf(s[objs[j]])) return false;
+    }
+    /* الأهداف: النوع لازم يكون من الخمسة، والأرقام أرقام */
+    if (Array.isArray(s.goals)) {
+      var TY = ['daily', 'weekly', 'monthly', 'secondary', 'life', 'side'];
+      for (var g = 0; g < s.goals.length; g++) {
+        var go = s.goals[g];
+        if (go.type != null && TY.indexOf(go.type) < 0) return false;
+        if (go.target != null && (typeof go.target !== 'number' || !isFinite(go.target))) return false;
+        if (go.steps != null && !Array.isArray(go.steps)) return false;
+      }
+    }
+    if (objOf(s.goalSections)) {
+      for (var k2 in s.goalSections) {
+        var sec = s.goalSections[k2];
+        if (!objOf(sec)) return false;
+        var keys = ['log', 'notes', 'plan', 'points'];
+        for (var q = 0; q < keys.length; q++) {
+          if (sec[keys[q]] != null && (!Array.isArray(sec[keys[q]]) || sec[keys[q]].length > MAX_ITEMS)) return false;
+        }
+      }
     }
     return true;
   }
+  /* تنظيف أي HTML جاي من الاستيراد */
+  App.scrubState = function (n) {
+    try {
+      if (Array.isArray(n.notes)) for (var i = 0; i < n.notes.length; i++) if (typeof n.notes[i].html === 'string') n.notes[i].html = App.clean(n.notes[i].html);
+      if (objOf(n.journal)) for (var k in n.journal) {
+        if (n.journal[k] && typeof n.journal[k].html === 'string') n.journal[k].html = App.clean(n.journal[k].html);
+      }
+      if (Array.isArray(n.goals)) for (var g = 0; g < n.goals.length; g++) {
+        if (typeof n.goals[g].title === 'string') n.goals[g].title = App.clean(n.goals[g].title).replace(/<[^>]*>/g, '');
+        if (Array.isArray(n.goals[g].steps)) for (var s2 = 0; s2 < n.goals[g].steps.length; s2++) {
+          if (typeof n.goals[g].steps[s2].text === 'string') n.goals[g].steps[s2].text = App.clean(n.goals[g].steps[s2].text).replace(/<[^>]*>/g, '');
+        }
+      }
+    } catch (e) {}
+    return n;
+  };
 
   function defaults() {
     return {
@@ -1161,6 +1207,18 @@
     mushaf: ['data/quran.js', 'data/pages2.js', 'data/mukhtasar.js', 'data/asbab.js']
   };
   var DATA_LOADING = {};
+  /* منقّي نص المستخدم: أي HTML جاي من الكتابة أو الاستيراد بيعدّي من هنا
+     قبل الحفظ وقبل العرض. بيشيل السكربتات والإطارات وخصائص on* وjavascript: */
+  App.clean = function (html) {
+    var s = String(html == null ? '' : html);
+    s = s.replace(/<\s*(script|style|iframe|object|embed|link|meta|form)\b[\s\S]*?<\s*\/\s*\1\s*>/gi, '');
+    s = s.replace(/<\s*(script|style|iframe|object|embed|link|meta|form)\b[^>]*>/gi, '');
+    s = s.replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+    s = s.replace(/(href|src|action)\s*=\s*("|')\s*javascript:[^"']*\2/gi, '$1="#"');
+    s = s.replace(/(href|src|action)\s*=\s*javascript:[^\s>]*/gi, '$1="#"');
+    s = s.replace(/srcdoc\s*=\s*("[^"]*"|'[^']*')/gi, '');
+    return s;
+  };
   App.ensureData = function (which) {
     var files = DATA_FILES[which] || [];
     var ready = files.every(function (f) { return DATA_LOADED[f]; });
@@ -1179,7 +1237,12 @@
         });
       });
     });
-    DATA_LOADING[which] = chain.then(function (ok) { if (ok) delete DATA_LOADING[which]; return ok; });
+    /* النجاح = كل الملفات اتحمّلت فعلًا، مش آخر واحد بس */
+    DATA_LOADING[which] = chain.then(function () {
+      var allOk = files.every(function (f) { return !!DATA_LOADED[f]; });
+      delete DATA_LOADING[which];
+      return allOk;
+    });
     return DATA_LOADING[which];
   };
   var DATA_LOADED = {};

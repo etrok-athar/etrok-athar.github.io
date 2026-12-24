@@ -1,231 +1,162 @@
-/* Khaled Yousry — كل قسم في «أهدافي» بقى وحدة كاملة: سجل + إضافات + خطة عمل + متابعة تقدم.
-   بيانات كل قسم مستقلة، والملف ده بيسجّل الأحداث تلقائيًا من أفعال الأهداف
-   الموجودة (تقدّم، مرحلة، هدف جديد، حذف، تغيير نوع). */
+/* Khaled Yousry — تبويبات قسم الأهداف: سجل / إضافات / خطة عمل / متابعة التقدم.
+   البيانات من المخطط الموحّد في p47: goalSections[type] =
+     {log:[{id,ts,kind,text}], notes:[{id,ts,text}], plan:[{id,text,done}], points:[{d,p}]}
+   الملف ده عرض وأفعال القسم بس — تسجيل الأحداث نفسه في p47. */
 (function () {
   'use strict';
   var A = App._, S = function () { return A.state(); };
   function T(x) { return A.t(x); }
+  function esc(x) { return A.esc(x == null ? '' : String(x)); }
   function an(n) { return String(n == null ? 0 : n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
   if (!A || !App.screens) return;
 
-  var KEYS = [
-    ['daily', 'أهداف يومية'],
-    ['weekly', 'أهداف أسبوعية'],
-    ['monthly', 'أهداف شهرية'],
-    ['side', 'أهداف ثانوية'],
-    ['life', 'أهداف العمر']
-  ];
-  var open = null, tab = 'log';
+  var TYPES = ['daily', 'weekly', 'monthly', 'secondary', 'life'];
+  var LABEL = { daily: 'أهداف يومية', weekly: 'أهداف أسبوعية', monthly: 'أهداف شهرية', secondary: 'أهداف ثانوية', life: 'أهداف العمر' };
+  var open = null, tab = 'log', drill = null;
 
-  function labelOf(k) {
-    for (var i = 0; i < KEYS.length; i++) if (KEYS[i][0] === k) return KEYS[i][1];
-    return k;
+  function typeOf(g) {
+    var t = g && g.type;
+    if (t === 'side') t = 'secondary';
+    for (var i = 0; i < TYPES.length; i++) if (TYPES[i] === t) return t;
+    return 'secondary';
   }
-  function store() {
-    var s = S();
-    if (!s.goalSections) s.goalSections = {};
-    for (var i = 0; i < KEYS.length; i++) {
-      var k = KEYS[i][0];
-      if (!s.goalSections[k]) s.goalSections[k] = { log: [], notes: [], plan: [], hist: [] };
-      var o = s.goalSections[k];
-      if (!o.log) o.log = [];
-      if (!o.notes) o.notes = [];
-      if (!o.plan) o.plan = [];
-      if (!o.hist) o.hist = [];
-    }
-    return s.goalSections;
-  }
-  function kindOf(g) {
-    var ks = ['daily', 'weekly', 'monthly', 'side', 'life'];
-    for (var i = 0; i < ks.length; i++) if (ks[i] === g.kind) return g.kind;
-    return 'side';
-  }
-  function goalsOf(key) {
+  function sec(type) { return App.goalSectionData(type); }
+  function goalsOf(type) {
     var s = S(), out = [];
-    for (var i = 0; i < (s.goals || []).length; i++) if (kindOf(s.goals[i]) === key) out.push(s.goals[i]);
+    for (var i = 0; i < (s.goals || []).length; i++) {
+      var g = s.goals[i];
+      if (!g.archivedAt && typeOf(g) === type) out.push(g);
+    }
     return out;
   }
-  function pctOf(key) {
-    var gs = goalsOf(key), now = 0, tgt = 0;
-    for (var i = 0; i < gs.length; i++) {
-      now += Math.max(0, +gs[i].now || 0);
-      tgt += Math.max(1, +gs[i].target || 1);
-    }
-    if (!gs.length || !tgt) return 0;
-    return Math.max(0, Math.min(100, Math.round(now / tgt * 100)));
+  function goalById(gid) {
+    var g = S().goals || [];
+    for (var i = 0; i < g.length; i++) if (g[i].id === gid) return g[i];
+    return null;
+  }
+  function dLabel(dstr) {
+    try { return A.dateLabel(new Date(dstr + 'T12:00:00')); } catch (e) { return dstr; }
   }
 
-  /* ---------- سجل + لقطات التقدم ---------- */
-  function stamp() {
-    var d = new Date();
-    return { d: A.today(), ts: d.getTime(), hhmm: (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes() };
-  }
-  function logEvent(key, text, kind) {
-    var st = store(), k = key || 'side';
-    var e = stamp();
-    st[k].log.push({ d: e.d, ts: e.ts, hhmm: e.hhmm, t: text, kind: kind || 'event' });
-    if (st[k].log.length > 300) st[k].log = st[k].log.slice(-300);
-    snap(k);
-    A.save();
-  }
-  function snap(key) {
-    var st = store(), k = key || 'side';
-    var v = pctOf(k), d = A.today();
-    var arr = st[k].hist;
-    if (arr.length && arr[arr.length - 1].d === d) arr[arr.length - 1].v = v;
-    else arr.push({ d: d, v: v });
-    if (arr.length > 180) st[k].hist = arr.slice(-180);
-  }
-
-  /* ---------- ربط الأفعال بالسجل ---------- */
-  var stepBase = App.goalStep;
-  if (stepBase) {
-    App.goalStep = function (i, d) {
-      var g = (S().goals || [])[i];
-      var key = g ? kindOf(g) : 'side';
-      var before = g ? (+g.now || 0) : 0;
-      var out = stepBase.apply(this, arguments);
-      var g2 = (S().goals || [])[i];
-      if (g2 && (+g2.now || 0) !== before) {
-        logEvent(key, T('الهدف') + ' «' + g2.t + '»: ' + an(before) + ' ← ' + an(g2.now || 0) + ' ' + T('من') + ' ' + an(g2.target || 0), 'step');
-      }
-      return out;
-    };
-  }
-  var stepToggleBase = App.goalStepToggle;
-  if (stepToggleBase) {
-    App.goalStepToggle = function (i, k) {
-      var g = (S().goals || [])[i];
-      var key = g ? kindOf(g) : 'side';
-      var st = g && g.steps ? g.steps[k] : null;
-      var out = stepToggleBase.apply(this, arguments);
-      if (g && st) logEvent(key, T('مرحلة') + ' «' + st.t + '»: ' + (st.done ? T('اتقفلت') : T('اتفتحت')) + ' — ' + T('الهدف') + ' «' + g.t + '»', 'plan');
-      return out;
-    };
-  }
-  var saveBase = App.saveGoal;
-  if (saveBase) {
-    App.saveGoal = function () {
-      var n0 = (S().goals || []).length;
-      var out = saveBase.apply(this, arguments);
-      var s = S();
-      if ((s.goals || []).length > n0) {
-        var g = s.goals[s.goals.length - 1];
-        logEvent(kindOf(g), T('هدف جديد') + ': «' + g.t + '» — ' + T('الهدف') + ' ' + an(g.target || 0), 'goal');
-      }
-      return out;
-    };
-  }
-  var delBase = App.goalDeleteYes;
-  if (delBase) {
-    App.goalDeleteYes = function (i) {
-      var g = (S().goals || [])[i];
-      var key = g ? kindOf(g) : 'side';
-      var out = delBase.apply(this, arguments);
-      if (g) logEvent(key, T('حذف هدف') + ': «' + g.t + '»', 'goal');
-      return out;
-    };
-  }
-  var kindBase = App.goalSetKind;
-  if (kindBase) {
-    App.goalSetKind = function (i, k) {
-      var g = (S().goals || [])[i];
-      var from = g ? kindOf(g) : 'side';
-      var out = kindBase.apply(this, arguments);
-      if (g && from !== k) logEvent(k, T('الهدف') + ' «' + g.t + '» ' + T('انتقل لهذا القسم') + ' (' + T(labelOf(from)) + ')', 'goal');
-      return out;
-    };
+  /* ---------- الرسم: المحور الأفقي بترتيب زمني حقيقي ---------- */
+  function chart(points) {
+    var pts = (points || []).slice().sort(function (a, b) { return a.d < b.d ? -1 : (a.d > b.d ? 1 : 0); });
+    if (pts.length < 2) return '<div class="muted" style="font-size:11.5px">' + T('لسه مفيش نقاط كفاية للرسم — أي تقدّم بيسجل نقطة.') + '</div>';
+    var W = 280, H = 64, pad = 6;
+    var t0 = new Date(pts[0].d + 'T12:00:00').getTime();
+    var t1 = new Date(pts[pts.length - 1].d + 'T12:00:00').getTime();
+    var span = Math.max(86400000, t1 - t0);
+    function xOf(d) { return pad + (new Date(d + 'T12:00:00').getTime() - t0) / span * (W - pad * 2); }
+    function yOf(p) { return H - pad - (Math.max(0, Math.min(100, p)) / 100) * (H - pad * 2); }
+    var d = pts.map(function (p, i) { return (i ? 'L' : 'M') + xOf(p.d).toFixed(1) + ' ' + yOf(p.p).toFixed(1); }).join(' ');
+    var last = pts[pts.length - 1];
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '" role="img" aria-label="' + T('رسم التقدم') + '">' +
+      '<line x1="' + pad + '" y1="' + (H - pad) + '" x2="' + (W - pad) + '" y2="' + (H - pad) + '" stroke="var(--line)" stroke-width="1"/>' +
+      '<path d="' + d + '" fill="none" stroke="var(--teal)" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<circle cx="' + xOf(last.d).toFixed(1) + '" cy="' + yOf(last.p).toFixed(1) + '" r="3.2" fill="var(--teal)"/>' +
+      '</svg>' +
+      '<div style="display:flex;justify-content:space-between;margin-top:2px">' +
+      '<span class="muted" style="font-size:10.5px">' + esc(dLabel(pts[0].d)) + '</span>' +
+      '<span class="muted" style="font-size:10.5px">' + esc(dLabel(last.d)) + '</span></div>';
   }
 
-  /* ---------- شاشة القسم ---------- */
   function chip(label, on, act, arg) {
     return '<button class="chip' + (on ? ' on' : '') + '" data-act="' + act + '" data-arg="' + A.esc(JSON.stringify(arg)) + '">' + label + '</button>';
   }
-  function spark(hist) {
-    var pts = (hist || []).slice(-14);
-    if (pts.length < 2) return '<div class="muted" style="font-size:11.5px">' + T('لسه مفيش نقاط كفاية للرسم — أي تقدّم بيسجل نقطة.') + '</div>';
-    var W = 260, H = 60, pad = 4;
-    var vals = pts.map(function (p) { return +p.v || 0; });
-    var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
-    var span = Math.max(1, max - min);
-    var stepX = (W - pad * 2) / (pts.length - 1);
-    var d = vals.map(function (v, i) {
-      var x = pad + i * stepX, y = H - pad - ((v - min) / span) * (H - pad * 2);
-      return (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
-    }).join(' ');
-    return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '" role="img" aria-label="' + T('رسم التقدم') + '">' +
-      '<path d="' + d + '" fill="none" stroke="var(--teal)" stroke-width="2.4" stroke-linecap="round"/></svg>' +
-      '<div class="muted" style="font-size:11px">' + T('آخر') + ' ' + an(pts.length) + ' ' + T('نقطة') + '</div>';
-  }
-  function rateOf(hist) {
-    var h = hist || [];
-    if (h.length < 2) return null;
-    var last = h[h.length - 1];
-    var target = last.d;
-    var d7 = A.ymd(A.addDays(new Date(target + 'T12:00:00'), -7));
-    var base = h[0];
-    for (var i = h.length - 1; i >= 0; i--) { if (h[i].d <= d7) { base = h[i]; break; } }
-    if (base.d === last.d) return null;
-    return { delta: (+last.v || 0) - (+base.v || 0), from: base.d, to: last.d };
+
+  /* ---------- هدف مفرد (حفر من التقدم) ---------- */
+  function goalDetail(g) {
+    var p = App.goalPct(g);
+    var h = '<div class="card">' +
+      '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">' +
+      '<button class="round-btn" data-act="goalDrillClose" data-arg="[]" aria-label="' + T('رجوع') + '">' + A.IC.back + '</button>' +
+      '<div style="flex:1"><div class="muted" style="font-size:11px;font-weight:800">' + T('هدف داخل القسم') + '</div>' +
+      '<div style="font-size:15.5px;font-weight:800">' + esc(g.title) + '</div></div></div>' +
+      '<div class="bar"><i style="width:' + p + '%"></i></div>' +
+      '<div style="display:flex;justify-content:space-between;margin-top:6px">' +
+      '<span class="muted" style="font-size:12px">' + an(g.done || 0) + ' ' + T('من') + ' ' + an(g.target || 0) + (g.unit ? ' ' + esc(g.unit) : '') + '</span>' +
+      '<span dir="ltr" style="font-size:12.5px;font-weight:800;color:var(--teal)">' + an(p) + '٪</span></div>' +
+      '<div style="display:flex;gap:8px;margin-top:12px">' +
+      '<button class="btn-line" style="flex:1;padding:9px" data-act="goalStep" data-arg="' + A.esc(JSON.stringify([g.id, -1])) + '">−</button>' +
+      '<button class="btn-teal" style="flex:1;padding:9px" data-act="goalStep" data-arg="' + A.esc(JSON.stringify([g.id, 1])) + '">+</button>' +
+      '<button class="btn-line" style="padding:9px 12px" data-act="goalEdit" data-arg="' + A.esc(JSON.stringify([g.id])) + '">' + T('تعديل') + '</button>' +
+      '</div>' +
+      (g.steps.length ? '<div style="margin-top:10px">' + g.steps.map(function (x) {
+        return '<div class="task" style="padding:6px 0;align-items:center">' +
+          '<div class="txt" style="font-size:13px' + (x.done ? ';text-decoration:line-through;color:var(--muted2)' : '') + '">' + esc(x.text) + '</div>' +
+          '<button class="cb small' + (x.done ? ' on' : '') + '" data-act="goalStepToggle" data-arg="' + A.esc(JSON.stringify([g.id, x.id])) + '">' + A.IC.check + '</button></div>';
+      }).join('') + '</div>' : '') +
+      '</div>';
+    return h;
   }
 
-  function renderSection() {
+  function render() {
     var el = document.getElementById('s-goals');
     if (!el) return;
-    var st = store()[open];
-    var pct = pctOf(open);
-    var gs = goalsOf(open);
-    var hist = st.hist;
-    var r = rateOf(hist);
+    var type = open;
+    var data = sec(type);
+    var gs = goalsOf(type);
+    var pct = App.sectionPct(type);
+    var r = App.goalRate7(type);
 
     var h = '<div class="hdr"><div><div class="sub">' + an(gs.length) + ' ' + T('هدف') + ' · ' + an(pct) + '٪</div>' +
-      '<h1>' + T(labelOf(open)) + '</h1></div>' +
+      '<h1>' + T(LABEL[type]) + '</h1></div>' +
       '<button class="round-btn" data-act="goalSectionClose" data-arg="[]" aria-label="' + T('رجوع') + '">' + A.IC.back + '</button></div>';
 
-    /* التبويبات */
+    if (drill) {
+      var dg = goalById(drill);
+      if (dg) { el.innerHTML = h + goalDetail(dg) + '<div style="height:14px"></div>'; hideFab(); return; }
+      drill = null;
+    }
+
     var tabs = [['log', 'السجل'], ['notes', 'إضافات'], ['plan', 'خطة عمل'], ['progress', 'متابعة التقدم']];
     h += '<div class="chips" style="padding:0 18px 10px">' + tabs.map(function (t) {
       return chip(T(t[1]), tab === t[0], 'goalSectionTab', [t[0]]);
     }).join('') + '</div>';
 
     if (tab === 'log') {
-      h += '<div class="card"><div class="card-h"><h3>' + T('سجل القسم') + '</h3><span class="muted" style="font-size:12px">' + an(st.log.length) + '</span></div>';
-      if (!st.log.length) {
+      var rows = data.log.slice().sort(function (a, b) { return b.ts - a.ts; }).slice(0, 80);
+      h += '<div class="card"><div class="card-h"><h3>' + T('سجل القسم') + '</h3><span class="muted" style="font-size:12px">' + an(data.log.length) + '</span></div>';
+      if (!rows.length) {
         h += '<div class="muted" style="font-size:13px;line-height:1.9">' + T('مفيش أحداث بعد. أي تقدّم أو مرحلة أو هدف جديد بيتسجل هنا بتاريخه.') + '</div>';
       } else {
-        var rows = st.log.slice().reverse().slice(0, 60);
         h += rows.map(function (e) {
-          return '<div class="srow" style="align-items:flex-start"><span style="flex:1;font-size:13px;line-height:1.8">' + A.esc(e.t) + '</span>' +
-            '<span class="muted" style="font-size:11px;white-space:nowrap">' + an(e.d.slice(8)) + '/' + an(e.d.slice(5, 7)) + (e.hhmm ? ' · ' + an(e.hhmm) : '') + '</span></div>';
+          var d = new Date(+e.ts || Date.now());
+          var hh = (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes();
+          return '<div class="srow" style="align-items:flex-start"><span style="flex:1;font-size:13px;line-height:1.8">' + esc(e.text) + '</span>' +
+            '<span class="muted" style="font-size:11px;white-space:nowrap">' + an(A.ymd(d).slice(8)) + '/' + an(A.ymd(d).slice(5, 7)) + ' · ' + an(hh) + '</span></div>';
         }).join('');
       }
       h += '</div>';
     }
 
     if (tab === 'notes') {
-      h += '<div class="card"><div class="card-h"><h3>' + T('إضافات القسم') + '</h3><span class="muted" style="font-size:12px">' + an(st.notes.length) + '</span></div>' +
-        (st.notes.length ? st.notes.slice().reverse().map(function (n, ri) {
-          var idx = st.notes.length - 1 - ri;
+      var notes = data.notes.slice().sort(function (a, b) { return b.ts - a.ts; });
+      h += '<div class="card"><div class="card-h"><h3>' + T('إضافات القسم') + '</h3><span class="muted" style="font-size:12px">' + an(notes.length) + '</span></div>' +
+        (notes.length ? notes.map(function (n) {
+          var d = new Date(+n.ts || Date.now());
+          var isLink = /^https?:\/\//i.test(n.text || '');
           return '<div style="padding:9px 0;border-bottom:1px solid var(--line)">' +
-            '<div style="font-size:13.5px;font-weight:700;line-height:1.7">' + A.esc(n.t) + '</div>' +
-            (n.link ? '<div class="muted" style="font-size:12px;word-break:break-all">' + A.esc(n.link) + '</div>' : '') +
+            (isLink
+              ? '<a href="' + esc(n.text) + '" target="_blank" rel="noopener" style="font-size:13px;word-break:break-all;color:var(--teal)">' + esc(n.text) + '</a>'
+              : '<div style="font-size:13.5px;font-weight:700;line-height:1.7">' + esc(n.text) + '</div>') +
             '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">' +
-            '<span class="muted" style="font-size:11px">' + an(n.d) + '</span>' +
-            '<button class="btn-line mini" data-act="goalSectionNoteDel" data-arg="' + A.esc(JSON.stringify([idx])) + '">' + T('حذف') + '</button></div></div>';
+            '<span class="muted" style="font-size:11px">' + esc(dLabel(A.ymd(d))) + '</span>' +
+            '<button class="btn-line mini" data-act="goalSectionNoteDel" data-arg="' + A.esc(JSON.stringify([n.id])) + '">' + T('حذف') + '</button></div></div>';
         }).join('') : '<div class="muted" style="font-size:13px;line-height:1.9">' + T('مفيش ملاحظات أو ملحقات في القسم ده.') + '</div>') +
         '<input id="gsNote" type="text" placeholder="' + T('ملاحظة أو رابط ملحق…') + '" style="margin-top:10px">' +
         '<button class="go" style="margin-top:8px" data-act="goalSectionNoteAdd" data-arg="[]">' + T('إضافة') + '</button></div>';
     }
 
     if (tab === 'plan') {
-      var doneN = st.plan.filter(function (x) { return x.done; }).length;
+      var doneN = data.plan.filter(function (x) { return x.done; }).length;
       h += '<div class="card"><div class="card-h"><h3>' + T('خطة عمل القسم') + '</h3>' +
-        '<span class="muted" style="font-size:12px">' + an(doneN) + ' / ' + an(st.plan.length) + '</span></div>';
-      h += st.plan.length ? st.plan.map(function (p, i) {
+        '<span class="muted" style="font-size:12px">' + an(doneN) + ' / ' + an(data.plan.length) + '</span></div>';
+      h += data.plan.length ? data.plan.map(function (p) {
         return '<div class="task" style="padding:7px 0;align-items:center">' +
-          '<div class="txt" style="font-size:13.5px' + (p.done ? ';text-decoration:line-through;color:var(--muted2)' : '') + '">' + A.esc(p.t) + '</div>' +
-          '<button class="cb small' + (p.done ? ' on' : '') + '" data-act="goalSectionPlanToggle" data-arg="' + A.esc(JSON.stringify([i])) + '">' + A.IC.check + '</button>' +
-          '<button class="task-more" data-act="goalSectionPlanDel" data-arg="' + A.esc(JSON.stringify([i])) + '">×</button></div>';
+          '<div class="txt" style="font-size:13.5px' + (p.done ? ';text-decoration:line-through;color:var(--muted2)' : '') + '">' + esc(p.text) + '</div>' +
+          '<button class="cb small' + (p.done ? ' on' : '') + '" data-act="goalSectionPlanToggle" data-arg="' + A.esc(JSON.stringify([p.id])) + '">' + A.IC.check + '</button>' +
+          '<button class="task-more" data-act="goalSectionPlanDel" data-arg="' + A.esc(JSON.stringify([p.id])) + '">×</button></div>';
       }).join('') : '<div class="muted" style="font-size:13px;line-height:1.9">' + T('لسه مفيش خطة للقسم ده. اكتب أول خطوة.') + '</div>';
       h += '<input id="gsPlan" type="text" placeholder="' + T('خطوة في خطة القسم…') + '" style="margin-top:10px">' +
         '<button class="go" style="margin-top:8px" data-act="goalSectionPlanAdd" data-arg="[]">' + T('إضافة خطوة') + '</button></div>';
@@ -233,80 +164,110 @@
 
     if (tab === 'progress') {
       h += '<div class="card"><div class="card-h"><h3>' + T('تقدّم القسم') + '</h3>' +
-        '<span style="font-size:15px;font-weight:800;color:var(--teal)">' + an(pct) + '٪</span></div>' +
+        '<span dir="ltr" style="font-size:15px;font-weight:800;color:var(--teal)">' + an(pct) + '٪</span></div>' +
         '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
         '<div style="display:flex;gap:10px;margin-top:12px">' +
-          '<div style="flex:1;background:var(--teal-tint);border-radius:14px;padding:10px">' +
-            '<div class="muted" style="font-size:11px">' + T('معدل آخر ٧ أيام') + '</div>' +
-            '<div dir="ltr" style="font-size:15px;font-weight:800;text-align:right">' + (r ? (r.delta >= 0 ? '+' : '−') + an(Math.abs(Math.round(r.delta))) + '٪' : '—') + '</div></div>' +
-          '<div style="flex:1;background:var(--gold-tint);border-radius:14px;padding:10px">' +
-            '<div class="muted" style="font-size:11px">' + T('أهداف القسم') + '</div>' +
-            '<div style="font-size:15px;font-weight:800">' + an(gs.length) + '</div></div>' +
+        '<div style="flex:1;background:var(--teal-tint);border-radius:14px;padding:10px">' +
+        '<div class="muted" style="font-size:11px">' + T('معدل آخر ٧ أيام') + '</div>' +
+        '<div style="font-size:15px;font-weight:800">' + (r ? an(Math.abs(Math.round(r.total))) + '٪' : '—') + '</div>' +
+        (r ? '<div class="muted" style="font-size:10px">' + (r.total >= 0 ? T('زيادة') : T('نقصان')) + ' · ' + T('يوميًا') + ' ' + an(Math.abs(Math.round(r.perDay * 10) / 10)) + '٪</div>' : '') +
         '</div>' +
-        '<div style="margin-top:14px">' + spark(hist) + '</div>' +
+        '<div style="flex:1;background:var(--gold-tint);border-radius:14px;padding:10px">' +
+        '<div class="muted" style="font-size:11px">' + T('أهداف القسم') + '</div>' +
+        '<div style="font-size:15px;font-weight:800">' + an(gs.length) + '</div></div></div>' +
+        '<div style="margin-top:14px">' + chart(data.points) + '</div>' +
         '<button class="btn-line" style="width:100%;margin-top:10px" data-act="goalSectionSnap" data-arg="[]">' + T('سجّل نقطة النهارده') + '</button></div>';
 
-      /* تفصيل الأهداف */
-      h += '<div class="card"><div class="card-h"><h3>' + T('أهداف القسم') + '</h3></div>' +
+      h += '<div class="card"><div class="card-h"><h3>' + T('أهداف القسم') + '</h3><span class="muted" style="font-size:11.5px">' + T('اضغط على هدف لتفاصيله') + '</span></div>' +
         (gs.length ? gs.map(function (g) {
-          var p = Math.max(0, Math.min(100, Math.round((+g.now || 0) / Math.max(1, +g.target || 1) * 100)));
-          return '<div class="srow"><span style="flex:1;font-size:13px">' + A.esc(g.t) + '</span>' +
-            '<span class="muted" style="font-size:12px">' + an(g.now || 0) + ' ' + T('من') + ' ' + an(g.target || 0) + ' · ' + an(p) + '٪</span></div>';
+          var p = App.goalPct(g);
+          return '<div class="srow" data-act="goalDrill" data-arg="' + A.esc(JSON.stringify([g.id])) + '" style="cursor:pointer">' +
+            '<span style="flex:1;font-size:13px">' + esc(g.title) + '</span>' +
+            '<span class="muted" style="font-size:12px">' + an(g.done || 0) + ' ' + T('من') + ' ' + an(g.target || 0) + ' · ' + an(p) + '٪</span>' +
+            '<span style="color:var(--muted2);margin-right:6px">‹</span></div>';
         }).join('') : '<div class="muted" style="font-size:13px">' + T('مفيش أهداف في القسم ده.') + '</div>') + '</div>';
     }
 
     el.innerHTML = h + '<div style="height:14px"></div>';
-    var fab = document.getElementById('fab');
-    if (fab) fab.style.display = 'none';
+    hideFab();
+  }
+  function hideFab() {
+    var f = document.getElementById('fab');
+    if (f) f.style.display = 'none';
   }
 
   var baseGoals = App.screens.goals;
   App.screens.goals = function () {
-    if (open) { renderSection(); return; }
+    if (open) { render(); return; }
     if (baseGoals) return baseGoals.apply(this, arguments);
   };
 
-  App.goalSectionOpen = function (k) { open = k; tab = 'log'; store(); A.render(); };
+  App.goalSectionOpen = function (k) {
+    open = TYPES.indexOf(k) >= 0 ? k : 'secondary';
+    tab = 'log'; drill = null;
+    A.render();
+  };
   App.goalSectionClose = function () {
-    open = null;
-    /* الزرار العايم بيظهر تاني في قايمة الأهداف بس، مش فوق محتوى القسم */
+    open = null; drill = null;
     var f = document.getElementById('fab');
     if (f) f.style.display = 'flex';
     A.render();
   };
-  App.goalSectionTab = function (t) { tab = t; A.render(); };
-  App.goalSectionSnap = function () { snap(open); A.save(); A.toast(T('اتسجلت نقطة')); A.render(); };
+  App.goalSectionTab = function (t) { tab = t; drill = null; A.render(); };
+  App.goalDrill = function (gid) { drill = gid; A.render(); };
+  App.goalDrillClose = function () { drill = null; A.render(); };
+  App.goalSectionSnap = function () {
+    App.goalSectionData(open);
+    var s = S();
+    var d = A.today(), p = App.sectionPct(open);
+    var pts = App.goalSectionData(open).points;
+    var found = false;
+    for (var i = 0; i < pts.length; i++) if (pts[i].d === d) { pts[i].p = p; found = true; }
+    if (!found) { pts.push({ d: d, p: p }); pts.sort(function (a, b) { return a.d < b.d ? -1 : (a.d > b.d ? 1 : 0); }); }
+    A.save(); A.toast(T('اتسجلت نقطة')); A.render();
+  };
 
   App.goalSectionNoteAdd = function () {
     var el = document.getElementById('gsNote');
     var v = (el && el.value || '').trim();
     if (!v) { A.toast(T('اكتب الملاحظة')); return; }
-    var isLink = /^https?:\/\//i.test(v);
-    store()[open].notes.push({ t: isLink ? T('ملحق') : v, link: isLink ? v : '', d: A.today() });
-    logEvent(open, T('إضافة في القسم') + ': ' + v.slice(0, 60), 'note');
+    App.goalSectionData(open).notes.push({ id: A.id(), ts: Date.now(), text: v });
+    App.goalLog(open, 'note', T('إضافة في القسم') + ': ' + v.slice(0, 60));
     A.save(); A.render();
   };
-  App.goalSectionNoteDel = function (i) {
-    store()[open].notes.splice(i, 1);
+  App.goalSectionNoteDel = function (nid) {
+    var sec = App.goalSectionData(open);
+    for (var i = 0; i < sec.notes.length; i++) if (sec.notes[i].id === nid) { sec.notes.splice(i, 1); break; }
     A.save(); A.render();
   };
   App.goalSectionPlanAdd = function () {
     var el = document.getElementById('gsPlan');
     var v = (el && el.value || '').trim();
     if (!v) { A.toast(T('اكتب الخطوة')); return; }
-    store()[open].plan.push({ t: v, done: false });
-    logEvent(open, T('خطوة جديدة في الخطة') + ': ' + v.slice(0, 60), 'plan');
+    App.goalSectionData(open).plan.push({ id: A.id(), text: v, done: false });
+    App.goalLog(open, 'step-add', T('خطوة جديدة في الخطة') + ': ' + v.slice(0, 60));
     A.save(); A.render();
   };
-  App.goalSectionPlanToggle = function (i) {
-    var p = store()[open].plan[i];
-    if (!p) return;
-    p.done = !p.done;
-    logEvent(open, T('خطوة الخطة') + ' «' + p.t + '»: ' + (p.done ? T('اتقفلت') : T('اتفتحت')), 'plan');
+  App.goalSectionPlanToggle = function (pid) {
+    var sec = App.goalSectionData(open);
+    for (var i = 0; i < sec.plan.length; i++) {
+      if (sec.plan[i].id === pid) {
+        sec.plan[i].done = !sec.plan[i].done;
+        App.goalLog(open, sec.plan[i].done ? 'stage-done' : 'stage-open', T('خطوة الخطة') + ' «' + sec.plan[i].text + '»: ' + (sec.plan[i].done ? T('اتقفلت') : T('اتفتحت')));
+        break;
+      }
+    }
     A.save(); A.render();
   };
-  App.goalSectionPlanDel = function (i) {
-    store()[open].plan.splice(i, 1);
+  App.goalSectionPlanDel = function (pid) {
+    var sec = App.goalSectionData(open);
+    for (var i = 0; i < sec.plan.length; i++) {
+      if (sec.plan[i].id === pid) {
+        App.goalLog(open, 'step-del', T('خطوة اتحذفت من الخطة') + ': «' + sec.plan[i].text + '»');
+        sec.plan.splice(i, 1);
+        break;
+      }
+    }
     A.save(); A.render();
   };
 })();

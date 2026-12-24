@@ -215,6 +215,7 @@
     var n = null;
     try { n = JSON.parse(o.t); } catch (e) { n = null; }
     if (!n || !A.validState(n)) { A.toast('الحالة السابقة مش صالحة'); return; }
+    try { A.scrubState(n); } catch (e) {}
     try { A.setState(n); A.save(); } catch (e) {}
     try { localStorage.removeItem(UNDO_KEY); } catch (e) {}
     A.closeSheet();
@@ -242,6 +243,7 @@
     if (v > BACKUP_VERSION) {
       A.toast('النسخة دي من إصدار أحدث من الموقع — حدّث الصفحة الأول'); return;
     }
+    try { A.scrubState(n); } catch (e) {}
     var rows = counts(n).filter(function (x) { return x[1]; })
       .map(function (x) { return '<span class="pill p-low" style="margin:0 4px 4px 0">' + A.arNum(x[1]) + ' ' + A.t(x[0]) + '</span>'; }).join('');
     pending = JSON.stringify(n);

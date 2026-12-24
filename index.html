@@ -56,12 +56,12 @@
 </div>
 <div class="toast" id="toast"></div>
 
+<!-- ترتيب التحميل مقصود: بيانات المحتوى الأول، بعدها app.js (يعرّف App._)،
+     وبعده ملفات الشاشات بالترتيب اللي بتعتمد فيه على بعضها. مفيش async هنا
+     لأن الترتيب هو اللي بيحمي الاعتماد بين الملفات. الملفات الثقيلة
+     (quran / pages2 / mukhtasar / asbab) مش هنا خالص: بتتحمّل عند فتح المصحف. -->
 <script src="data/prayer.js"></script>
 <script src="data/adhkar.js"></script>
-<script src="data/quran.js"></script>
-<script src="data/mukhtasar.js"></script>
-<script src="data/asbab.js"></script>
-<script src="data/pages2.js"></script>
 <script src="data/audio_sizes.js"></script>
 <script src="data/ayah-times.js"></script>
 <script src="data/duas.js"></script>
@@ -118,6 +118,7 @@
 <script src="p29-share.js"></script>
 <script src="p30-asma.js"></script>
 <script src="p31-pwa.js"></script>
+<script src="p32-scene.js"></script>
 <script>
 /* مش بنعمل reload تحت إيد المستخدم: لو بيكتب أو شيت مفتوح، بنعرض زرار تحديث */
 function __atrBusy() {
@@ -155,6 +156,14 @@ if ('serviceWorker' in navigator) {
         location.reload();
       });
       try { reg.update(); } catch (e) {}
+      /* فحص تحديث دوري: النسخة الجديدة توصل من غير ما المستخدم يقفل التطبيق،
+         وكل ما يرجع للتبويب بنسأل تاني */
+      try {
+        setInterval(function () { try { reg.update(); } catch (e) {} }, 30 * 60 * 1000);
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) { try { reg.update(); } catch (e) {} }
+        });
+      } catch (e) {}
     }).catch(function (e) { console.warn('SW', e); });
   });
 }

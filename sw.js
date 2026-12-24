@@ -1,4 +1,4 @@
-const CACHE = 'atr-athar-v75';
+const CACHE = 'atr-athar-v76';
 const SHELL = [
   "./",
   "./app.js",
@@ -84,6 +84,7 @@ const SHELL = [
   "./p29-share.js",
   "./p30-asma.js",
   "./p31-pwa.js",
+  "./p32-scene.js",
   "./data/ayah-times.js",
   "./audio/adhan5.mp3",   /* الافتراضي — الباقي بيتكاش عند أول تشغيل */
   "./p5-mushaf.js",
@@ -116,6 +117,17 @@ async function fontFor(p) {
   } catch (e) {
     return Response.error();
   }
+}
+
+/* سقف صور الكاش: الأقدم بيتشال الأول */
+const IMG_CAP = 120;
+async function trimImages(cache) {
+  try {
+    const keys = await cache.keys();
+    const imgs = keys.filter(function (r) { return /\.(png|jpe?g|webp|gif|svg|avif)$/i.test(new URL(r.url).pathname); });
+    if (imgs.length <= IMG_CAP) return;
+    for (let i = 0; i < imgs.length - IMG_CAP; i++) await cache.delete(imgs[i]);
+  } catch (e) {}
 }
 
 async function cacheFirst(req) {
@@ -180,6 +192,24 @@ self.addEventListener('fetch', function (event) {
         return hit;
       }
       try { return await fetch(req); } catch (e) { return (await cache.match('./')) || Response.error(); }
+    })());
+    return;
+  }
+
+  /* الصور: تتقدّم من الكاش فورًا وتتحدّث في الخلفية، وبعدد محدود — الصور
+     اللي بتتغير (كروت/خلفيات) ما تفضلش قديمة للأبد، والكاش ما يكبرش بلا سقف. */
+  const isImg = /\.(png|jpe?g|webp|gif|svg|avif)$/i.test(url.pathname);
+  if (isImg) {
+    event.respondWith((async function () {
+      const cache = await caches.open(CACHE);
+      const hit = await cache.match(req, { ignoreSearch: true });
+      const net = fetch(req).then(function (r) {
+        if (r && r.ok) { cache.put(req, r.clone()).then(function () { trimImages(cache); }).catch(function () {}); }
+        return r;
+      }).catch(function () { return null; });
+      if (hit) { event.waitUntil(net); return hit; }
+      const r = await net;
+      return r || Response.error();
     })());
     return;
   }

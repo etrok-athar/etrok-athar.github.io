@@ -3956,11 +3956,13 @@
         '<button class="go ghost" data-act="mushafPlay" data-arg="' + App._.esc(JSON.stringify([s,a,'surah'])) + '">من هذه الآية إلى نهاية السورة</button>' +
         '<button class="go ghost" data-act="mushafPlay" data-arg="' + App._.esc(JSON.stringify([s,a,'quran'])) + '">من هذه الآية إلى نهاية المصحف</button>' +
       '</div>' +
-      '<details class="ams"><summary>القارئ</summary><div id="recOpts" style="padding-bottom:6px">' +
-        RECITERS.map(function (r, i) {
-          return '<button class="opt wide' + (i === rec ? ' on' : '') + '" data-r="' + i + '" data-act="pickReciter" data-arg="[&quot;@el&quot;]">' + r.name + '</button>';
-        }).join('') +
-      '</details>' +
+      /* صف القارئ: كان <details> بعلامة «+» (شكل قسم تفسير) وما كانش بيفتح
+         أصلًا لأن خلفية الشيت كانت بتمنع السلوك الافتراضي. بقى صف بسهم
+         بيفتح قائمة القراء، والاختيار بيتحفظ ويرجع لشيت الآية متعلّم عليه */
+      '<div class="rowlink recrow" data-act="ayahRecSheet" data-arg="' + App._.esc(JSON.stringify([s, a])) + '">' +
+        '<span>القارئ</span><span class="val">' + A.esc(recName(rec)) + '</span>' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>' +
+      '</div>' +
       /* التفسير الموسّع (ابن كثير · الوسيط · السعدي) من Quran.com،
          والمختصر في التفسير لسه موجود كخيار رابع جوه نفس الشيت */
       tafsirBlock(s, a) +
@@ -3981,6 +3983,24 @@
       }, 40);
     }
   }
+
+  /* اسم القارئ الحالي، وقائمة اختياره من شيت الآية: صف بسهم بيفتح شيت
+     بالقراء، والاختيار بيتحفظ في الإعدادات ويرجع لشيت الآية متعلّم عليه */
+  function recName(i) { var r = RECITERS[i | 0]; return r ? r.name : RECITERS[0].name; }
+  App.ayahRecSheet = function (s, a) {
+    var rec = S().settings.reciter || 0;
+    A.openSheet('<h3>القارئ</h3>' +
+      '<div class="muted" style="font-size:13px;margin:-4px 0 10px">القارئ اللي بيقرأ الآية والتلاوة، والاختيار بيتحفظ</div>' +
+      RECITERS.map(function (r, i) {
+        return '<button class="opt wide' + (i === rec ? ' on' : '') + '" data-act="ayahPickReciter" data-arg="' +
+          App._.esc(JSON.stringify([i, +s, +a])) + '">' + A.esc(r.name) + '</button>';
+      }).join(''));
+  };
+  App.ayahPickReciter = function (i, s, a) {
+    S().settings.reciter = +i; A.save();
+    A.toast('القارئ: ' + recName(i));
+    App.ayahSheet(((+s) + 1) + ':' + ((+a) + 1));
+  };
 
   var pickedReciter = null;
   App.pickReciter = function (btn) {

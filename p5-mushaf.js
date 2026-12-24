@@ -2873,7 +2873,9 @@
 
   /* the neighbours and the prefetch chain wait for the turn animation to end:
      building them under the animation was stealing frames from it */
+  var lastTurnAt = 0;
   function afterTurn(anim) {
+    lastTurnAt = Date.now();
     var done = function () { if (view === 'page') { buildNeighbours(); schedulePrefetch(); } };
     if (anim && anim.finished && anim.finished.then) { anim.finished.then(done, done); }
     else setTimeout(done, 220);
@@ -3287,6 +3289,9 @@
 
     wrap.addEventListener('touchstart', function (e) {
       if (e.touches.length !== 1) return;
+      /* التقليب السريع كان بيلف صفحتين لضغطة واحدة: بنمنع بدء تقليب جديد
+         قبل ما التقليب اللي قبله يستقر */
+      if (Date.now() - lastTurnAt < 180) return;
       var t = e.touches[0];
 
       if (dragRaf) {

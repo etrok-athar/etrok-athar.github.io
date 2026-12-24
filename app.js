@@ -1013,6 +1013,16 @@
     };
     return m[kind] || m.unknown;
   }
+  /* التشخيص مابيسجّلش محتوى المستخدم: أرقام ومعرّفات تقنية بس، وأي نص
+     أطول من ١٤٠ حرف أو فيه سطور بيتقص — عشان الملاحظات والتسجيلات
+     ما تتسربش لسجل الأخطاء */
+  App.diag = function (kind, msg) {
+    try {
+      var m = String(msg == null ? '' : msg).replace(/\s+/g, ' ').trim().slice(0, 140);
+      if (window.Android && window.Android.diagNote) window.Android.diagNote(String(kind || 'app'), m);
+      return m;
+    } catch (e) { return ''; }
+  };
   App.errText = errText;
   App.errToast = function (kind) { toast(errText(kind)); };
 

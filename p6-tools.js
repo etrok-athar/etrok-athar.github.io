@@ -338,9 +338,9 @@
       '<div class="card"><div class="card-h"><h3>مراجعة الكلمات</h3>' +
         '<span class="pill p-low">' + A.arNum(knownCount) + ' كلمة محفوظة</span></div>' +
         rev +
-        '<div class="hint">علّم الكلمات التي حفظتها لتتتبّع تقدّمك في القائمة.</div></div>' +
-      '<div class="card"><div class="srow"><span>نقاطك في الاختبارات</span><b style="color:var(--teal)">' + A.arNum(e.score) + '</b></div>' +
-        '<div class="srow"><span>كلمة الغد</span><b style="direction:ltr;font-size:14px">' + WORDS[(i + 1) % WORDS.length][0] + '</b></div></div>' +
+        '<div class="hint">' + A.t("علّم الكلمات التي حفظتها لتتتبّع تقدّمك في القائمة.") + '</div></div>' +
+      '<div class="card"><div class="srow"><span>' + A.t("نقاطك في الاختبارات") + '</span><b style="color:var(--teal)">' + A.arNum(e.score) + '</b></div>' +
+        '<div class="srow"><span>' + A.t("كلمة الغد") + '</span><b style="direction:ltr;font-size:14px">' + WORDS[(i + 1) % WORDS.length][0] + '</b></div></div>' +
       '<div style="height:14px"></div>';
   };
 

@@ -112,7 +112,7 @@
       '<div class="srow"><span>الموقع</span><b style="font-size:12.5px;color:var(--teal);max-width:60%;text-align:left;line-height:1.5">' + locLine + '</b></div>' +
       '<button class="btn-teal" style="width:100%;margin-top:8px" onclick="App.useGps()">' + (st.locating ? 'جارٍ التحديد…' : 'حدّد موقعي الآن') + '</button>' +
       (st.gps ? '<button class="btn-line" style="width:100%;margin-top:8px" onclick="App.useCity()">استخدم مدينتي المختارة</button>' : '') +
-      '<div class="hint">لو تعذّر تحديد الموقع تفضل المواقيت محسوبة من المدينة المختارة تحت.</div>';
+      '<div class="hint">' + A.t("لو تعذّر تحديد الموقع تفضل المواقيت محسوبة من المدينة المختارة تحت.") + '</div>';
 
     document.getElementById('s-more').innerHTML =
       '<div class="hdr"><div><div class="sub">' + A.t('جميع أقسام التطبيق') + ' · ' + A.t('الإصدار') + ' ' + A.arNum(VERSION) + '</div><h1>' + A.t('الإعدادات') + '</h1></div>' +
@@ -141,7 +141,7 @@
         '<div class="hint" style="margin-top:0">' + A.t('الترجمة للواجهة كلها. القرآن بيفضل عربي دايمًا، وكذلك نصوص الأذكار والأدعية الشرعية.') + '</div>' +
         '<div class="srow" style="border:0;padding-bottom:6px;margin-top:10px"><span>وضع الشاشة</span></div>' +
         seg([['auto', 'حسب النظام'], ['light', 'فاتح'], ['dark', 'داكن']], st.theme || 'auto', 'App.setTheme') +
-        '<div class="hint">«حسب النظام» يتبع التطبيق مظهر النظام تلقائيًا.</div>' +
+        '<div class="hint">' + A.t("«حسب النظام» يتبع التطبيق مظهر النظام تلقائيًا.") + '</div>' +
         '<div class="srow palette-heading"><span>ألوان الواجهة</span></div>' + paletteChoices() +
         ((window.App && window.App.canVibrate && window.App.canVibrate())
           ? '<div class="srow" style="margin-top:6px"><span>اهتزاز عند التسبيح</span>' + sw(st.vibrate !== false, 'App.toggleVibrate()') + '</div>'
@@ -180,7 +180,7 @@
       '<div class="grp">الأذان والتنبيهات</div>' +
       '<div class="card">' +
         '<div class="srow"><span>الأذان مفعّل</span>' + sw(!!st.adhanOn, 'App.toggleAdhan()') + '</div>' +
-        '<div class="hint">يوقف هذا المفتاح الأذان لجميع الصلوات. يمكنك إيقافه لصلاة معيّنة من الخيارات أدناه.</div>' +
+        '<div class="hint">' + A.t('يوقف هذا المفتاح الأذان لجميع الصلوات. يمكنك إيقافه لصلاة معيّنة من الخيارات أدناه.') + '</div>' +
         '<div style="font-size:13px;font-weight:800;margin:12px 0 0">الصلوات التي يُفعّل لها الأذان؟</div>' +
         perPrayer +
         '<div style="font-size:13px;font-weight:800;margin:12px 0 6px">صوت الأذان</div>' +
@@ -198,11 +198,11 @@
       '<div class="grp">المصحف والتلاوة</div>' +
       '<div class="card">' +
         '<div class="rowlink" onclick="App.mushafSettings()"><span>إعدادات المصحف</span><span class="val">حجم الخط · القارئ · المرجعيات</span></div>' +
-        '<div class="hint">إعدادات القراءة نفسها موجودة جوّه المصحف كمان، من الترس اللي في شريط القارئ.</div>' +
+        '<div class="hint">' + A.t('إعدادات القراءة نفسها موجودة جوّه المصحف كمان، من الترس اللي في شريط القارئ.') + '</div>' +
         '<div class="srow" style="border:0;padding-bottom:6px"><span>حجم خط المصحف</span></div>' +
         seg(SIZES.map(function (s, i) { return [i, s.n]; }), sizeIdx, 'App.setMushafSize') +
         '<div class="mushafPrev" style="font-size:' + SIZES[sizeIdx].px + 'px">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>' +
-        '<div class="hint">نص المصحف متاح من دون إنترنت. تتطلب التلاوات غير المحفوظة اتصالًا بالإنترنت.</div>' +
+        '<div class="hint">' + A.t('نص المصحف متاح من دون إنترنت. تتطلب التلاوات غير المحفوظة اتصالًا بالإنترنت.') + '</div>' +
       '</div>' +
 
       '<div class="grp">البيانات</div>' +
@@ -211,7 +211,7 @@
            تفضل نفس اللي التطبيق بيصدرها (JSON للحالة كلها) */
         '<div id="bk-card"></div>' +
         '<div class="rowlink" onclick="App.resetAll()"><span class="danger">حذف كل البيانات</span>' + A.IC.chev + '</div>' +
-        '<div class="hint">تشمل النسخة جميع المهام والأهداف والأذكار والمكتبة والمصروفات والإعدادات.</div>' +
+        '<div class="hint">' + A.t('تشمل النسخة جميع المهام والأهداف والأذكار والمكتبة والمصروفات والإعدادات.') + '</div>' +
       '</div>' +
 
       '<div class="grp">عن التطبيق</div>' +
@@ -219,7 +219,7 @@
         '<div class="srow"><span>الاسم</span><b>خالد يسري</b></div>' +
         '<div class="srow"><span>الإصدار</span><b>' + VERSION + '</b></div>' +
         '<div class="muted" style="font-size:13px;line-height:1.9;margin-top:10px">' +
-        'تُحفظ بياناتك على جهازك من دون حساب أو تتبّع. الأذكار من حصن المسلم، وتُحسب المواقيت على جهازك.' +
+        '' + A.t('تُحفظ بياناتك على جهازك من دون حساب أو تتبّع. الأذكار من حصن المسلم، وتُحسب المواقيت على جهازك.') + '' +
         '</div>' +
       '</div>' +
       '<div style="height:18px"></div>';

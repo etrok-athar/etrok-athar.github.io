@@ -77,7 +77,7 @@
     }
     var tilt = document.getElementById('qhint');
     if (tilt) {
-      if (heading == null) tilt.textContent = 'لسه مفيش قراءة من حساس الاتجاه — دوس على البوصلة وحرّك الهاتف.';
+      if (heading == null) tilt.textContent = A.t('لسه مفيش قراءة من حساس الاتجاه — دوس على البوصلة وحرّك الهاتف.');
       else {
         var off = ((q - heading + 540) % 360) - 180;
         var a = Math.abs(off);

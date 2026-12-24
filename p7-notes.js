@@ -192,7 +192,7 @@
       A.prayerHero() +
       '<div class="plist">' + rows + '</div>' +
       '<div class="card" style="padding:12px 16px"><div class="muted" style="font-size:12px;line-height:1.7">' +
-        'اضغط على ✓ بجوار الصلاة لتسجيل أدائها اليوم.' +
+        A.t('اضغط على ✓ بجوار الصلاة لتسجيل أدائها اليوم.') +
       '</div></div>' +
       '<div class="card"><div class="card-h"><h3>سنن الرواتب</h3>' +
         '<span class="pill p-low">' + A.arNum(sunDone) + ' من ' + A.arNum(SUNAN.length) + '</span></div>' +
@@ -201,7 +201,7 @@
             '<button class="cb small' + (sun[x[0]] ? ' on' : '') + '" onclick="App.sunnahToggle(\'' + x[0] + '\')">' + A.IC.check + '</button>' +
             x[1] + '<span class="muted" style="font-size:11.5px">(' + x[2] + ')</span></span></div>';
         }).join('') +
-        '<div class="hint">«من صلّى اثنتي عشرة ركعة في يوم وليلة بُني له بيت في الجنة» — رواه مسلم.</div></div>' +
+        '<div class="hint">' + A.t('«من صلّى اثنتي عشرة ركعة في يوم وليلة بُني له بيت في الجنة» — رواه مسلم.') + '</div></div>' +
       (App.nawafilCard ? App.nawafilCard() : '') +
       (App.fridayCard ? App.fridayCard() : '') +
       '<div class="card"><div class="card-h"><h3>قضاء</h3>' +
@@ -238,7 +238,7 @@
       '<div class="card"><div class="card-h"><h3>الأذان</h3>' +
         '<button class="switch' + (st.adhanOn ? ' on' : '') + '" onclick="App.toggleAdhan()"><i></i></button></div>' +
         '<div class="muted" style="font-size:12.5px;line-height:1.8">' +
-        (notifOk ? 'يعمل الأذان تلقائيًا عند دخول الوقت، حتى إذا كان التطبيق مغلقًا.' : 'الإشعارات غير مفعّلة — اسمح بالإشعارات لتفعيل تنبيه الأذان.') + '</div>' +
+        (notifOk ? A.t('يعمل الأذان تلقائيًا عند دخول الوقت، حتى إذا كان التطبيق مغلقًا.') : 'الإشعارات غير مفعّلة — اسمح بالإشعارات لتفعيل تنبيه الأذان.') + '</div>' +
         (notifOk ? '' : '<button class="btn-teal" style="width:100%;margin-top:10px" onclick="App.askNotif()">اسمح بالتنبيهات</button>') +
         '<div class="rowlink" style="margin-top:6px" onclick="App.go(\'more\')"><span>صوت الأذان وصلوات الأذان والتذكير</span>' + A.IC.chev + '</div>' +
         '<button class="btn-line" style="width:100%;margin-top:8px" onclick="App.stopAdhan()">إيقاف الأذان إذا كان جاريًا</button></div>' +

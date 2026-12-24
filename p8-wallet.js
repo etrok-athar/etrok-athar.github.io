@@ -58,9 +58,9 @@
         (qn ? '<div class="quote-mini">' + A.IC.note + '<span>' + A.arNum(qn) + ' اقتباس محفوظ</span>' +
           '<button class="btn-line mini" onclick="App.quotesSheet(' + i + ')">عرض</button></div>' : '') +
         '<div style="display:flex;gap:8px;margin-top:11px;flex-wrap:wrap">' +
-          (b.st !== 'done' && b.pages ? '<button class="btn-line" style="flex:1;padding:8px;font-size:13px" onclick="App.bookReadSheet(' + i + ')">كمّل القراءة</button>' : '') +
+          (b.st !== 'done' && b.pages ? '<button class="btn-line" style="flex:1;padding:8px;font-size:13px" onclick="App.bookReadSheet(' + i + ')">' + A.t('كمّل القراءة') + '</button>' : '') +
           (b.st !== 'done' && b.pages ? '<button class="btn-line" style="padding:8px 12px;font-size:13px" onclick="App.bookPlanSheet(' + i + ')">الخطة</button>' : '') +
-          (b.st !== 'done' ? '<button class="btn-teal" style="flex:1;padding:8px;font-size:13px" onclick="App.bookDone(' + i + ')">أتممت قراءتها</button>' :
+          (b.st !== 'done' ? '<button class="btn-teal" style="flex:1;padding:8px;font-size:13px" onclick="App.bookDone(' + i + ')">' + A.t('أتممت قراءتها') + '</button>' :
             '<button class="btn-line" style="flex:1;padding:8px;font-size:13px" onclick="App.bookReopen(' + i + ')">أعِدها إلى القراءة</button>') +
           '<button class="btn-line" style="padding:8px 12px;font-size:13px" onclick="App.addQuoteSheet(' + i + ')">اقتباس</button>' +
           '<button class="btn-line" style="padding:8px 12px;font-size:13px" onclick="App.bookDelete(' + i + ')">حذف</button>' +
@@ -304,7 +304,7 @@
           '<span>' + (over ? 'تجاوزت الميزانية بـ ' + A.arNum(Math.round(monthTotal - budget)) + ' ج' : 'متبقٍّ من الميزانية ' + A.arNum(Math.round(budget - monthTotal)) + ' ج') + '</span>' +
           '<span dir="ltr">' + Math.round(pct * 100) + '%</span></div>' +
           (perDayLeft && !over ? '<div style="font-size:11.5px;opacity:.85;margin-top:3px">يمكنك إنفاق ' + A.arNum(Math.round(perDayLeft)) + ' جنيه يوميًا لبقية الشهر</div>' : '') +
-          '</div>' : '<div style="position:relative;z-index:1;margin-top:10px;font-size:12px;opacity:.9">حدّد ميزانية الشهر أدناه لمتابعة إنفاقك</div>') +
+          '</div>' : '<div style="position:relative;z-index:1;margin-top:10px;font-size:12px;opacity:.9">' + A.t('حدّد ميزانية الشهر أدناه لمتابعة إنفاقك') + '</div>') +
       '</div>' +
       '<div class="card" style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px">' +
         '<button class="round-btn" style="width:38px;height:38px;box-shadow:none;background:var(--soft)" onclick="App.expMonth(-1)" style="font-size:20px;font-weight:800;color:var(--ink)">‹</button>' +
@@ -313,16 +313,16 @@
         '<button class="round-btn" style="width:38px;height:38px;box-shadow:none;background:var(--soft)' + (monthShift === 0 ? ';opacity:.4' : '') + '" onclick="App.expMonth(1)" style="font-size:20px;font-weight:800;color:var(--ink)">›</button>' +
       '</div>' +
       '<div class="chips">' +
-        '<button class="chip' + (exFilter === 'month' ? ' on' : '') + '" onclick="App.expFilter(\'month\')">شهر واحد</button>' +
-        '<button class="chip' + (exFilter === 'all' ? ' on' : '') + '" onclick="App.expFilter(\'all\')">كل الفترات</button>' +
+        '<button class="chip' + (exFilter === 'month' ? ' on' : '') + '" onclick="App.expFilter(\'month\')">' + A.t('شهر واحد') + '</button>' +
+        '<button class="chip' + (exFilter === 'all' ? ' on' : '') + '" onclick="App.expFilter(\'all\')">' + A.t('كل الفترات') + '</button>' +
       '</div>' +
-      '<div class="card"><div class="srow"><span>ميزانية الشهر</span>' +
+      '<div class="card"><div class="srow"><span>' + A.t('ميزانية الشهر') + '</span>' +
         '<span style="display:flex;align-items:center;gap:8px">' +
         '<input type="number" inputmode="numeric" value="' + (budget || '') + '" placeholder="مثلاً 3000" ' +
         'style="width:110px;border:1px solid var(--line);border-radius:12px;padding:8px;font-family:inherit;font-size:14px;background:var(--field);color:var(--ink);text-align:center" ' +
         'onchange="App.setBudget(this.value)"><span class="muted" style="font-size:12px">جنيه</span></span></div>' +
-        '<div class="srow"><span>متوسط الصرف اليومي</span><b>' + A.arNum(Math.round(perDay)) + ' ج</b></div>' +
-        '<div class="srow"><span>عدد العمليات</span><b>' + A.arNum(count) + '</b></div>' +
+        '<div class="srow"><span>' + A.t('متوسط الصرف اليومي') + '</span><b>' + A.arNum(Math.round(perDay)) + ' ج</b></div>' +
+        '<div class="srow"><span>' + A.t('عدد العمليات') + '</span><b>' + A.arNum(count) + '</b></div>' +
         (keys.length ? '<div class="srow"><span>أعلى فئات الإنفاق</span><b style="color:#E06B5B">' + A.esc(keys[0]) + '</b></div>' : '') +
       '</div>' +
       (catBars ? '<div class="card"><div class="card-h"><h3>التوزيع</h3></div>' + catBars + '</div>' : '') +

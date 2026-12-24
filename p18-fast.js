@@ -103,7 +103,7 @@
           '<button class="' + (td === 'qada' ? 'btn-teal' : 'btn-line') + '" style="flex:1;padding:11px 4px;font-size:13px" onclick="App.fastSet(\'' + t + '\',\'qada\')">صمتُ قضاءً</button>' +
           '<button class="' + (td === 'broke' ? 'btn-teal' : 'btn-line') + '" style="flex:1;padding:11px 4px;font-size:13px" onclick="App.fastSet(\'' + t + '\',\'broke\')">أفطرت</button>' +
         '</div>' +
-        '<div class="muted" style="font-size:11.5px;line-height:1.7;margin-top:8px">اليوم اللي بتسجّله قضاءً بيتخصم من عدّاد القضاء تحت.</div></div>' +
+        '<div class="muted" style="font-size:11.5px;line-height:1.7;margin-top:8px">' + A.t('اليوم اللي بتسجّله قضاءً بيتخصم من عدّاد القضاء تحت.') + '</div></div>' +
       '<div class="card"><div class="card-h"><h3>آخر ٧ أيام</h3>' +
         '<span class="muted" style="font-size:12px">اضغط لتغيير الحالة</span></div>' + week + '</div>' +
       '<div class="card" style="text-align:center;padding:20px 16px">' +
@@ -115,7 +115,7 @@
         '</div>' +
         '<div class="muted" style="font-size:12px;line-height:1.8;margin-top:11px">' +
         (qadaLogged(f) ? 'اتقضى ' + A.arNum(qadaLogged(f)) + ' من ' + A.arNum(f.qada || 0) + ' يوم مسجّل. ' : '') +
-        'القضاء بعدد الأيام لا بالتواريخ، وتقدر تعدّل العدّاد بإيدك من فوق.</div></div>' +
+        '' + A.t('القضاء بعدد الأيام لا بالتواريخ، وتقدر تعدّل العدّاد بإيدك من فوق.') + '</div></div>' +
       '<div class="card"><div class="card-h"><h3>أيام الصيام القادمة</h3>' +
         '<span class="pill p-mid">' + A.arNum(up.length) + '</span></div>' + upHTML +
         '<div class="hint">التاريخ الهجري من تقويم أم القرى في جهازك عند توفره، وإلا من الحساب الجدولي في التطبيق؛ ' +

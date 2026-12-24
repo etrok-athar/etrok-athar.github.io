@@ -1,4 +1,4 @@
-const CACHE = 'atr-athar-v119';
+const CACHE = 'atr-athar-v120';
 const SHELL = [
   "./",
   "./app.js",
@@ -91,7 +91,6 @@ const SHELL = [
   "./p35-voice.js",
   "./p36-downloads.js",
   "./p37-tafsir.js",
-  "./p38-goals-pro.js",
   "./p39-mushaf-pro.js",
   "./p40-adhkar-pro.js",
   "./p41-tasbih-filter.js",
@@ -179,8 +178,17 @@ async function cacheFirst(req) {
 self.addEventListener('install', function (event) {
   event.waitUntil((async function () {
     const cache = await caches.open(CACHE);
-    // the app shell must cache completely, or there is no offline app
-    await cache.addAll(SHELL.map(function (u) { return new Request(u, { cache: 'reload' }); }));
+    // the app shell must cache completely, or there is no offline app.
+    // A single missing file must never kill the install again: one bad entry in
+    // this list left the worker uninstalled (no offline, and Chrome refused the
+    // install prompt), so each entry is added on its own and the failures are
+    // only logged.
+    const results = await Promise.allSettled(SHELL.map(function (u) {
+      return cache.add(new Request(u, { cache: 'reload' }));
+    }));
+    const failed = results.map(function (r, i) { return r.status === 'rejected' ? SHELL[i] : null; })
+      .filter(Boolean);
+    if (failed.length) console.warn('SW: shell entries failed', failed);
     // the four prayer-card videos are big: cache them best-effort, one at a time
     for (const u of MEDIA) {
       try { await cache.add(new Request(u, { cache: 'reload' })); } catch (e) {}

@@ -297,10 +297,11 @@
   App.setMushafSize = function (v) {
     S().settings.mushafSize = +v; A.save();
     if (A._clearCache) A._clearCache();   /* كل صفحة بتترسم من جديد بالحجم الجديد */
-    A.render();
-    /* الشيت المفتوح (إعدادات المصحف) بيعيد رسم نفسه، فالمعاينة والاختيار
-       بيتغيروا في نفس اللحظة بدل ما يستنوا خروج ودخول */
+    /* الشيت الأول وقبل الرسم: رسم شاشة المصحف ممكن يقفل الشيت، وساعتها
+       refreshSheet بيرجع من غير ما يعمل حاجة — فالمعاينة والاختيار يفضلوا
+       على حالهم لحد ما تخرج وتدخل تاني */
     if (A.refreshSheet) A.refreshSheet();
+    A.render();
   };
   App.setReminder = function (v) {
     S().settings.reminderMin = +v; A.save(); App.syncNative(); A.render();

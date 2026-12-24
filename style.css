@@ -1837,6 +1837,16 @@ html[dir="ltr"] .screen{padding-bottom:120px}
   outline:3px solid var(--teal-d);outline-offset:2px;border-radius:10px;
   box-shadow:0 0 0 5px rgba(46,125,91,.18);
 }
+/* الشرائح والأوبشن: مؤشر التركيز الافتراضي (إطار ٣px) كان بيقع على الزر
+   اللي جانبه بعد إعادة الرسم، فيبان كأنه هو المختار. التركيز هنا خفيف
+   ومتقطّع، ومش بيتشبه أبدًا بشكل «المختار» (اللي هو خلفية مليانة). */
+.seg button:focus,.opt:focus,.chip:focus,.tfchip:focus,.tsb:focus,.palette-choice:focus{
+  outline:0;box-shadow:none;
+}
+.seg button:focus-visible,.opt:focus-visible,.chip:focus-visible,.tfchip:focus-visible,
+.tsb:focus-visible,.palette-choice:focus-visible{
+  outline:2px dashed var(--alt-accent,var(--teal));outline-offset:-3px;box-shadow:none;border-radius:999px;
+}
 /* أزرار الأيقونات الصغيرة: مساحة لمس ٤٤px على الأقل من غير ما الشكل يكبر */
 .mini-ic,.pb-btn,.pb-play,.pcheck,.round-btn,.chip{min-width:44px;min-height:44px}
 .mini-ic{width:36px;height:36px}

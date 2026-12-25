@@ -2565,7 +2565,12 @@
           lt.style.fontSize = rfs + 'px';
           gap = 0;
         } else if (isEnd || pg === 1 || pg === 2) {
-          gap = 0;                       /* the print centres these lines */
+          /* المطبعة بتوسّط الأسطر دي وبتحافظ على فراغ الكلمات الطبيعي بتاع
+             الخط — من غير أي تمديد ولا ضغط. الضغط كان بيخلّي رقم الآية
+             يركب على أول كلمة (شكوى خالد ٢٥ ديسمبر). */
+          lt.style.wordSpacing = '0px';
+          res.ws.push(0); res.rfs.push(rfs);
+          continue;
         }
         ws = gap - spaceW;
         lt.style.wordSpacing = ws.toFixed(2) + 'px';
@@ -2599,9 +2604,15 @@
       var d = innerSize(bodyEl);
       if (!d || !d.w) return;
       var target = Math.max(1, d.w);
+      /* أول صفحتين (الفاتحة وأول البقرة) المطبعة بتوسّط سطورهم من غير تمديد،
+         وسطور نهاية السورة كمان — فالتمريرة دي مش بتلمسهم أصلًا. قبل كده كانت
+         بتمدّدهم لعرض البلوك فيطلع الكلام متفرّق (شكوى خالد ٢٥ ديسمبر). */
+      var centredPage = (page === 1 || page === 2);
       var rows = bodyEl.querySelectorAll('.mline');
       for (var i = 0; i < rows.length; i++) {
         if (rows[i].className.indexOf('head') >= 0) continue;
+        if (centredPage) continue;
+        if (rows[i].getAttribute('data-end') === '1') continue;
         var lt = rows[i].querySelector('.lt');
         if (!lt) continue;
         var n = +(rows[i].getAttribute('data-n') || 1);
@@ -2731,7 +2742,7 @@
   function fontSources(p) {
     /* the copy the reader downloaded sits first: it is offline and instant.
        Then a bundled copy for full builds, then the CDN. */
-    var out = [], b = fontBridge(), v = '?v=159';
+    var out = [], b = fontBridge(), v = '?v=160';
     if (b) { try { if (b.fontLocal(p)) out.push('https://app.local/fonts/p' + p + '.woff2' + v); } catch (e) {} }
     out.push('fonts/qcf/p' + p + '.woff2' + v, CDN_FONT.replace('%d', p) + v);
     return out;
@@ -4213,10 +4224,8 @@
   };
 
   App.shareAyah = function (s, a) {
-    var txt = window.QURAN.a[s][a] + '\n\n[ ' + surahName(s) + ': ' + (a + 1) + ' ]';
-    var N = window.Android;
-    if (N && N.shareText) { try { N.shareText(txt); A.closeSheet(); return; } catch (e) {} }
-    A.toast('المشاركة متاحة على الهاتف');
+    /* المشاركة بقت شيت: شكل الخلفية + زرارين (تنزيل / مشاركة)، ومفيش تنزيل تلقائي */
+    App.shareSheet({ text: window.QURAN.a[s][a], sub: surahName(s) + ' · آية ' + (a + 1) });
   };
 
   App.khatmaAdd = function (n) {

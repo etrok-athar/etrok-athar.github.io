@@ -1443,7 +1443,9 @@
       if (appEl0) appEl0.classList.remove('mchrome-page');
     }
     /* المصحف يفتح على آخر صفحة وقف عندها، مش على الفهرس */
-    if (name === 'mushaf' && !window.QURAN) {
+    /* الشرط بيتأكد من بيانات المصحف كلها مش بس القرآن: «آية اليوم» في
+       الرئيسية بتحمّل quran.js لوحده، وساعتها كان المصحف بيفتح ناقص. */
+    if (name === 'mushaf' && !(window.QURAN && (window.PAGES2 || window.PAGES))) {
       /* أول فتح للمصحف: نطلب بياناته ثم نكمل الرسم */
       var host = document.getElementById('s-mushaf');
       if (host && !host.dataset.loading) {
@@ -2377,11 +2379,21 @@
      drawn from the same logo the app icon is made of */
   App.screens.home = function () {
     var el = document.getElementById('s-home');
+    /* «آية اليوم» بتحتاج بيانات القرآن، وهي بتتحمّل عند الطلب. لو لسه مش
+       محمّلة بنطلبها هنا وبعدها نعيد رسم الرئيسية (لو لسه هي الظاهرة). */
+    if (!window.QURAN && App.ensureData) {
+      App.ensureData('quran').then(function () {
+        var on = document.querySelector('.screen.on');
+        if (on && on.id === 's-home') { try { App.render(); } catch (e) {} }
+      });
+    }
     el.innerHTML =
       '<div class="hdr"><div><div class="sub">' + A.dateLabel() + '</div><h1>' + greeting() + '</h1></div>' +
       '<div class="hdr-r"><button class="round-btn" data-act="searchOpen" data-arg="[]" aria-label="' + A.esc(A.t('بحث في كل حاجة')) + '">' + A.IC.search + '</button>' +
       '<div class="brand" aria-hidden="true"><div class="avatar"><img src="img/avatar-logo.png" alt=""></div><div class="brand-nm">رفيق</div></div></div></div>' +
-      heroHTML() + (App.dailyCard ? App.dailyCard() : '') + tilesHTML() + ayahCard() + (App.hadithCard ? App.hadithCard() : '') + tasksCard() + wirdCard() + misbahaCard();
+      /* الرئيسية: كارت الصلاة والأوقات الستة، وبعده شبكة الاختصارات، وبعدهم
+         آية اليوم وحديث اليوم — وبس. أي كارت تاني اتشال بطلب خالد (٢٥ ديسمبر). */
+      heroHTML() + tilesHTML() + ayahCard() + (App.hadithCard ? App.hadithCard() : '');
   };
 })();
 /* Khaled Yousry — tasks, quran, goals */
@@ -5689,7 +5701,12 @@
           lt.style.fontSize = rfs + 'px';
           gap = 0;
         } else if (isEnd || pg === 1 || pg === 2) {
-          gap = 0;                       /* the print centres these lines */
+          /* المطبعة بتوسّط الأسطر دي وبتحافظ على فراغ الكلمات الطبيعي بتاع
+             الخط — من غير أي تمديد ولا ضغط. الضغط كان بيخلّي رقم الآية
+             يركب على أول كلمة (شكوى خالد ٢٥ ديسمبر). */
+          lt.style.wordSpacing = '0px';
+          res.ws.push(0); res.rfs.push(rfs);
+          continue;
         }
         ws = gap - spaceW;
         lt.style.wordSpacing = ws.toFixed(2) + 'px';
@@ -5723,9 +5740,15 @@
       var d = innerSize(bodyEl);
       if (!d || !d.w) return;
       var target = Math.max(1, d.w);
+      /* أول صفحتين (الفاتحة وأول البقرة) المطبعة بتوسّط سطورهم من غير تمديد،
+         وسطور نهاية السورة كمان — فالتمريرة دي مش بتلمسهم أصلًا. قبل كده كانت
+         بتمدّدهم لعرض البلوك فيطلع الكلام متفرّق (شكوى خالد ٢٥ ديسمبر). */
+      var centredPage = (page === 1 || page === 2);
       var rows = bodyEl.querySelectorAll('.mline');
       for (var i = 0; i < rows.length; i++) {
         if (rows[i].className.indexOf('head') >= 0) continue;
+        if (centredPage) continue;
+        if (rows[i].getAttribute('data-end') === '1') continue;
         var lt = rows[i].querySelector('.lt');
         if (!lt) continue;
         var n = +(rows[i].getAttribute('data-n') || 1);
@@ -5855,7 +5878,7 @@
   function fontSources(p) {
     /* the copy the reader downloaded sits first: it is offline and instant.
        Then a bundled copy for full builds, then the CDN. */
-    var out = [], b = fontBridge(), v = '?v=159';
+    var out = [], b = fontBridge(), v = '?v=160';
     if (b) { try { if (b.fontLocal(p)) out.push('https://app.local/fonts/p' + p + '.woff2' + v); } catch (e) {} }
     out.push('fonts/qcf/p' + p + '.woff2' + v, CDN_FONT.replace('%d', p) + v);
     return out;
@@ -7337,10 +7360,8 @@
   };
 
   App.shareAyah = function (s, a) {
-    var txt = window.QURAN.a[s][a] + '\n\n[ ' + surahName(s) + ': ' + (a + 1) + ' ]';
-    var N = window.Android;
-    if (N && N.shareText) { try { N.shareText(txt); A.closeSheet(); return; } catch (e) {} }
-    A.toast('المشاركة متاحة على الهاتف');
+    /* المشاركة بقت شيت: شكل الخلفية + زرارين (تنزيل / مشاركة)، ومفيش تنزيل تلقائي */
+    App.shareSheet({ text: window.QURAN.a[s][a], sub: surahName(s) + ' · آية ' + (a + 1) });
   };
 
   App.khatmaAdd = function (n) {
@@ -8678,7 +8699,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.25';
+  var VERSION = '1.12.26';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -12564,12 +12585,89 @@
 
 ;
 /* ==== p29-share.js ==== */
-/* Khaled Yousry — بطاقة صورة للمشاركة: آية أو حديث أو ذكر.
-   بنرسمها على canvas بمقاس ١٠٨٠×١٣٥٠ (مناسب لستوري وواتساب) وننزّلها كصورة،
-   أو نفتح مشاركة النظام لو المتصفح بيدعمها. */
+/* رفيق — بطاقة صورة للمشاركة: آية أو حديث أو ذكر.
+   بنرسمها على canvas بمقاس ١٠٨٠×١٣٥٠ (مناسب لستوري وواتساب)، وبعدها شيت
+   فيه اختيار شكل الخلفية وزرارين بس: «تنزيل الصورة» أو «مشاركة».
+   مفيش أي تنزيل تلقائي: الصورة مش بتتنزل غير لما المستخدم يدوس بنفسه. */
 (function () {
   'use strict';
   var A = App._;
+  var W = 1080, H = 1350;
+
+  /* ---------- أشكال الخلفيات ---------- */
+  var THEMES = [
+    {
+      id: 'cream', name: 'كريمي ذهبي',
+      sw: ['#FDF9F1', '#2A8C70'],
+      ink: '#17241F', sub: '#8C9A93', accent: '#2A8C70', frame: 'rgba(42,140,112,.28)',
+      bg: function (g) {
+        var bg = g.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, '#FDF9F1'); bg.addColorStop(.55, '#F7F1E4'); bg.addColorStop(1, '#F3EDDF');
+        g.fillStyle = bg; g.fillRect(0, 0, W, H);
+      },
+      art: function (g) {
+        g.fillStyle = 'rgba(42,140,112,.16)';
+        g.beginPath(); g.arc(W / 2, 10, 560, 0, Math.PI, false); g.fill();
+        g.fillStyle = 'rgba(242,201,109,.28)';
+        g.beginPath(); g.arc(W / 2, -10, 390, 0, Math.PI, false); g.fill();
+      }
+    },
+    {
+      id: 'navy', name: 'كحلي وذهبي',
+      sw: ['#0F1E33', '#DCC084'],
+      ink: '#F4ECDA', sub: 'rgba(242,232,207,.62)', accent: '#DCC084', frame: 'rgba(220,192,132,.55)',
+      bg: function (g) {
+        var bg = g.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, '#13243D'); bg.addColorStop(.5, '#0F1E33'); bg.addColorStop(1, '#060D18');
+        g.fillStyle = bg; g.fillRect(0, 0, W, H);
+      },
+      art: function (g) {
+        g.fillStyle = 'rgba(220,192,132,.10)';
+        g.beginPath(); g.arc(W / 2, 30, 600, 0, Math.PI, false); g.fill();
+        g.fillStyle = 'rgba(220,192,132,.07)';
+        g.beginPath(); g.arc(W / 2, 0, 420, 0, Math.PI, false); g.fill();
+        g.strokeStyle = 'rgba(220,192,132,.28)'; g.lineWidth = 2;
+        g.beginPath(); g.arc(W / 2, 0, 470, 0, Math.PI, false); g.stroke();
+      }
+    },
+    {
+      id: 'green', name: 'أخضر هادئ',
+      sw: ['#E7F2EC', '#1F6B4F'],
+      ink: '#10241B', sub: '#5E7A6C', accent: '#1F6B4F', frame: 'rgba(31,107,79,.35)',
+      bg: function (g) {
+        var bg = g.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, '#F1F8F3'); bg.addColorStop(.55, '#E4F0E8'); bg.addColorStop(1, '#D6E8DC');
+        g.fillStyle = bg; g.fillRect(0, 0, W, H);
+      },
+      art: function (g) {
+        g.fillStyle = 'rgba(31,107,79,.13)';
+        g.beginPath(); g.arc(W / 2, 20, 540, 0, Math.PI, false); g.fill();
+        g.fillStyle = 'rgba(255,255,255,.55)';
+        g.beginPath(); g.arc(W / 2, 0, 360, 0, Math.PI, false); g.fill();
+      }
+    },
+    {
+      id: 'sand', name: 'ورق وذهبي',
+      sw: ['#F7EBD3', '#9A7434'],
+      ink: '#3A2A12', sub: '#8A6D3B', accent: '#9A7434', frame: 'rgba(154,116,52,.45)',
+      bg: function (g) {
+        var bg = g.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, '#FBF4E5'); bg.addColorStop(.5, '#F5E8D0'); bg.addColorStop(1, '#EDDDBE');
+        g.fillStyle = bg; g.fillRect(0, 0, W, H);
+      },
+      art: function (g) {
+        g.strokeStyle = 'rgba(154,116,52,.16)'; g.lineWidth = 2;
+        for (var i = 0; i < 9; i++) {
+          g.beginPath(); g.arc(W / 2, H / 2, 150 + i * 62, 0, Math.PI * 2); g.stroke();
+        }
+      }
+    }
+  ];
+
+  function themeOf(id) {
+    for (var i = 0; i < THEMES.length; i++) if (THEMES[i].id === id) return THEMES[i];
+    return THEMES[0];
+  }
 
   function wrap(g, text, maxW) {
     var words = String(text || '').split(/\s+/), lines = [], line = '';
@@ -12592,109 +12690,157 @@
     g.closePath();
   }
 
-  function draw(opts, cb) {
-    var W = 1080, H = 1350;
+  /* ---------- الرسم ---------- */
+  function render(opts) {
+    var th = themeOf(opts.theme);
     var c = document.createElement('canvas');
     c.width = W; c.height = H;
     var g = c.getContext('2d');
 
-    /* خلفية كريمية بتدرّج */
-    var bg = g.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#FDF9F1');
-    bg.addColorStop(.55, '#F7F1E4');
-    bg.addColorStop(1, '#F3EDDF');
-    g.fillStyle = bg; g.fillRect(0, 0, W, H);
-
-    /* الأقواس جوّه الإطار بس (قص على حدود الكارت) */
+    th.bg(g);
     g.save();
     roundRect(g, 56, 56, W - 112, H - 112, 44);
     g.clip();
-    g.fillStyle = 'rgba(42,140,112,.16)';
-    g.beginPath(); g.arc(W / 2, 10, 560, 0, Math.PI, false); g.fill();
-    g.fillStyle = 'rgba(242,201,109,.28)';
-    g.beginPath(); g.arc(W / 2, -10, 390, 0, Math.PI, false); g.fill();
+    th.art(g);
     g.restore();
 
-    /* إطار داخلي */
-    g.strokeStyle = 'rgba(42,140,112,.28)'; g.lineWidth = 3;
+    g.strokeStyle = th.frame; g.lineWidth = th.id === 'navy' ? 4 : 3;
     roundRect(g, 56, 56, W - 112, H - 112, 44); g.stroke();
 
-    /* النص */
     var isAr = /[\u0600-\u06FF]/.test(opts.text || '');
-    var size = opts.size || (String(opts.text || '').length > 260 ? 40 : String(opts.text || '').length > 140 ? 48 : 58);
-    g.fillStyle = '#17241F';
+    var len = String(opts.text || '').length;
+    var size = opts.size || (len > 260 ? 40 : len > 140 ? 48 : 58);
+    var fam = 'Tajawal, system-ui, sans-serif';
     g.textAlign = 'center';
     g.direction = isAr ? 'rtl' : 'ltr';
-    g.font = '700 ' + size + 'px Tajawal, system-ui, sans-serif';
+
+    g.font = '700 ' + size + 'px ' + fam;
     var lines = wrap(g, opts.text, W - 220);
     var lh = Math.round(size * 1.55);
-    /* المرجع تحت النص مباشرة، والمجموعة كلها في نص الكارت بالظبط
-       (من غير شريط التوقيع اللي بياخد آخر ٨٪) */
+
     var subLines = [];
     if (opts.sub) {
-      g.font = '600 30px Tajawal, system-ui, sans-serif';
+      g.font = '600 30px ' + fam;
       subLines = wrap(g, opts.sub, W - 300);
     }
     var blockH = lines.length * lh + (subLines.length ? 40 + subLines.length * 44 : 0);
     var footerH = Math.round(H * 0.08);
     var startY = Math.round((H - footerH) / 2 - blockH / 2 + size * 0.55);
 
-    g.fillStyle = '#17241F';
-    g.font = '700 ' + size + 'px Tajawal, system-ui, sans-serif';
+    g.fillStyle = th.ink;
+    g.font = '700 ' + size + 'px ' + fam;
     lines.forEach(function (ln, i) { g.fillText(ln, W / 2, startY + i * lh); });
 
     if (subLines.length) {
-      g.fillStyle = '#8C9A93';
-      g.font = '600 30px Tajawal, system-ui, sans-serif';
+      g.fillStyle = th.sub;
+      g.font = '600 30px ' + fam;
       var sy = startY + lines.length * lh + 34;
       subLines.forEach(function (ln, i) { g.fillText(ln, W / 2, sy + i * 44); });
     }
 
-    /* التوقيع في آخر ٨٪ من الكارت */
-    g.fillStyle = '#2A8C70';
-    g.font = '800 32px Tajawal, system-ui, sans-serif';
+    g.fillStyle = th.accent;
+    g.font = '800 32px ' + fam;
     g.fillText('رفيق', W / 2, H - 150);
-    g.fillStyle = '#8C9A93';
-    g.font = '500 22px Tajawal, system-ui, sans-serif';
-    g.fillText('etrok-athar.github.io', W / 2, H - 108);
+    g.fillStyle = th.sub;
+    g.font = '500 22px ' + fam;
+    g.fillText('rafiq-eg.github.io', W / 2, H - 108);
 
+    return c;
+  }
+
+  /* ---------- الشيت: شكل الخلفية + تنزيل/مشاركة ---------- */
+  var cur = null;
+
+  function preview(themeId) {
+    var box = document.getElementById('shrPrev');
+    if (!box) return;
+    try {
+      var c = render({ text: cur.text, sub: cur.sub, theme: themeId });
+      cur.canvas = c;
+      box.innerHTML = '';
+      var img = document.createElement('img');
+      img.src = c.toDataURL('image/jpeg', 0.82);
+      img.alt = '';
+      img.style.cssText = 'width:100%;display:block;border-radius:16px';
+      box.appendChild(img);
+    } catch (e) {}
+  }
+
+  App.shareTheme = function (id) {
+    if (!cur) return;
+    cur.theme = id;
+    preview(id);
+    var chips = document.querySelectorAll('#shrThemes .chip');
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].className = 'chip' + (chips[i].getAttribute('data-theme') === id ? ' on' : '');
+    }
+  };
+
+  function blobNow(cb) {
+    var c = cur && cur.canvas;
+    if (!c) { cb(null); return; }
     if (c.toBlob) c.toBlob(cb, 'image/png', 0.95);
     else cb(null);
   }
 
-  function deliver(blob, name) {
-    if (!blob) { A.toast(A.t('مش قادر أعمل الصورة — جرّب تاني')); return; }
-    var file = null;
-    try { file = new File([blob], name, { type: 'image/png' }); } catch (e) { file = null; }
-    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-      navigator.share({ files: [file], title: A.t('بطاقة من رفيق') }).catch(function () { save(); });
-      return;
-    }
-    save();
-    function save() {
+  App.shareDownload = function () {
+    blobNow(function (blob) {
+      if (!blob) { A.toast('مش قادر أعمل الصورة — جرّب تاني'); return; }
       try {
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
-        a.href = url; a.download = name;
+        a.href = url; a.download = 'rafiq-' + Date.now() + '.png';
         document.body.appendChild(a); a.click();
-        setTimeout(function () { try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) {} }, 400);
-        A.toast(A.t('اتحفظت البطاقة على جهازك'));
-      } catch (e) { A.toast(A.t('المتصفح مش سامح بالتنزيل')); }
-    }
-  }
-
-  App.shareCard = function (opts) {
-    opts = opts || {};
-    if (!opts.text) { A.toast(A.t('مفيش نص للمشاركة')); return; }
-    try {
-      draw(opts, function (blob) {
-        deliver(blob, 'atr-athar-' + Date.now() + '.png');
-      });
-    } catch (e) { A.toast(A.t('مش قادر أعمل الصورة — جرّب تاني')); }
+        setTimeout(function () { try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) {} }, 600);
+        A.toast('اتحفظت الصورة على جهازك');
+      } catch (e) { A.toast('المتصفح مش سامح بالتنزيل'); }
+    });
   };
 
-  /* آية اليوم */
-  App.shareAyah = function (text, sub) { App.shareCard({ text: text, sub: sub }); };
+  App.shareNative = function () {
+    blobNow(function (blob) {
+      if (!blob) { A.toast('مش قادر أعمل الصورة — جرّب تاني'); return; }
+      var file = null;
+      try { file = new File([blob], 'rafiq.png', { type: 'image/png' }); } catch (e) { file = null; }
+      if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+        navigator.share({ files: [file], title: 'بطاقة من رفيق' }).catch(function () {});
+        return;
+      }
+      var N = window.Android;
+      if (N && N.shareText) { try { N.shareText(cur.text + (cur.sub ? '\n\n[ ' + cur.sub + ' ]' : '')); return; } catch (e) {} }
+      A.toast('المشاركة مش متاحة هنا — استخدم «تنزيل الصورة»');
+    });
+  };
+
+  App.shareSheet = function (opts) {
+    opts = opts || {};
+    if (!opts.text) { A.toast('مفيش نص للمشاركة'); return; }
+    cur = { text: String(opts.text), sub: String(opts.sub || ''), theme: opts.theme || 'cream', canvas: null };
+    var chips = THEMES.map(function (t) {
+      return '<button class="chip' + (t.id === cur.theme ? ' on' : '') + '" data-theme="' + t.id + '" data-act="shareTheme" data-arg="' + A.esc(JSON.stringify([t.id])) + '">' +
+        '<span style="display:inline-block;width:12px;height:12px;border-radius:4px;margin-inline-end:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.12);background:' + t.sw[0] + '"></span>' + A.esc(t.name) + '</button>';
+    }).join('');
+    A.openSheet('<div class="sh-h"><h3>مشاركة الآية كصورة</h3>' +
+        '<button class="sh-chv" data-act="closeSheet" data-arg="[]" aria-label="اقفل">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button></div>' +
+      '<div class="sh-body">' +
+        '<div id="shrPrev" style="max-width:260px;margin:0 auto 12px;border-radius:16px;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.14)"></div>' +
+        '<div class="muted" style="font-size:12px;margin-bottom:6px">شكل الخلفية</div>' +
+        '<div class="chips" id="shrThemes" style="flex-wrap:wrap">' + chips + '</div>' +
+        '<div class="row2" style="margin-top:14px">' +
+          '<button class="go" data-act="shareDownload" data-arg="[]">تنزيل الصورة</button>' +
+          '<button class="go ghost" data-act="shareNative" data-arg="[]">مشاركة</button>' +
+        '</div>' +
+        '<div class="muted" style="font-size:11.5px;text-align:center;margin-top:10px">مفيش حاجة بتتنزل غير لما تدوس «تنزيل الصورة» أو «مشاركة»</div>' +
+      '</div>');
+    preview(cur.theme);
+  };
+
+  /* توافق مع النداءات القديمة: أي حد كان بينادي shareCard بياخد نفس الشيت */
+  App.shareCard = function (opts) { App.shareSheet(opts || {}); };
+  /* ملاحظة: مفيش تعريف لـApp.shareAyah هنا بالقصد — p5-mushaf.js بيعرّفه
+     بـ(surah, ayah) وبياخد نص الآية من بيانات المصحف. أي تعريف تاني هنا
+     بيغلب عليه (الملف ده بيتحمّل بعده) وبيبعته أرقام بدل النص. */
 })();
 
 ;

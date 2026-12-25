@@ -133,7 +133,6 @@
       notes: [],
       books: [],
       expenses: [],
-      english: null,
       adhkar: {},      // {"2026-12-14": {"morning": {done:[1,2], reps:{3:2}}}}
       tasbeeh: { date: '', count: 0, idx: 0 },
       wird: { date: '', pages: 0, target: 5, streak: 0, lastDone: '', days: {}, pos: 0, auto: true },
@@ -151,6 +150,9 @@
   var SCHEMA = 2;
   function migrateShape(s) {
     if (!s || typeof s !== 'object') return s;
+    /* قسم الإنجليزية اتشال نهائيًا بطلب خالد (ديس ٢٠٢٦): بنمسح بياناته
+       المحفوظة مرة واحدة مع أي نسخة قديمة، ومش بيرجع في الاستيراد كمان */
+    if ('english' in s) { try { delete s.english; } catch (e) {} }
     var v = parseInt(s.schema, 10);
     if (!(v > 0)) v = 1;
     if (v < 2) {
@@ -227,13 +229,13 @@
       { id: id(), t: 'مراجعة صفحة ١٢ من الورد', d: 'today', done: true, p: 'low', time: '11:30', tag: 'ورد', rep: 'daily', doneDate: t },
       { id: id(), t: 'الاتصال بالجدة', d: 'today', done: false, p: 'high', time: '18:00', tag: 'مهم', rep: 'none' },
       { id: id(), t: 'تخطيط محتوى الأسبوع المقبل', d: 'today', done: false, p: 'low', time: '21:00', tag: 'محتوى', rep: 'weekly' },
-      { id: id(), t: 'دراسة اللغة الإنجليزية — ٢٠ دقيقة', d: 'tomorrow', done: false, p: 'low', time: '20:00', tag: 'تعلم', rep: 'daily' },
+      { id: id(), t: 'قراءة ٢٠ دقيقة', d: 'tomorrow', done: false, p: 'low', time: '20:00', tag: 'تعلم', rep: 'daily' },
       { id: id(), t: 'تسجيل حلقة «باب الرزق»', d: 'tomorrow', done: false, p: 'mid', time: '11:00', tag: 'محتوى', rep: 'none' }
     ];
     s.goals = [
       { id: id(), t: '١٠٠ فيديو ديني', now: 34, target: 100, steps: [{ t: 'كتابة ١٠ نصوص', done: true }, { t: 'تصوير ٥ مقاطع فيديو', done: false }] },
       { id: id(), t: 'ختم القرآن', now: 3, target: 30, steps: [{ t: 'جزء كل أسبوع', done: false }] },
-      { id: id(), t: 'دراسة الإنجليزية يوميًا', now: 12, target: 30, steps: [] }
+      { id: id(), t: 'قراءة يوميًا', now: 12, target: 30, steps: [] }
     ];
     s.habits = [
       { id: id(), t: 'قرآن', days: {} },
@@ -604,6 +606,61 @@
   };
   App.cardSound = cardSound;
 
+  /* ---------- the one clip element, kept across re-renders ---------- */
+  var cardEl = null, cardElSrc = '';
+  function makeCardEl() {
+    var v = document.createElement('video');
+    v.className = 'sc-src';
+    v.setAttribute('data-cardvid', '');
+    v.setAttribute('data-active', '1');
+    v.setAttribute('playsinline', '');
+    v.setAttribute('webkit-playsinline', '');
+    v.setAttribute('x-webkit-airplay', 'allow');
+    v.setAttribute('disablepictureinpicture', '');
+    v.setAttribute('disableremoteplayback', '');
+    v.setAttribute('preload', 'auto');
+    v.setAttribute('tabindex', '-1');
+    v.setAttribute('controlslist', 'nodownload nofullscreen noplaybackrate');
+    v.loop = true; v.muted = true; v.autoplay = true;
+    v.__keep = 1;
+    return v;
+  }
+  function setCardSrc(src) {
+    if (!cardEl || !src || cardElSrc === src) return;
+    cardElSrc = src;
+    cardEl.setAttribute('src', src);
+    try { cardEl.load(); } catch (e) {}
+  }
+  /* بيتنادى بعد كل رسم: بيعيد العنصر لمكانه في الكارت الجديد من غير ما يلمس
+     موضع التشغيل ولا الكليب */
+  var parkNode = null;
+  function park() {
+    if (!cardEl) return;
+    if (!parkNode) {
+      parkNode = document.createElement('div');
+      parkNode.className = 'sc-park';
+      document.body.appendChild(parkNode);
+    }
+    if (cardEl.parentNode !== parkNode) parkNode.appendChild(cardEl);
+    /* النقل نفسه ممكن يوقف التشغيل في كروم: بنرجّعه في نفس اللحظة */
+    if (cardEl.paused) { try { var pp = cardEl.play(); if (pp && pp.catch) pp.catch(function () {}); } catch (e) {} }
+  }
+  function attachCardEl() {
+    var host = document.querySelector('.screen.on .vid-band [data-cardhost]');
+    if (!host) {
+      if (cardEl && cardEl.parentNode) cardEl.parentNode.removeChild(cardEl);
+      return;
+    }
+    if (!cardEl) cardEl = makeCardEl();
+    setCardSrc(host.getAttribute('data-src') || '');
+    if (cardEl.parentNode !== host) host.appendChild(cardEl);
+    cardEl.muted = !cardSound.on;
+    try { cardEl.volume = cardSound.on ? 1 : 0; } catch (e) {}
+    if (cardEl.paused) { try { var p = cardEl.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+  }
+  App.cardEl = function () { return cardEl; };
+  App.attachCardEl = attachCardEl;
+
   /* One looping video per period; its own audio is the card's sound. Nothing
      renders until the videos are dropped in and CARD_VIDEO points at them. */
   function cardVideo() {
@@ -611,17 +668,10 @@
     if (!m) return '';
     var src = m[App.scene.win()] || '';
     if (!src) return '';
-    /* Nothing of the clip is ever shown as a video element: the frames are drawn
-       onto a canvas and the sound goes through one Web Audio gain, so the page
-       has no visible <video> the system could hang a play button on. The two
-       clips themselves sit in a 1px invisible box as frame sources. */
-    var one = function (ab, active) {
-      return '<video class="sc-src" data-cardvid data-ab="' + ab + '"' + (active ? ' data-active="1"' : '') +
-        ' autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback ' +
-        'tabindex="-1" controlslist="nodownload nofullscreen noplaybackrate" ' +
-        'src="' + src + '"></video>';
-    };
-    return '<canvas class="sc-canvas" data-cardcanvas></canvas>' + one('a', true) + one('b', false);
+    /* عنصر الفيديو نفسه مش بيتعمل من الماركب: عنصر واحد ثابت بيتنقل بين
+       الرسمات، فالعدّاد لما يعيد الرسم كل ٣٠ ثانية الكليب ما يرجعش لأوله. */
+    return '<canvas class="sc-canvas" data-cardcanvas></canvas>' +
+      '<span class="sc-src-host" data-cardhost data-src="' + esc(src) + '"></span>';
   }
 
   function soundBtn() {
@@ -746,14 +796,15 @@
         hs[q].setAttribute('data-phase', ph);
         /* the new period's clip takes over, keeping the sound as it is */
         var vs = (window.CARD_VIDEO && window.CARD_VIDEO[App.scene.win()]) || '';
-        var vv = hs[q].querySelectorAll('[data-cardvid]');
-        if (vs && vv.length) {
-          for (var j = 0; j < vv.length; j++) {
-            if (vv[j].getAttribute('src') !== vs) vv[j].setAttribute('src', vs);
-            vv[j].muted = !App.cardSound.on;
-            try { var pr2 = vv[j].play(); if (pr2 && pr2.catch) pr2.catch(function () {}); } catch (e) {}
+        if (vs) {
+          var host = hs[q].querySelector('[data-cardhost]');
+          if (host) host.setAttribute('data-src', vs);
+          setCardSrc(vs);
+          if (cardEl) {
+            cardEl.muted = !App.cardSound.on;
+            try { cardEl.volume = App.cardSound.on ? 1 : 0; } catch (e) {}
+            try { var pr2 = cardEl.play(); if (pr2 && pr2.catch) pr2.catch(function () {}); } catch (e) {}
           }
-          /* the new period starts on the first clip of the pair */
           if (hs[q] === document.querySelector('.screen.on .hero')) startClipLoop();
         }
       }
@@ -790,7 +841,7 @@
   function registrySync() {
     var now = Array.prototype.slice.call(document.querySelectorAll('[data-cardvid]'));
     for (var i = 0; i < clipRegistry.length; i++) {
-      if (now.indexOf(clipRegistry[i]) < 0) stopClip(clipRegistry[i]);
+      if (now.indexOf(clipRegistry[i]) < 0 && !clipRegistry[i].__keep) stopClip(clipRegistry[i]);
     }
     clipRegistry = now;
     return now;
@@ -849,9 +900,7 @@
     var band = document.querySelector('.screen.on .vid-band');
     if (band) {
       var cv = band.querySelector('[data-cardcanvas]');
-      var vs = band.querySelectorAll('[data-cardvid]');
-      var act = null;
-      for (var i = 0; i < vs.length; i++) if (vs[i].hasAttribute('data-active')) act = vs[i];
+      var act = band.querySelector('[data-cardvid]');
       if (cv && act && act.readyState >= 2) {
         var dpr = Math.min(window.devicePixelRatio || 1, 2);
         var w = Math.round(cv.clientWidth * dpr) || 1;
@@ -871,59 +920,31 @@
   }
   App.startDrawing = startDrawing;
 
-  /* ---------- seamless hand-over between the pair ---------- */
+  /* ---------- the single clip: no A/B pair, no seek at the end ---------- */
   var clipPair = { a: null, b: null, active: 'a', timer: null };
   window.__clipEvents = [];
   function stopClipLoop() {
     if (clipPair.timer) { clearInterval(clipPair.timer); clipPair.timer = null; }
     clipPair.a = null; clipPair.b = null;
   }
-  function pairEls() {
-    var band = document.querySelector('.screen.on .vid-band');
-    if (!band) return null;
-    var a = band.querySelector('[data-ab="a"]'), b = band.querySelector('[data-ab="b"]');
-    return (a && b) ? { a: a, b: b } : null;
-  }
   function setActive(el) {
     var vs = document.querySelectorAll('[data-cardvid]');
     for (var i = 0; i < vs.length; i++) vs[i].removeAttribute('data-active');
     if (el) el.setAttribute('data-active', '1');
   }
+
   function startClipLoop() {
     stopClipLoop();
-    var p = pairEls();
-    if (!p) return;
-    clipPair.a = p.a; clipPair.b = p.b; clipPair.active = 'a';
-    p.a.style.opacity = 1; p.b.style.opacity = 0;
-    p.b.muted = true; try { p.b.volume = 0; } catch (e) {}
-    setActive(p.a);
-    clipPair.timer = setInterval(tickPair, 90);
+    attachCardEl();
+    setActive(cardEl);
+    if (cardEl) {
+      cardEl.loop = true;
+      cardEl.muted = !cardSound.on;
+      try { cardEl.volume = cardSound.on ? 1 : 0; } catch (e) {}
+      if (cardEl.paused) { try { var pr = cardEl.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} }
+    }
     startDrawing();
     applySound();
-  }
-  function tickPair() {
-    var A = clipPair.a, B = clipPair.b;
-    if (!A || !B || !A.duration || clipPair.busy) return;
-    var cur = clipPair.active === 'a' ? A : B;
-    var oth = clipPair.active === 'a' ? B : A;
-    if (cur.paused) return;
-    if (cur.duration - cur.currentTime > 0.32) return;
-    /* the whole hand-over runs in one go: the incoming clip is silent and the
-       outgoing one is already inactive before it is paused, so nothing can
-       resume it and no second sound can start. The incoming clip starts in the
-       same block, so the picture never sits on a stopped frame. */
-    clipPair.busy = 1;
-    try { oth.muted = true; oth.volume = 0; } catch (e) {}
-    try { oth.currentTime = 0; } catch (e) {}
-    setActive(oth);
-    try { var pr = oth.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
-    try { cur.pause(); } catch (e) {}
-    cur.muted = true; try { cur.volume = 0; } catch (e) {}
-    try { cur.currentTime = 0; } catch (e) {}
-    applySound();
-    clipPair.active = clipPair.active === 'a' ? 'b' : 'a';
-    window.__clipEvents.push({ at: Math.round((window.performance && performance.now) ? performance.now() : Date.now()) });
-    clipPair.busy = 0;
   }
 
   /* the rule the card lives by, checked four times a second: one clip runs, at
@@ -1105,7 +1126,7 @@
       perm: 'محتاج إذن من المتصفح الأول — افتح إعدادات الموقع واسمح بالوصول',
       net: 'مفيش اتصال بالإنترنت — جرّب لما الشبكة ترجع',
       storage: 'مساحة التخزين على جهازك مليانة — امسح شوية بيانات وجرّب تاني',
-      file: 'الملف مش صالح — تأكد إنه نسخة من اتر أثر',
+      file: 'الملف مش صالح — تأكد إنه نسخة من رفيق',
       cancel: 'اتلغت العملية',
       unknown: 'حصل خطأ غير متوقع — جرّب تاني'
     };
@@ -1421,7 +1442,9 @@
       if (appEl0) appEl0.classList.remove('mchrome-page');
     }
     /* المصحف يفتح على آخر صفحة وقف عندها، مش على الفهرس */
-    if (name === 'mushaf' && !window.QURAN) {
+    /* الشرط بيتأكد من بيانات المصحف كلها مش بس القرآن: «آية اليوم» في
+       الرئيسية بتحمّل quran.js لوحده، وساعتها كان المصحف بيفتح ناقص. */
+    if (name === 'mushaf' && !(window.QURAN && (window.PAGES2 || window.PAGES))) {
       /* أول فتح للمصحف: نطلب بياناته ثم نكمل الرسم */
       var host = document.getElementById('s-mushaf');
       if (host && !host.dataset.loading) {
@@ -1522,6 +1545,9 @@
     for (var i = 0; i < vs.length; i++) {
       var v = vs[i];
       var isClip = v.hasAttribute('data-cardvid');
+      /* العنصر الثابت بتاع الكارت مش بيتوقف وقت إعادة الرسم: بيبقى بره
+         الشاشة لحظة صغيرة وهو شغال، وممنوع يتلمس */
+      if (v.__keep) continue;
       if (act && act.contains(v)) {
         /* inside the visible screen: any video the eye cannot see must be quiet */
         if (v.tagName === 'VIDEO' && !v.getClientRects().length && !v.paused) {
@@ -1595,6 +1621,14 @@
     if (navigator.onLine !== false) return '';
     var msg = NET_NEEDS[current];
     if (!msg) return '';
+    /* لو المصحف كله متخزّن (٦٠٤ خط في atr-qcf-fonts-v1) مفيش حاجة «محتاجة إنترنت»،
+       وكانت الرسالة بتظهر غلط فوق صفحات بتترسم أصلًا من الكاش */
+    if (current === 'mushaf') {
+      try {
+        var qcfDone = JSON.parse(localStorage.getItem('atr.qcf.done') || '[]');
+        if (qcfDone && qcfDone.length >= 604) return '';
+      } catch (e) {}
+    }
     return '<div class="card" style="background:var(--gold-tint);border:1px solid #EADFC4">' +
       '<div style="font-size:12.5px;font-weight:700;color:#6B5312">أوفلاين · ' + msg + '</div></div>';
   }
@@ -1604,12 +1638,19 @@
     if (STORE_MEM) storeWarn();
     var f = App.screens[current];
     registrySync();
+    /* العنصر الثابت بيتشال من الشجرة قبل إعادة بناء الشاشة وبيرجع بعدها،
+       فمفيش عنصر جديد ومفيش رجوع لأول الكليب */
+    park();
     if (f) f();
     registrySync();
     sweepClips();
+    /* العدّاد بيتظبط الأول: startCountdown بينادي stopCountdown اللي بيوقف
+       صوت الكارت — فلو نادى بعد تشغيل الكليب كان بيعمل وقفة قصيرة كل رسم */
+    startCountdown();
+    attachCardEl();
+    registrySync();
     startClipLoop();
     cardSound.attach();
-    startCountdown();
     fitLoc();
     try { translateDom(); } catch (e) { window.__trErr = String(e && e.stack || e); }
     try {
@@ -2205,7 +2246,6 @@
       { k: 'tasbih', h: tile('tasbih', 'المسبحة', misbahaSub(), A.IC.icTasbih, 'tint-gold') },
       { k: 'goals', h: tile('goals', 'أهدافي', A.arNum(s.goals.length) + ' أهداف', A.IC.icGoals, 'tint-gold') },
       { k: 'habits', h: tile('habits', 'العادات', A.arNum(s.habits.length) + ' عادات', A.IC.icHabits, 'tint-gold') },
-      { k: 'english', h: tile('english', 'الإنجليزية', 'كلمة اليوم', A.IC.icEnglish, 'tint-teal') },
       { k: 'notes', h: tile('notes', 'المفكرة', A.arNum(s.notes.length) + ' تسجيلات', A.IC.icNotes, 'tint-teal') },
       { k: 'board', h: tile('board', 'لوحة المحتوى', A.arNum(s.board.length) + ' أفكار', A.IC.icBoard, 'tint-gold') },
       { k: 'quran', h: tile('quran', 'ورد القرآن', A.arNum(w.pages) + ' من ' + A.arNum(w.target), A.IC.icWird, 'tint-teal') },
@@ -2231,7 +2271,7 @@
     return [
       { k: 'tasks', label: 'مهامي' }, { k: 'prayer', label: 'مواقيت الصلاة' }, { k: 'adhkar', label: 'أذكاري' },
       { k: 'mushaf', label: 'المصحف' }, { k: 'tasbih', label: 'المسبحة' }, { k: 'goals', label: 'أهدافي' },
-      { k: 'habits', label: 'العادات' }, { k: 'english', label: 'الإنجليزية' }, { k: 'notes', label: 'المفكرة' },
+      { k: 'habits', label: 'العادات' }, { k: 'notes', label: 'المفكرة' },
       { k: 'board', label: 'لوحة المحتوى' }, { k: 'quran', label: 'ورد القرآن' }, { k: 'library', label: 'المكتبة' },
       { k: 'seerah', label: 'السيرة النبوية' }, { k: 'expenses', label: 'المصروفات' }, { k: 'stats', label: 'الإحصاءات' },
       { k: 'asma', label: 'أسماء الله الحسنى' }
@@ -2334,15 +2374,25 @@
       '<div class="muted" style="font-size:11.5px;text-align:center;margin-top:8px">عرض التفسير والاستماع إلى التلاوة</div></div>';
   }
 
-  /* the square next to the greeting carries the اترك أثر mark (the crescent),
+  /* the square next to the greeting carries the app mark (the crescent),
      drawn from the same logo the app icon is made of */
   App.screens.home = function () {
     var el = document.getElementById('s-home');
+    /* «آية اليوم» بتحتاج بيانات القرآن، وهي بتتحمّل عند الطلب. لو لسه مش
+       محمّلة بنطلبها هنا وبعدها نعيد رسم الرئيسية (لو لسه هي الظاهرة). */
+    if (!window.QURAN && App.ensureData) {
+      App.ensureData('quran').then(function () {
+        var on = document.querySelector('.screen.on');
+        if (on && on.id === 's-home') { try { App.render(); } catch (e) {} }
+      });
+    }
     el.innerHTML =
       '<div class="hdr"><div><div class="sub">' + A.dateLabel() + '</div><h1>' + greeting() + '</h1></div>' +
       '<div class="hdr-r"><button class="round-btn" data-act="searchOpen" data-arg="[]" aria-label="' + A.esc(A.t('بحث في كل حاجة')) + '">' + A.IC.search + '</button>' +
-      '<div class="brand" aria-hidden="true"><div class="avatar"><img src="img/avatar-logo.png" alt=""></div><div class="brand-nm">اترك أثر</div></div></div></div>' +
-      heroHTML() + (App.dailyCard ? App.dailyCard() : '') + tilesHTML() + ayahCard() + (App.hadithCard ? App.hadithCard() : '') + tasksCard() + wirdCard() + misbahaCard();
+      '<div class="brand" aria-hidden="true"><div class="avatar"><img src="img/avatar-logo.png" alt=""></div><div class="brand-nm">رفيق</div></div></div></div>' +
+      /* الرئيسية: كارت الصلاة والأوقات الستة، وبعده شبكة الاختصارات، وبعدهم
+         آية اليوم وحديث اليوم — وبس. أي كارت تاني اتشال بطلب خالد (٢٥ ديسمبر). */
+      heroHTML() + tilesHTML() + ayahCard() + (App.hadithCard ? App.hadithCard() : '');
   };
 })();
 /* Khaled Yousry — tasks, quran, goals */
@@ -3035,8 +3085,10 @@
     try { migrateReciter(A.state()); } catch (e) {}
     A.go('home');
     try { if (App.onboardGate) App.onboardGate(); } catch (e) {}
-    /* الشاشة بتخرج بعد أول رسم للرئيسية، مش قبله */
-    try { splashOff(); } catch (e) {}
+    /* شاشة البداية مبقتش تقفل لوحدها: التطبيق بيفضل وراها لحد ما المستخدم
+       يدوس «اللَّهُمَّ صَلِّ…». لو الزرار اتداس قبل ما الـboot يخلص، العنصر
+       بيكون اتشال خلاص وساعتها splashOff مش بيلاقي حاجة يعملها. */
+    try { if (window.__atrSplashDone) splashOff(); } catch (e) {}
 
     var st = A.state();
     if (st._seeded) {

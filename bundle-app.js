@@ -5074,7 +5074,23 @@
   }
 
   App.audioMode = function (m) { S().settings.audioMode = m; A.save(); A.render(); };
-  App.audioReciter = function (i) { S().settings.reciter = i; A.save(); A.render(); };
+  /* تغيير القارئ وسط التشغيل: قبل كده كان الصوت بيقف والاختيار بيتغيّر بس.
+     دلوقتي بيكمّل من نفس السورة والآية بالقارئ الجديد (ومن نفس الثانية لو
+     القارئ الجديد آية-بآية). */
+  function switchReciter(i) {
+    i = +i || 0;
+    var keep = null;
+    if (player && playing) {
+      var el = eng.els[eng.cur];
+      keep = { s: player.s, a: Math.max(0, player.a), mode: player.mode, off: el ? (el.currentTime || 0) : 0 };
+    }
+    S().settings.reciter = i;
+    if (RECITERS[i] && RECITERS[i].dir) S().settings.reciterDir = RECITERS[i].dir;
+    A.save();
+    if (keep) { playAyah(keep.s, keep.a, i, keep.mode, keep.off); A.render(); return true; }
+    A.render(); return false;
+  }
+  App.audioReciter = function (i) { switchReciter(i); };
   /* repeat: 0 off, 1 the ayah, 2 the passage (the page being read) */
   var REPEAT_LABEL = { 0: 'التكرار متوقف', 1: 'تكرار الآية', 2: 'تكرار المقطع' };
   function repeatMode() { var v = S().settings.repeat; return (v === 1 || v === 2) ? v : 0; }
@@ -7155,7 +7171,7 @@
     }).join(''));
   };
   App.mTapRec = function (i) {
-    S().settings.reciter = +i; A.save(); A.closeSheet(); A.render(); openTapCard();
+    switchReciter(i); A.closeSheet(); openTapCard();
   };
 
   function ctl(on) {

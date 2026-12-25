@@ -2607,7 +2607,15 @@
       /* أول صفحتين (الفاتحة وأول البقرة) المطبعة بتوسّط سطورهم من غير تمديد،
          وسطور نهاية السورة كمان — فالتمريرة دي مش بتلمسهم أصلًا. قبل كده كانت
          بتمدّدهم لعرض البلوك فيطلع الكلام متفرّق (شكوى خالد ٢٥ ديسمبر). */
-      var centredPage = (page === 1 || page === 2);
+      /* الصفحة بتتحدد من العنصر نفسه مش من المتغير العام: الصفحة المجاورة
+         (buildNeighbour) بتتبني وتتقاس قبل ما تتقلب، ووقتها المتغير `page`
+         لسه على الصفحة الحالية — فكانت صفحة ٢ بتتوسّط أول دخول، وبعد
+         الرجوع ليها من صفحة تانية بتتلقى متمدّدة (شكوى خالد ٢٥ ديسمبر). */
+      var hostEl = bodyEl;
+      while (hostEl && hostEl.getAttribute && !hostEl.getAttribute('data-page')) hostEl = hostEl.parentNode;
+      var pnum = (hostEl && hostEl.getAttribute) ? +(hostEl.getAttribute('data-page') || 0) : 0;
+      if (!pnum) pnum = page;
+      var centredPage = (pnum === 1 || pnum === 2);
       var rows = bodyEl.querySelectorAll('.mline');
       for (var i = 0; i < rows.length; i++) {
         if (rows[i].className.indexOf('head') >= 0) continue;
@@ -2742,7 +2750,7 @@
   function fontSources(p) {
     /* the copy the reader downloaded sits first: it is offline and instant.
        Then a bundled copy for full builds, then the CDN. */
-    var out = [], b = fontBridge(), v = '?v=162';
+    var out = [], b = fontBridge(), v = '?v=163';
     if (b) { try { if (b.fontLocal(p)) out.push('https://app.local/fonts/p' + p + '.woff2' + v); } catch (e) {} }
     out.push('fonts/qcf/p' + p + '.woff2' + v, CDN_FONT.replace('%d', p) + v);
     return out;

@@ -1,4 +1,4 @@
-const CACHE = 'atr-athar-v142';
+const CACHE = 'atr-athar-v143';
 /* كاش تنزيلات التلاوة على الويب (p36-downloads.js) — بيتحفظ بين التحديثات */
 const OFFLINE_AUDIO = 'atr-offline-audio';
 const SHELL = [
@@ -69,7 +69,7 @@ async function fontFor(p) {
 }
 
 /* سقف خطوط المصحف: ٦٠٤ خط ممكن تكبّر الكاش كتير، فبنحتفظ بآخر ١٢٠ خط */
-const FONT_CAP = 120;
+const FONT_CAP = 604;   /* خالد طلب مفيش مسح تلقائي لخطوط المصحف */
 async function trimFonts(cache) {
   try {
     const keys = await cache.keys();

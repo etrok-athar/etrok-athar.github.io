@@ -8668,7 +8668,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.8';
+  var VERSION = '1.12.9';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -18140,10 +18140,43 @@
         ? ('بيتنزّل… ' + A.arNum(pct) + '% — سيب الشاشة مفتوحة أو ارجع كمّل بعدين، العدد محفوظ')
         : (n >= TOTAL ? 'المصحف كله محفوظ — بيفتح من غير نت' : 'مش محفوظ: ' + A.arNum(TOTAL - n) + ' صفحة محتاجة نت أول مرة');
     }
+    var sline = document.getElementById('qcfStore');
+    if (sline) sline.textContent = storageLine();
     if (btn) btn.textContent = st.running ? 'بيتنزّل…' : (n >= TOTAL ? 'تنزيل تاني (تأكيد)' : 'تنزيل المصحف (' + A.arNum(93) + ' ميجا)');
   }
 
   function urlFor(p) { return CDN.replace('%d', p); }
+
+  /* ---------- التخزين: دائم قد الإمكان، ومن غير مسح تلقائي ---------- */
+  var K_PERSIST = 'atr.storage.persist';
+  var storage = { used: 0, quota: 0, persist: null };
+  function readStorage(cb) {
+    try {
+      if (!navigator.storage || !navigator.storage.estimate) { if (cb) cb(); return; }
+      navigator.storage.estimate().then(function (e) {
+        storage.used = e.usage || 0; storage.quota = e.quota || 0;
+        try {
+          if (navigator.storage.persisted) navigator.storage.persisted().then(function (v) { storage.persist = !!v; if (cb) cb(); }).catch(function () { if (cb) cb(); });
+          else if (cb) cb();
+        } catch (e2) { if (cb) cb(); }
+      }).catch(function () { if (cb) cb(); });
+    } catch (e) { if (cb) cb(); }
+  }
+  function askPersist() {
+    try {
+      if (!navigator.storage || !navigator.storage.persist) return;
+      navigator.storage.persist().then(function (ok) {
+        storage.persist = !!ok;
+        try { localStorage.setItem(K_PERSIST, ok ? '1' : '0'); } catch (e) {}
+        paint();
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function storageLine() {
+    if (!storage.quota) return 'التخزين: بنحسبه…';
+    return 'التخزين: ' + A.arNum(mb(storage.used)) + ' ميجا مستخدمة من ' + A.arNum(Math.round(storage.quota / 1073741824)) +
+      ' جيجا متاحة · ' + (storage.persist ? 'تخزين دائم مفعّل (مش بيتمسح لوحده)' : 'المتصفح مش مدّي تخزين دائم');
+  }
 
   function start() {
     if (st.running) return;
@@ -18160,6 +18193,7 @@
     for (var p = 1; p <= TOTAL; p++) if (!st.done[p]) queue.push(p);
     if (!queue.length) { paint(); return; }
     st.running = true; st.cancel = false;
+    askPersist();
     paint();
     A.toast('بدأ تنزيل خطوط المصحف');
     caches.open(CACHE).then(function (cache) {
@@ -18191,7 +18225,7 @@
         /* آخر حاجة: كليب الجمعة كمان في الكاش عشان يشتغل أوفلاين */
         fetch('jumua.mp4').then(function (r) {
           if (!r || !r.ok) return;
-          return caches.open('atr-athar-v142').then(function (c) { return c.put(location.origin + '/jumua.mp4', r.clone()); });
+          return caches.open('atr-athar-v143').then(function (c) { return c.put(location.origin + '/jumua.mp4', r.clone()); });
         }).catch(function () {});
       }
     }).catch(function () { st.running = false; paint(); });
@@ -18225,6 +18259,7 @@
         '<b id="qcfCount" style="display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:2px">نزّل ' + A.arNum(n) + ' من ' + A.arNum(TOTAL) + ' — ' + A.arNum(mb(st.bytes)) + ' ميجا</b></div>' +
       '<div style="height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 8px">' +
         '<i id="qcfFill" style="display:block;height:100%;width:' + pct + '%;background:var(--teal);border-radius:99px;transition:width .25s"></i></div>' +
+      '<div class="muted" id="qcfStore" style="font-size:11px;line-height:1.7;margin:0 0 4px">' + storageLine() + '</div>' +
       '<div class="muted" id="qcfHint" style="font-size:11.5px;line-height:1.8;margin-bottom:8px">' +
         (n >= TOTAL ? 'المصحف كله محفوظ — بيفتح من غير نت' : 'مش محفوظ: ' + A.arNum(TOTAL - n) + ' صفحة محتاجة نت أول مرة') + '</div>' +
       '<label class="srow" style="cursor:pointer"><span>نزّل على الواي فاي بس</span>' +
@@ -18253,11 +18288,17 @@
       if (close) sheet.insertBefore(box, close); else sheet.appendChild(box);
       loadDone();
       paint();
+      readStorage(function () { paint(); });
+      askPersist();
       /* شريط التقدم بيتحدّث طول ما الشيت مفتوح */
       if (App.__qcfTimer) clearInterval(App.__qcfTimer);
+      App.__qcfTicks = 0;
       App.__qcfTimer = setInterval(function () {
         if (!document.getElementById('qcfBox')) { clearInterval(App.__qcfTimer); App.__qcfTimer = null; return; }
         paint();
+        /* مساحة التخزين بتتحدّث كل ~٥ ثواني وهي الشيت مفتوح */
+        App.__qcfTicks++;
+        if (App.__qcfTicks % 7 === 0) readStorage(function () { paint(); });
       }, 700);
     } catch (e) {}
   };

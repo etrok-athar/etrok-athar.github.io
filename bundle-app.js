@@ -4191,6 +4191,7 @@
         el._headTrimmedFile = file;
       } catch (e) {}
     };
+    el.onseeked = function () { try { timedStep(); } catch (e) {} };
     el.src = src;
     try { el.load(); } catch (e) {}
   }
@@ -4304,26 +4305,33 @@
     return i;
   }
   var timedTick = null;
+  /* خطوة واحدة: تحسب الآية من موضع الصوت وترسمها. بتتنادى من المؤقّت ومن
+     حدث «seeked» كمان، عشان لو المستخدم سحب المؤشر أو انتقل لموضع تاني
+     التحديد يتبع الصوت فورًا بدل ما يفضل على الآية القديمة */
+  function timedStep() {
+    if (!player || !player.timed) { timedStop(); return; }
+    var el = eng.els[eng.cur];
+    if (!el) return;
+    /* المؤقّت ما يقفش لمجرد إن العلم الداخلي «playing» لحظة كذا؛ المقياس
+       الحقيقي هو عنصر الصوت نفسه */
+    if (!playing && el.paused) { timedStop(); return; }
+    var t = el.currentTime || 0;
+    var a = ayahAt(timingMap(player.rec), player.s, t);
+    if (player.stopA != null && a >= player.stopA) {
+      stopAudio(); playing = false; renderPlayer(); A.render();
+      A.toast('خلصت الآية');
+      timedStop();
+      return;
+    }
+    if (a === player.a) return;
+    player.a = a;
+    renderPlayer();
+    /* الصفحة تتبع الآية اللي بتتقرأ، والتظليل يترسم عليها */
+    followPlayer();
+  }
   function timedStart() {
     timedStop();
-    timedTick = setInterval(function () {
-      if (!player || !player.timed || !playing) { timedStop(); return; }
-      var el = eng.els[eng.cur];
-      if (!el) return;
-      var t = el.currentTime || 0;
-      var a = ayahAt(timingMap(player.rec), player.s, t);
-      if (player.stopA != null && a >= player.stopA) {
-        stopAudio(); playing = false; renderPlayer(); A.render();
-        A.toast('خلصت الآية');
-        timedStop();
-        return;
-      }
-      if (a === player.a) return;
-      player.a = a;
-      renderPlayer();
-      /* الصفحة تتبع الآية اللي بتتقرأ، والتظليل يترسم عليها */
-      followPlayer();
-    }, 120);
+    timedTick = setInterval(timedStep, 120);
   }
   function timedStop() { if (timedTick) { clearInterval(timedTick); timedTick = null; } }
 
@@ -6358,7 +6366,9 @@
   }
 
   function markAyah(vk, on) {
-    var old = document.querySelectorAll('#mbody .ayah-tband');
+    /* التحديد واحد بس: كان بيفضل شريط الآية القديم مرسوم لو كان اتعلّم قبل
+       إعادة رسم، فكان ممكن يبان أكتر من آية متعلّمة في نفس الوقت */
+    var old = document.querySelectorAll('.ayah-tband');
     for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
     if (!on || !vk || !/^[0-9]+:[0-9]+$/.test(String(vk))) return;
     var cur = document.querySelectorAll('#mbody .w[data-vk="' + vk + '"]');

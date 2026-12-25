@@ -1,4 +1,4 @@
-const CACHE = 'atr-athar-v137';
+const CACHE = 'atr-athar-v138';
 /* كاش تنزيلات التلاوة على الويب (p36-downloads.js) — بيتحفظ بين التحديثات */
 const OFFLINE_AUDIO = 'atr-offline-audio';
 const SHELL = [

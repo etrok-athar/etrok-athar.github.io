@@ -607,6 +607,61 @@
   };
   App.cardSound = cardSound;
 
+  /* ---------- the one clip element, kept across re-renders ---------- */
+  var cardEl = null, cardElSrc = '';
+  function makeCardEl() {
+    var v = document.createElement('video');
+    v.className = 'sc-src';
+    v.setAttribute('data-cardvid', '');
+    v.setAttribute('data-active', '1');
+    v.setAttribute('playsinline', '');
+    v.setAttribute('webkit-playsinline', '');
+    v.setAttribute('x-webkit-airplay', 'allow');
+    v.setAttribute('disablepictureinpicture', '');
+    v.setAttribute('disableremoteplayback', '');
+    v.setAttribute('preload', 'auto');
+    v.setAttribute('tabindex', '-1');
+    v.setAttribute('controlslist', 'nodownload nofullscreen noplaybackrate');
+    v.loop = true; v.muted = true; v.autoplay = true;
+    v.__keep = 1;
+    return v;
+  }
+  function setCardSrc(src) {
+    if (!cardEl || !src || cardElSrc === src) return;
+    cardElSrc = src;
+    cardEl.setAttribute('src', src);
+    try { cardEl.load(); } catch (e) {}
+  }
+  /* بيتنادى بعد كل رسم: بيعيد العنصر لمكانه في الكارت الجديد من غير ما يلمس
+     موضع التشغيل ولا الكليب */
+  var parkNode = null;
+  function park() {
+    if (!cardEl) return;
+    if (!parkNode) {
+      parkNode = document.createElement('div');
+      parkNode.className = 'sc-park';
+      document.body.appendChild(parkNode);
+    }
+    if (cardEl.parentNode !== parkNode) parkNode.appendChild(cardEl);
+    /* النقل نفسه ممكن يوقف التشغيل في كروم: بنرجّعه في نفس اللحظة */
+    if (cardEl.paused) { try { var pp = cardEl.play(); if (pp && pp.catch) pp.catch(function () {}); } catch (e) {} }
+  }
+  function attachCardEl() {
+    var host = document.querySelector('.screen.on .vid-band [data-cardhost]');
+    if (!host) {
+      if (cardEl && cardEl.parentNode) cardEl.parentNode.removeChild(cardEl);
+      return;
+    }
+    if (!cardEl) cardEl = makeCardEl();
+    setCardSrc(host.getAttribute('data-src') || '');
+    if (cardEl.parentNode !== host) host.appendChild(cardEl);
+    cardEl.muted = !cardSound.on;
+    try { cardEl.volume = cardSound.on ? 1 : 0; } catch (e) {}
+    if (cardEl.paused) { try { var p = cardEl.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+  }
+  App.cardEl = function () { return cardEl; };
+  App.attachCardEl = attachCardEl;
+
   /* One looping video per period; its own audio is the card's sound. Nothing
      renders until the videos are dropped in and CARD_VIDEO points at them. */
   function cardVideo() {
@@ -614,17 +669,10 @@
     if (!m) return '';
     var src = m[App.scene.win()] || '';
     if (!src) return '';
-    /* Nothing of the clip is ever shown as a video element: the frames are drawn
-       onto a canvas and the sound goes through one Web Audio gain, so the page
-       has no visible <video> the system could hang a play button on. The two
-       clips themselves sit in a 1px invisible box as frame sources. */
-    var one = function (ab, active) {
-      return '<video class="sc-src" data-cardvid data-ab="' + ab + '"' + (active ? ' data-active="1"' : '') +
-        ' autoplay muted loop playsinline webkit-playsinline x-webkit-airplay="allow" preload="auto" disablepictureinpicture disableremoteplayback ' +
-        'tabindex="-1" controlslist="nodownload nofullscreen noplaybackrate" ' +
-        'src="' + src + '"></video>';
-    };
-    return '<canvas class="sc-canvas" data-cardcanvas></canvas>' + one('a', true) + one('b', false);
+    /* عنصر الفيديو نفسه مش بيتعمل من الماركب: عنصر واحد ثابت بيتنقل بين
+       الرسمات، فالعدّاد لما يعيد الرسم كل ٣٠ ثانية الكليب ما يرجعش لأوله. */
+    return '<canvas class="sc-canvas" data-cardcanvas></canvas>' +
+      '<span class="sc-src-host" data-cardhost data-src="' + esc(src) + '"></span>';
   }
 
   function soundBtn() {
@@ -749,14 +797,15 @@
         hs[q].setAttribute('data-phase', ph);
         /* the new period's clip takes over, keeping the sound as it is */
         var vs = (window.CARD_VIDEO && window.CARD_VIDEO[App.scene.win()]) || '';
-        var vv = hs[q].querySelectorAll('[data-cardvid]');
-        if (vs && vv.length) {
-          for (var j = 0; j < vv.length; j++) {
-            if (vv[j].getAttribute('src') !== vs) vv[j].setAttribute('src', vs);
-            vv[j].muted = !App.cardSound.on;
-            try { var pr2 = vv[j].play(); if (pr2 && pr2.catch) pr2.catch(function () {}); } catch (e) {}
+        if (vs) {
+          var host = hs[q].querySelector('[data-cardhost]');
+          if (host) host.setAttribute('data-src', vs);
+          setCardSrc(vs);
+          if (cardEl) {
+            cardEl.muted = !App.cardSound.on;
+            try { cardEl.volume = App.cardSound.on ? 1 : 0; } catch (e) {}
+            try { var pr2 = cardEl.play(); if (pr2 && pr2.catch) pr2.catch(function () {}); } catch (e) {}
           }
-          /* the new period starts on the first clip of the pair */
           if (hs[q] === document.querySelector('.screen.on .hero')) startClipLoop();
         }
       }
@@ -793,7 +842,7 @@
   function registrySync() {
     var now = Array.prototype.slice.call(document.querySelectorAll('[data-cardvid]'));
     for (var i = 0; i < clipRegistry.length; i++) {
-      if (now.indexOf(clipRegistry[i]) < 0) stopClip(clipRegistry[i]);
+      if (now.indexOf(clipRegistry[i]) < 0 && !clipRegistry[i].__keep) stopClip(clipRegistry[i]);
     }
     clipRegistry = now;
     return now;
@@ -852,9 +901,7 @@
     var band = document.querySelector('.screen.on .vid-band');
     if (band) {
       var cv = band.querySelector('[data-cardcanvas]');
-      var vs = band.querySelectorAll('[data-cardvid]');
-      var act = null;
-      for (var i = 0; i < vs.length; i++) if (vs[i].hasAttribute('data-active')) act = vs[i];
+      var act = band.querySelector('[data-cardvid]');
       if (cv && act && act.readyState >= 2) {
         var dpr = Math.min(window.devicePixelRatio || 1, 2);
         var w = Math.round(cv.clientWidth * dpr) || 1;
@@ -874,59 +921,31 @@
   }
   App.startDrawing = startDrawing;
 
-  /* ---------- seamless hand-over between the pair ---------- */
+  /* ---------- the single clip: no A/B pair, no seek at the end ---------- */
   var clipPair = { a: null, b: null, active: 'a', timer: null };
   window.__clipEvents = [];
   function stopClipLoop() {
     if (clipPair.timer) { clearInterval(clipPair.timer); clipPair.timer = null; }
     clipPair.a = null; clipPair.b = null;
   }
-  function pairEls() {
-    var band = document.querySelector('.screen.on .vid-band');
-    if (!band) return null;
-    var a = band.querySelector('[data-ab="a"]'), b = band.querySelector('[data-ab="b"]');
-    return (a && b) ? { a: a, b: b } : null;
-  }
   function setActive(el) {
     var vs = document.querySelectorAll('[data-cardvid]');
     for (var i = 0; i < vs.length; i++) vs[i].removeAttribute('data-active');
     if (el) el.setAttribute('data-active', '1');
   }
+
   function startClipLoop() {
     stopClipLoop();
-    var p = pairEls();
-    if (!p) return;
-    clipPair.a = p.a; clipPair.b = p.b; clipPair.active = 'a';
-    p.a.style.opacity = 1; p.b.style.opacity = 0;
-    p.b.muted = true; try { p.b.volume = 0; } catch (e) {}
-    setActive(p.a);
-    clipPair.timer = setInterval(tickPair, 90);
+    attachCardEl();
+    setActive(cardEl);
+    if (cardEl) {
+      cardEl.loop = true;
+      cardEl.muted = !cardSound.on;
+      try { cardEl.volume = cardSound.on ? 1 : 0; } catch (e) {}
+      if (cardEl.paused) { try { var pr = cardEl.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} }
+    }
     startDrawing();
     applySound();
-  }
-  function tickPair() {
-    var A = clipPair.a, B = clipPair.b;
-    if (!A || !B || !A.duration || clipPair.busy) return;
-    var cur = clipPair.active === 'a' ? A : B;
-    var oth = clipPair.active === 'a' ? B : A;
-    if (cur.paused) return;
-    if (cur.duration - cur.currentTime > 0.32) return;
-    /* the whole hand-over runs in one go: the incoming clip is silent and the
-       outgoing one is already inactive before it is paused, so nothing can
-       resume it and no second sound can start. The incoming clip starts in the
-       same block, so the picture never sits on a stopped frame. */
-    clipPair.busy = 1;
-    try { oth.muted = true; oth.volume = 0; } catch (e) {}
-    try { oth.currentTime = 0; } catch (e) {}
-    setActive(oth);
-    try { var pr = oth.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
-    try { cur.pause(); } catch (e) {}
-    cur.muted = true; try { cur.volume = 0; } catch (e) {}
-    try { cur.currentTime = 0; } catch (e) {}
-    applySound();
-    clipPair.active = clipPair.active === 'a' ? 'b' : 'a';
-    window.__clipEvents.push({ at: Math.round((window.performance && performance.now) ? performance.now() : Date.now()) });
-    clipPair.busy = 0;
   }
 
   /* the rule the card lives by, checked four times a second: one clip runs, at
@@ -1525,6 +1544,9 @@
     for (var i = 0; i < vs.length; i++) {
       var v = vs[i];
       var isClip = v.hasAttribute('data-cardvid');
+      /* العنصر الثابت بتاع الكارت مش بيتوقف وقت إعادة الرسم: بيبقى بره
+         الشاشة لحظة صغيرة وهو شغال، وممنوع يتلمس */
+      if (v.__keep) continue;
       if (act && act.contains(v)) {
         /* inside the visible screen: any video the eye cannot see must be quiet */
         if (v.tagName === 'VIDEO' && !v.getClientRects().length && !v.paused) {
@@ -1607,12 +1629,19 @@
     if (STORE_MEM) storeWarn();
     var f = App.screens[current];
     registrySync();
+    /* العنصر الثابت بيتشال من الشجرة قبل إعادة بناء الشاشة وبيرجع بعدها،
+       فمفيش عنصر جديد ومفيش رجوع لأول الكليب */
+    park();
     if (f) f();
     registrySync();
     sweepClips();
+    /* العدّاد بيتظبط الأول: startCountdown بينادي stopCountdown اللي بيوقف
+       صوت الكارت — فلو نادى بعد تشغيل الكليب كان بيعمل وقفة قصيرة كل رسم */
+    startCountdown();
+    attachCardEl();
+    registrySync();
     startClipLoop();
     cardSound.attach();
-    startCountdown();
     fitLoc();
     try { translateDom(); } catch (e) { window.__trErr = String(e && e.stack || e); }
     try {
@@ -8633,7 +8662,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.5';
+  var VERSION = '1.12.6';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {

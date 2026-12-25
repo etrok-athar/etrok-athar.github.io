@@ -370,8 +370,10 @@ function __atrPill(id, text, onClick) {
   return el;
 }
 function __atrHide(id) { var el = document.getElementById(id); if (el) el.style.display = 'none'; }
-/* التطبيق مش محتاج Service Worker: الملفات جواه أصلًا، والكاش بيدير الملفات المحلية */
-if (false) {
+/* الـservice worker هو اللي بيخلي الموقع يفتح من غير نت ويقدّم التلاوات
+   المحفوظة في كاش المتصفح (atr-offline-audio). كان متعطّل، فالتنزيل كان
+   بيتحفظ في الكاش ومحدش بيقدّمه أوفلاين. */
+if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
       /* a new build must land on the next load, not the one after it: when the

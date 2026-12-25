@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="splashing">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#FDF9F1">
+<meta name="theme-color" content="#0F1E33">
 <meta name="description" content="رفيق — تطبيق خالد يسري: المصحف، الأذكار، الصلاة، المهام، الأهداف والملاحظات.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="رفيق">
 <title>رفيق</title>
 <link rel="stylesheet" href="qcf.css">
@@ -88,7 +88,6 @@
   <div class="rf-line" id="rfLine">صلِّ على سيدنا محمد</div>
   <button type="button" id="spEnter" class="rf-btn">اللَّهُمُّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى سَيِّدِنَا مُحَمَّدٍ</button>
   <audio id="rfAudio" preload="auto" playsinline src="audio/rafiq-splash.mp3"></audio>
-  <button type="button" id="rfSnd" class="rf-snd" aria-label="تشغيل الصوت">🔊 تشغيل الصوت</button>
 </div>
 
 <script>
@@ -174,16 +173,14 @@
     timer = null;
   }
 
-  /* الصوت: المتصفح بيمنع التشغيل التلقائي قبل أي لمسة. بنجرّب على طول، ولو اترفض
-     بنعرض زر صوت صغير، وأول لمسة في الصفحة بتفتح الصوت للأصل كله (بنحفظها)،
-     ولو الحركة لسه شغالة بنلحق الصوت من نفس اللحظة. */
+  /* الصوت: المتصفح بيمنع التشغيل التلقائي قبل أي لمسة. بنجرّب على طول، وأول لمسة
+     في أي مكان في الصفحة بتفتح الصوت للأصل كله (بنحفظها)، ولو الحركة لسه شغالة
+     بنلحق الصوت من نفس اللحظة. مفيش أي زرار أو عنصر ظاهر للصوت. */
   var SND_KEY = 'atr_snd_unlock';
-  var blocked = false, gestureArmed = false, sndBtn = document.getElementById('rfSnd');
+  var gestureArmed = false;
   function sndUnlocked() { try { return localStorage.getItem(SND_KEY) === '1'; } catch (e) { return false; } }
   function markUnlocked() { try { localStorage.setItem(SND_KEY, '1'); } catch (e) {} }
   function elapsed() { return Math.min((performance.now() - t0) / 1000, TL.end); }
-  function hideSnd() { if (sndBtn) sndBtn.classList.remove('on'); }
-  function showSnd() { if (sndBtn && !opened && !done) sndBtn.classList.add('on'); }
   function startAudio(from) {
     if (!audio) return;
     /* التشغيل الأول جوه اللمسة نفسها (شرط المتصفحات)، وبعدها نظبط المكان —
@@ -199,9 +196,9 @@
       if (++tries < 25) setTimeout(seekTo, 100);
       else seeked = true;
     }
-    try { p = audio.play(); } catch (e) { blocked = true; showSnd(); return; }
+    try { p = audio.play(); } catch (e) { armGesture(); return; }
     if (p && p.then) {
-      p.then(seekTo).catch(function () { blocked = true; showSnd(); armGesture(); });
+      p.then(seekTo).catch(function () { armGesture(); });
       setTimeout(seekTo, 120);
     } else { seekTo(); }
   }
@@ -215,9 +212,7 @@
   }
   function onGesture(e) {
     var tg = e && e.target;
-    if (tg && tg.closest && tg.closest('#rfSnd')) return;  /* زر الصوت بيعالج نفسه */
     markUnlocked();
-    hideSnd();
     if (opened || done) return;            /* الحركة خلصت — مش هنشغّل صوت متأخر */
     if (tg && tg.closest && tg.closest('#rfLogo, #spEnter')) return; /* اللمسة دي بتفتح التطبيق */
     if (audio && audio.paused) startAudio(elapsed());
@@ -226,7 +221,6 @@
   function play() {
     stop();
     done = false;
-    blocked = false;
     gestureArmed = false;
     if (audio) {
       try { audio.pause(); } catch (e) {}
@@ -236,31 +230,42 @@
     function step() {
       var t = (performance.now() - t0) / 1000;
       seek(t);
-      if (t >= TL.end) { done = true; seek(TL.end); stop(); hideSnd(); }
+      if (t >= TL.end) { done = true; seek(TL.end); stop(); }
     }
     function loop() { step(); if (!done) raf = requestAnimationFrame(loop); }
     raf = requestAnimationFrame(loop);
     timer = setInterval(step, 33);
   }
 
+  /* ثيم المتصفح/شريط الحالة كحلي طول ما شاشة البداية ظاهرة، وبعدها بيرجع لثيم التطبيق */
+  function setBar(navy) {
+    var meta = document.querySelector('meta[name=theme-color]');
+    if (!meta) return;
+    if (navy) { meta.setAttribute('content', '#0F1E33'); return; }
+    var root = document.documentElement, bg;
+    if (root.getAttribute('data-palette')) {
+      bg = getComputedStyle(root).getPropertyValue('--bg1').trim();
+    } else {
+      bg = root.getAttribute('data-theme') === 'dark' ? '#0E1613' : '#FDF9F1';
+    }
+    meta.setAttribute('content', bg || '#FDF9F1');
+  }
+  setBar(true);
+  window.addEventListener('load', function () { if (!opened) setBar(true); });
+  setTimeout(function () { if (!opened) setBar(true); }, 120);
+
   function openApp() {
     if (opened) return;
     opened = true;
     stop();
+    document.documentElement.classList.remove('splashing');
+    setBar(false);
     if (audio) { try { audio.pause(); } catch (e) {} }
     try { window.__atrSplashDone = true; } catch (e) {}
     sp.className = 'off';
     setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 420);
   }
 
-  function onSndTap(e) {
-    if (e && e.stopPropagation) e.stopPropagation();
-    markUnlocked();
-    hideSnd();
-    if (audio && !audio.paused) return;
-    startAudio(elapsed());
-  }
-  if (sndBtn) { sndBtn.addEventListener('pointerdown', onSndTap); sndBtn.addEventListener('click', onSndTap); }
   logo.addEventListener('click', openApp);
   logo.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openApp(); }

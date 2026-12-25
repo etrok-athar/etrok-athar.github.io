@@ -1091,8 +1091,17 @@ body:has(.ovl:not(.off)) #msliderBox{opacity:0;pointer-events:none}
 .rfav svg{pointer-events:none}
 
 /* ---------- splash (رفيق) ---------- */
-#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  background:radial-gradient(circle at 50% 46%,#0F1E33 0%,#050B14 78%);
+/* شاشة البداية مالية الشاشة: 100dvh + الهوامن الآمنة، والخلفية الكحلية بتمتد
+   لحد حواف الشاشة (مفيش شرايط فاضية فوق أو تحت) */
+html.splashing,html.splashing body{background:#0F1E33;overscroll-behavior:none}
+#splash{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  width:100%;height:100%;height:100dvh;min-height:100vh;min-height:100dvh;
+  box-sizing:border-box;
+  padding:calc(env(safe-area-inset-top,0px) + 8px) env(safe-area-inset-right,0px) calc(env(safe-area-inset-bottom,0px) + 8px) env(safe-area-inset-left,0px);
+  background-color:#0F1E33;
+  background-image:radial-gradient(120% 90% at 50% 46%,#0F1E33 0%,#050B14 78%);
+  background-repeat:no-repeat;background-size:100% 100%;
   -webkit-tap-highlight-color:transparent;transition:opacity .42s ease}
 #splash.off{opacity:0;pointer-events:none}
 #splash .rf-logo{width:min(64vw,44vh,420px);height:auto;display:block;overflow:visible;cursor:pointer;outline:none}
@@ -1103,12 +1112,6 @@ body:has(.ovl:not(.off)) #msliderBox{opacity:0;pointer-events:none}
   background:linear-gradient(180deg,#DCC084 0%,#C9A45C 100%);box-shadow:0 10px 24px rgba(0,0,0,.35);
   opacity:0;transform:translateY(12px);transition:opacity .55s ease,transform .55s ease}
 #splash .rf-btn:active{transform:scale(.98)}
-#splash .rf-snd{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 26px);
-  display:none;border:1px solid rgba(242,232,207,.38);background:rgba(242,232,207,.09);color:#F2E8CF;
-  font-family:inherit;font-size:13px;font-weight:800;padding:9px 15px;border-radius:999px;cursor:pointer;
-  -webkit-tap-highlight-color:transparent}
-#splash .rf-snd.on{display:inline-block}
-#splash .rf-snd:active{transform:translateX(-50%) scale(.97)}
 #splash.reveal .rf-line{opacity:1;transform:none}
 #splash.reveal .rf-btn{opacity:1;transform:none;transition-delay:.22s}
 

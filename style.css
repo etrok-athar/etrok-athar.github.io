@@ -1875,3 +1875,18 @@ input[type=text],textarea{unicode-bidi:plaintext}
 
 /* مكان مؤقت لعنصر الفيديو وقت إعادة رسم الشاشة: بيانقل مش بيتشال، عشان الصوت والصورة ما يقفوش */
 .sc-park{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;pointer-events:none;opacity:.01;z-index:0}
+
+/* ---------- مشغّل الصوت في المصحف: شريط واضح بمساحات لمس ٤٤px ---------- */
+.mushaf-bar{position:fixed;left:0;right:0;transform:none;bottom:calc(6px + env(safe-area-inset-bottom));
+  z-index:18;padding:0 max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left));
+  display:flex;justify-content:center;pointer-events:none}
+.mushaf-bar .pbar{pointer-events:auto;display:flex;align-items:center;gap:10px;height:48px;padding:2px 6px;
+  border-radius:16px;width:max-content;max-width:100%;box-sizing:border-box;
+  box-shadow:0 6px 20px rgba(70,45,10,.22)}
+.mushaf-bar .pb-btn{width:44px;height:44px;border-radius:14px}
+.mushaf-bar .pb-btn svg{width:20px;height:20px}
+.mushaf-bar .pb-play{width:44px;height:44px}
+.mushaf-bar .pb-play svg{width:18px;height:18px}
+[data-theme="dark"] .mushaf-bar .pbar{box-shadow:0 6px 20px rgba(0,0,0,.55)}
+/* سطر الجزء/الصفحة بيفضى مكانه للشريط وهو مفتوح، فمفيش تراكب */
+body.player-open #s-mushaf .mfoot,body.player-open #s-mushaf .mfoot.lft{opacity:0;transition:opacity .15s ease}

@@ -4478,9 +4478,15 @@
     }
     syncTapCard();
     if (!bar) return;
-    if (!player) { bar.innerHTML = ''; bar.style.display = 'none'; return; }
+    if (!player) {
+      bar.innerHTML = '';
+      bar.style.display = 'none';
+      document.body.classList.remove('player-open');
+      return;
+    }
     var s = player.s, a = player.a;
-    bar.style.display = 'block';
+    bar.style.display = 'flex';
+    document.body.classList.add('player-open');
     var title = (a >= 0) ? (A.esc(surahName(s)) + ' · آية ' + A.arNum(a + 1)) : A.esc(surahName(s));
     /* قارئ ملفه سورة كاملة ومن غير جدول أوقات: سطر صريح بدل ما المستخدم
        يستنى تحديد مش موجود */
@@ -8662,7 +8668,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.6';
+  var VERSION = '1.12.7';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {

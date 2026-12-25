@@ -8713,7 +8713,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.43';
+  var VERSION = '1.12.44';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -18827,5 +18827,588 @@
         if (App.__qcfTicks % 7 === 0) readStorage(function () { paint(); });
       }, 700);
     } catch (e) {}
+  };
+})();
+
+;
+/* ==== p58-redesign.js ==== */
+/* Khaled Yousry — تصميم ديسمبر ٢٠٢٦ المعتمد لشاشات: المهام / الأهداف / العادات.
+   الشاشات التلاتة دي بس، وبتستخدم نفس بيانات التطبيق (s.tasks / s.goals / s.habits)
+   ونفس الأفعال الموجودة (toggleTask / taskSheet / goalStep / habitToggle)،
+   فكل حاجة بتتحفظ زي ما هي. مفيش أي لمس للمصحف أو أي شاشة تانية. */
+(function () {
+  'use strict';
+  var A = App._, S = function () { return A.state(); };
+  function T(x) { return A.t(x); }
+  function esc(x) { return A.esc(x == null ? '' : String(x)); }
+  function an(n) { return A.arNum(n); }
+  if (!A || !App.screens) return;
+
+  /* ---------- ستايل الشاشات التلاتة ---------- */
+  (function () {
+    if (document.getElementById('p58css')) return;
+    var st = document.createElement('style');
+    st.id = 'p58css';
+    st.textContent = [
+      '.rd-hdr{display:flex;align-items:flex-start;gap:12px;padding:14px 18px 6px}',
+      '.rd-hdr .rd-ic{width:44px;height:44px;border-radius:15px;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto;box-shadow:0 10px 20px rgba(46,125,91,.22)}',
+      '.rd-hdr .rd-ic svg{width:22px;height:22px}',
+      '.rd-hdr .rd-hd{flex:1;min-width:0;text-align:right}',
+      '.rd-hdr .rd-sub{font-size:12px;color:var(--muted);font-weight:600;line-height:1.6}',
+      '.rd-hdr h1{margin:2px 0 0;font-size:28px;font-weight:800;letter-spacing:-.5px;line-height:1.25}',
+      '.rd-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:10px 18px 2px}',
+      '.rd-day{background:var(--card);border:0;border-radius:15px;padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:var(--shadow);font-family:inherit;cursor:pointer}',
+      '.rd-day .l{font-size:10px;color:var(--muted);font-weight:700}',
+      '.rd-day .n{font-size:15px;font-weight:800;color:var(--ink);line-height:1.3}',
+      '.rd-day .dot{width:4px;height:4px;border-radius:50%;background:transparent}',
+      '.rd-day.has .dot{background:var(--gold)}',
+      '.rd-day.on{background:var(--teal);box-shadow:0 10px 20px rgba(46,125,91,.3)}',
+      '.rd-day.on .l,.rd-day.on .n{color:#fff}',
+      '.rd-day.on .dot{background:var(--gold)}',
+      '.rd-seg{display:flex;background:var(--soft);border-radius:15px;padding:4px;margin:10px 18px 0;gap:4px}',
+      '.rd-seg button{flex:1;border:0;background:none;font-family:inherit;font-size:13px;font-weight:700;color:var(--muted);padding:8px 0;border-radius:12px;cursor:pointer}',
+      '.rd-seg button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.07)}',
+      '.rd-hero{margin:12px 18px 0;border-radius:22px;padding:15px 16px 14px;color:#F6EFDF;background:linear-gradient(140deg,var(--teal) 0%,var(--teal-d) 62%,var(--teal-dd) 100%);box-shadow:0 14px 28px rgba(21,84,63,.22)}',
+      '.rd-hero .k{font-size:12px;font-weight:700;opacity:.86}',
+      '.rd-hero .v{font-size:22px;font-weight:800;margin-top:3px;letter-spacing:-.3px}',
+      '.rd-hero .track{display:flex;height:8px;border-radius:99px;background:rgba(255,255,255,.26);margin-top:13px;overflow:hidden}',
+      '.rd-hero .track>i{display:block;height:100%;border-radius:99px;background:var(--gold);transition:width .35s}',
+      '.rd-hero .pills{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}',
+      '.rd-hero .pill2{background:rgba(255,255,255,.17);border-radius:999px;padding:6px 12px;font-size:11.5px;font-weight:700}',
+      '.rd-sec{display:flex;justify-content:space-between;align-items:baseline;padding:16px 20px 6px}',
+      '.rd-sec b{font-size:16.5px;font-weight:800}',
+      '.rd-sec span{font-size:12px;color:var(--muted);font-weight:600}',
+      '.rd-card{background:var(--card);border-radius:20px;margin:0 18px;padding:4px 14px;box-shadow:var(--shadow)}',
+      '.rd-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line)}',
+      '.rd-row:last-child{border-bottom:0}',
+      '.rd-row .tx{flex:1;min-width:0}',
+      '.rd-row .ti{font-size:14.5px;font-weight:700;line-height:1.5;color:var(--ink)}',
+      '.rd-row .ti.done{text-decoration:line-through;color:var(--muted)}',
+      '.rd-row .me{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.5}',
+      '.rd-cat{font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:9px;flex:0 0 auto;white-space:nowrap}',
+      '.rd-star{width:26px;height:26px;border-radius:9px;background:var(--gold-tint);color:var(--gold-d);display:flex;align-items:center;justify-content:center;flex:0 0 auto;border:0;cursor:pointer;font-size:15px;line-height:1}',
+      '.rd-mini{background:var(--card);border-radius:20px;margin:0 18px;padding:14px;box-shadow:var(--shadow)}',
+      '.rd-mini .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}',
+      '.rd-mini .gh{font-size:10px;color:var(--muted);font-weight:700;padding-bottom:2px}',
+      '.rd-mini .d{font-size:11px;font-weight:700;color:var(--muted);padding:3px 0;border-radius:8px}',
+      '.rd-mini .d.dn{background:var(--teal);color:#fff}',
+      '.rd-mini .d.td{background:var(--gold);color:#3A2A08}',
+      '.rd-mini .ft{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:11.5px;color:var(--muted);font-weight:600}',
+      '.rd-goal{background:var(--card);border-radius:20px;margin:0 18px 10px;padding:13px 15px;box-shadow:var(--shadow)}',
+      '.rd-goal .top{display:flex;align-items:center;gap:8px;margin-bottom:2px}',
+      '.rd-goal .nm{flex:1;min-width:0;font-size:15px;font-weight:800;color:var(--ink)}',
+      '.rd-goal .sb{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:1px}',
+      '.rd-goal .bar2{display:flex;height:7px;border-radius:99px;background:var(--line);margin-top:10px;overflow:hidden}',
+      '.rd-goal .bar2>i{display:block;height:100%;border-radius:99px;background:var(--teal)}',
+      '.rd-goal .ft{display:flex;justify-content:space-between;align-items:center;margin-top:7px;font-size:11.5px}',
+      '.rd-goal .pc{font-weight:800;color:var(--teal)}',
+      '.rd-goal .nx{color:var(--muted);font-weight:600;max-width:65%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '.rd-feat{position:relative;margin:12px 18px 0;border-radius:22px;padding:16px;display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,var(--card) 0%,var(--gold-tint) 130%);border:1px solid var(--line);box-shadow:var(--shadow)}',
+      '.rd-feat .l{flex:1;min-width:0}',
+      '.rd-feat .k{font-size:11px;font-weight:800;color:var(--gold-d);letter-spacing:.2px}',
+      '.rd-feat .t{font-size:19px;font-weight:800;margin-top:3px;line-height:1.35;color:var(--ink)}',
+      '.rd-feat .s{font-size:12px;color:var(--muted);font-weight:600;margin-top:4px}',
+      '.rd-ring{width:78px;height:78px;flex:0 0 auto;position:relative}',
+      '.rd-ring .pc2{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:var(--ink)}',
+      '.rd-ring .pc2 small{font-size:9px;font-weight:700;color:var(--muted);margin-top:1px}',
+      '.rd-weeks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 18px}',
+      '.rd-wk{background:var(--card);border-radius:16px;padding:10px 6px;text-align:center;box-shadow:var(--shadow)}',
+      '.rd-wk .t{font-size:11px;font-weight:700;color:var(--muted)}',
+      '.rd-wk .ds{display:flex;justify-content:center;gap:4px;margin-top:6px}',
+      '.rd-wk .ds i{width:6px;height:6px;border-radius:50%;background:var(--line2)}',
+      '.rd-wk .ds i.on{background:var(--teal)}',
+      '.rd-hb{background:var(--card);border-radius:20px;margin:0 18px 10px;padding:13px 15px;box-shadow:var(--shadow)}',
+      '.rd-hb .top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}',
+      '.rd-hb .nm{font-size:15px;font-weight:800;color:var(--ink)}',
+      '.rd-hb .ct{font-size:11.5px;font-weight:700;color:var(--muted)}',
+      '.rd-hb .dots{display:grid;grid-template-columns:repeat(15,1fr);gap:4px;margin-top:10px}',
+      '.rd-hb .dots i{aspect-ratio:1;border-radius:3px;background:var(--line)}',
+      '.rd-hb .dots i.on{background:var(--teal)}',
+      '.rd-hb .dots i.td{background:var(--gold)}',
+      '.rd-legend{display:flex;gap:14px;justify-content:flex-end;margin-top:10px;font-size:10.5px;color:var(--muted);font-weight:600}',
+      '.rd-legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-inline-end:5px;vertical-align:-1px}',
+      '.rd-bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:92px;padding:6px 4px 0}',
+      '.rd-bars .b{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px}',
+      '.rd-bars .b .col{width:70%;border-radius:8px 8px 4px 4px;background:var(--teal-tint);min-height:6px}',
+      '.rd-bars .b .col.on{background:var(--teal)}',
+      '.rd-bars .b .lb{font-size:10px;color:var(--muted);font-weight:700}',
+      '.rd-best{display:flex;align-items:center;gap:10px;margin:12px 18px 0;border-radius:18px;padding:12px 14px;background:var(--gold-tint);border:1px solid var(--line)}',
+      '.rd-best .ic{width:34px;height:34px;border-radius:11px;background:var(--gold);color:#3A2A08;display:flex;align-items:center;justify-content:center;flex:0 0 auto;font-size:16px}',
+      '.rd-best .tx{flex:1;min-width:0;font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.6}',
+      '.rd-empty{text-align:center;color:var(--muted);font-size:13px;padding:18px 0;line-height:1.8}',
+      '.rd-hb .dots i{border-radius:50%}',
+      '.rd-add{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--teal);font-size:21px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;flex:0 0 auto;align-self:flex-start;margin-top:2px;cursor:pointer;font-family:inherit;box-shadow:var(--shadow)}',
+      '[data-theme="dark"] .rd-hero{background:linear-gradient(140deg,#1E6B55 0%,#12483A 62%,#0E3A2F 100%);color:#F4EDDD}',
+      '[data-theme="dark"] .rd-hero .track{background:rgba(255,255,255,.22)}',
+      '[data-theme="dark"] .rd-feat{background:linear-gradient(135deg,var(--card) 0%,#25301F 130%)}',
+      '[data-theme="dark"] .rd-wk,[data-theme="dark"] .rd-goal,[data-theme="dark"] .rd-hb,[data-theme="dark"] .rd-card,[data-theme="dark"] .rd-mini{box-shadow:0 6px 18px rgba(0,0,0,.35)}',
+      '[data-theme="dark"] .rd-mini .d.td{color:#1A1405}',
+      '[data-theme="dark"] .rd-best{background:#221C14}',
+      '[data-theme="dark"] .rd-star{background:#2A2318;color:#E7C57C}'
+    ].join('');
+    document.head.appendChild(st);
+  })();
+
+  /* ---------- أدوات مشتركة ---------- */
+  var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  var SAT_FIRST = [6, 0, 1, 2, 3, 4, 5];       /* السبت أول الأسبوع زي التصميم */
+  function ymd(d) { return A.ymd(d); }
+  function D(s2) { return new Date(s2 + 'T12:00:00'); }
+  function shift(s2, n) { return ymd(A.addDays(D(s2), n)); }
+  function pct2(a, b) { return b ? Math.max(0, Math.min(100, Math.round(a / b * 100))) : 0; }
+  function hijri(d) { try { return A.hijriLabel ? A.hijriLabel(d) : ''; } catch (e) { return ''; } }
+  function clock(t) { try { return A.fmtClock(t) || ''; } catch (e) { return ''; } }
+
+  function head(icon, title, sub) {
+    return '<div class="rd-hdr"><div class="rd-hd"><div class="rd-sub">' + sub + '</div><h1>' + esc(title) + '</h1></div>' +
+      '<button class="rd-add" data-act="fab" data-arg="[]" aria-label="' + T('إضافة') + '">+</button>' +
+      '<div class="rd-ic">' + icon + '</div></div>';
+  }
+  function seg(opts, cur, act) {
+    return '<div class="rd-seg">' + opts.map(function (o) {
+      return '<button class="' + (cur === o[0] ? 'on' : '') + '" data-act="' + act + '" data-arg="' + A.esc(JSON.stringify([o[0]])) + '">' + esc(o[1]) + '</button>';
+    }).join('') + '</div>';
+  }
+  function sec(title, right) {
+    return '<div class="rd-sec"><b>' + esc(title) + '</b><span>' + esc(right) + '</span></div>';
+  }
+
+  /* ============================================================
+     المهام
+     ============================================================ */
+  var tDay = '', tView = 'day';
+  App.rdTaskDay = function (d) { tDay = d || A.today(); A.render(); };
+  App.rdTaskView = function (v) { tView = v; A.render(); };
+
+  function taskDate(t) { return t.date && /^\d{4}-\d{2}-\d{2}$/.test(t.date) ? t.date : ''; }
+  function spans(t, day) {
+    if (t.endDate && taskDate(t) && t.endDate > t.date) return t.date <= day && t.endDate >= day;
+    return taskDate(t) === day;
+  }
+  function catOf(id) {
+    var cs = S().taskCategories || [];
+    for (var i = 0; i < cs.length; i++) if (cs[i].id === id) return cs[i];
+    return null;
+  }
+  function dayTasks(day) {
+    var all = S().tasks || [], out = [];
+    for (var i = 0; i < all.length; i++) {
+      var t = all[i];
+      if (spans(t, day)) { out.push(t); continue; }
+      /* المهمة اللي من غير تاريخ بتظهر في يوم النهاردة بس، مش تختفي */
+      if (!taskDate(t) && day === A.today()) out.push(t);
+    }
+    out.sort(function (a, b) {
+      if (!!a.done !== !!b.done) return a.done ? 1 : -1;
+      return String(a.time || '').localeCompare(String(b.time || ''));
+    });
+    return out;
+  }
+  function isPrio(t) { return t.p === 'high' || !!t.starred; }
+
+  function taskRow(t) {
+    var c = catOf(t.categoryId);
+    var done = !!t.done;
+    var arg = A.esc(JSON.stringify([t.id]));
+    var box = done
+      ? '<button class="cb on" data-act="toggleTask" data-arg="' + arg + '" aria-label="' + T('تم') + '">' + A.IC.check + '</button>'
+      : (isPrio(t)
+        ? '<button class="rd-star" data-act="toggleTask" data-arg="' + arg + '" aria-label="' + T('خلّصها') + '">★</button>'
+        : '<button class="cb" data-act="toggleTask" data-arg="' + arg + '" aria-label="' + T('خلّصها') + '">' + A.IC.check + '</button>');
+    var meta = [clock(t.time), t.notes].filter(Boolean).join(' · ');
+    return '<div class="rd-row">' + box +
+      '<div class="tx" data-act="taskSheet" data-arg="' + arg + '">' +
+        '<div class="ti' + (done ? ' done' : '') + '">' + esc(t.t) + '</div>' +
+        (meta ? '<div class="me">' + esc(meta) + '</div>' : '') +
+      '</div>' +
+      (c ? '<span class="rd-cat" style="background:' + c.color + '22;color:' + c.color + '">' + esc(c.name) + '</span>' : '') +
+      '</div>';
+  }
+  function plur(n, one, many) { return an(n) + ' ' + T(n === 1 ? one : many); }
+  /* الزرار العايم مش بيظهر في الشاشات التلاتة: مكانه بقى زرار + في الهيدر،
+     فمفيش حاجة بتغطي أي كارت. الشاشات التانية بترجّعه زي ما هو. */
+  function noFab() { var f = document.getElementById('fab'); if (f) f.style.display = 'none'; }
+  function emptyCard(msg) { return '<div class="rd-card"><div class="rd-empty">' + esc(msg) + '</div></div>'; }
+
+  function weekStrip(sel) {
+    var start = shift(sel, -(((D(sel).getDay()) + 1) % 7));
+    var out = '<div class="rd-strip">';
+    for (var i = 0; i < 7; i++) {
+      var d = shift(start, i), dd = D(d);
+      var has = dayTasks(d).length > 0;
+      out += '<button class="rd-day' + (d === sel ? ' on' : '') + (has ? ' has' : '') + '" data-act="rdTaskDay" data-arg="' + A.esc(JSON.stringify([d])) + '">' +
+        '<span class="l">' + A.dayLetter(dd.getDay()) + '</span>' +
+        '<span class="n">' + an(dd.getDate()) + '</span>' +
+        '<span class="dot"></span></button>';
+    }
+    return out + '</div>';
+  }
+
+  /* يوم مكتمل = فيه مهمة خلصت فيه */
+  function doneCountOn(day) {
+    var all = S().tasks || [], n = 0;
+    for (var i = 0; i < all.length; i++) if (all[i].done && all[i].doneDate === day) n++;
+    var hist = (S().taskHistory || {})[day] || 0;
+    return Math.max(n, hist);
+  }
+  function taskStreak() {
+    var best = 0, run = 0, d = new Date();
+    for (var i = 0; i < 120; i++) {
+      var k = ymd(d);
+      if (doneCountOn(k) > 0) { run++; if (run > best) best = run; }
+      else if (i > 0) break;
+      else run = 0;
+      d = A.addDays(d, -1);
+    }
+    return best;
+  }
+  function monthMini(sel) {
+    var base = D(sel), y = base.getFullYear(), m = base.getMonth();
+    var first = new Date(y, m, 1), days = new Date(y, m + 1, 0).getDate();
+    var lead = (first.getDay() + 1) % 7;          /* السبت أول */
+    var cells = '';
+    for (var h = 0; h < 7; h++) cells += '<div class="gh">' + A.dayLetter(SAT_FIRST[h]) + '</div>';
+    for (var e = 0; e < lead; e++) cells += '<div></div>';
+    var doneDays = 0;
+    for (var dn = 1; dn <= days; dn++) {
+      var k = ymd(new Date(y, m, dn));
+      var on = doneCountOn(k) > 0;
+      if (on) doneDays++;
+      var cls = 'd' + (on ? ' dn' : '') + (k === A.today() ? ' td' : '');
+      cells += '<div class="' + cls + '">' + an(dn) + '</div>';
+    }
+    return '<div class="rd-mini"><div class="grid">' + cells + '</div>' +
+      '<div class="ft"><span>' + an(doneDays) + ' ' + T('يوم مكتمل من') + ' ' + an(days) + '</span>' +
+      '<span>' + T('أطول سلسلة') + ' ' + an(taskStreak()) + ' ' + T('أيام') + '</span></div></div>';
+  }
+
+  App.screens.tasks = function () {
+    var el = document.getElementById('s-tasks');
+    if (!el) return;
+    var sel = tDay || A.today();
+    var list = dayTasks(sel);
+    var doneN = list.filter(function (t) { return t.done; }).length;
+    var open = list.filter(function (t) { return !t.done; });
+    var prio = list.filter(isPrio).slice(0, 3);
+    var rest = list.filter(function (t) { return prio.indexOf(t) < 0 && !t.done; });
+    var doneRest = list.filter(function (t) { return prio.indexOf(t) < 0 && t.done; });
+    var dd = D(sel);
+
+    var h = head(A.IC.icTasks, 'المهام',
+      A.dateLabel(dd) + ' ' + an(dd.getFullYear()) + (hijri(dd) ? ' · ' + hijri(dd) : ''));
+    h += weekStrip(sel);
+    h += seg([['day', 'يوم'], ['week', 'أسبوع'], ['month', 'شهر']], tView, 'rdTaskView');
+
+    if (tView === 'day') {
+      h += '<div class="rd-hero"><div class="k">' + T('خطة النهاردة') + '</div>' +
+        '<div class="v">' + an(doneN) + ' ' + T('من') + ' ' + an(list.length) + ' ' + T('مهام خلصت') + '</div>' +
+        '<div class="track"><i style="width:' + pct2(doneN, list.length) + '%"></i></div>' +
+        '<div class="pills"><span class="pill2">' + plur(prio.length, 'أولوية', 'أولويات') + '</span>' +
+        '<span class="pill2">' + plur(open.length, 'مهمة فاضلة', 'مهام فاضلة') + '</span></div></div>';
+      h += sec('أولويات اليوم', plur(prio.length, 'أولوية', 'أولويات'));
+      h += prio.length ? '<div class="rd-card">' + prio.map(taskRow).join('') + '</div>' : emptyCard(T('مفيش أولويات محددة — علّم مهمة بنجمة.'));
+      h += sec('باقي اليوم', plur(rest.length, 'مهمة', 'مهام'));
+      h += rest.length ? '<div class="rd-card">' + rest.map(taskRow).join('') + '</div>' : emptyCard(T('مفيش مهام فاضلة في اليوم ده.'));
+      if (doneRest.length) {
+        h += sec('خلصت النهاردة', plur(doneRest.length, 'مهمة', 'مهام'));
+        h += '<div class="rd-card">' + doneRest.map(taskRow).join('') + '</div>';
+      }
+      h += sec('نظرة الشهر', MONTHS[dd.getMonth()]);
+      h += monthMini(sel);
+    } else if (tView === 'week') {
+      var start = shift(sel, -(((dd.getDay()) + 1) % 7));
+      var wkDone = 0, wkAll = 0;
+      for (var i = 0; i < 7; i++) { var l2 = dayTasks(shift(start, i)); wkAll += l2.length; wkDone += l2.filter(function (t) { return t.done; }).length; }
+      h += '<div class="rd-hero"><div class="k">' + T('خطة الأسبوع') + '</div>' +
+        '<div class="v">' + an(wkDone) + ' ' + T('من') + ' ' + an(wkAll) + ' ' + T('مهام خلصت') + '</div>' +
+        '<div class="track"><i style="width:' + pct2(wkDone, wkAll) + '%"></i></div></div>';
+      for (var w = 0; w < 7; w++) {
+        var day = shift(start, w), dl = dayTasks(day);
+        if (!dl.length) continue;
+        h += sec(A.dateLabel(D(day)), plur(dl.filter(function (t) { return !t.done; }).length, 'فاضلة', 'فاضلة'));
+        h += '<div class="rd-card">' + dl.map(taskRow).join('') + '</div>';
+      }
+    } else {
+      h += '<div style="height:12px"></div>' + monthMini(sel);
+      h += sec(A.dateLabel(dd), plur(open.length, 'فاضلة', 'فاضلة'));
+      h += list.length ? '<div class="rd-card">' + list.map(taskRow).join('') + '</div>' : emptyCard(T('مفيش مهام في اليوم ده.'));
+    }
+    el.innerHTML = h + '<div style="height:14px"></div>';
+    noFab();
+  };
+
+  /* ============================================================
+     الأهداف
+     ============================================================ */
+  var gTab = 'monthly';
+  App.rdGoalTab = function (t) { gTab = t || 'monthly'; A.render(); };
+
+  var GT = { daily: 'يومي', weekly: 'أسبوعي', monthly: 'شهري', yearly: 'سنوي', life: 'هدف عمر' };
+  function gType(g) { var t = g && g.type; return GT[t] ? t : 'monthly'; }
+  function gPct(g) { var tg = Math.max(0, +g.target || 0); return tg ? Math.max(0, Math.min(100, Math.round((+g.done || 0) / tg * 100))) : 0; }
+  function gLive() {
+    var out = [], all = S().goals || [];
+    for (var i = 0; i < all.length; i++) if (!all[i].archivedAt) out.push(all[i]);
+    return out;
+  }
+  function gNext(g) {
+    var st = g.steps || [];
+    for (var i = 0; i < st.length; i++) if (!st[i].done) return st[i].text;
+    return '';
+  }
+  function gSub(g) {
+    var bits = [];
+    if (+g.target) bits.push(an(g.done || 0) + ' ' + T('من') + ' ' + an(g.target) + (g.unit ? ' ' + esc(g.unit) : ''));
+    var nx = gNext(g);
+    if (!nx && g.steps && g.steps.length) bits.push(T('خلصت كل المراحل'));
+    return bits.join(' · ');
+  }
+  function ring(p) {
+    var r = 32, c = 2 * Math.PI * r;
+    return '<div class="rd-ring"><svg viewBox="0 0 76 76" width="78" height="78" role="img" aria-label="' + an(p) + '٪">' +
+      '<circle cx="38" cy="38" r="' + r + '" fill="none" stroke="var(--line)" stroke-width="7"/>' +
+      '<circle cx="38" cy="38" r="' + r + '" fill="none" stroke="var(--gold)" stroke-width="7" stroke-linecap="round" ' +
+      'stroke-dasharray="' + (c * p / 100).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 38 38)"/></svg>' +
+      '<div class="pc2">' + an(p) + '٪<small>' + T('من الهدف') + '</small></div></div>';
+  }
+  function goalCard(g) {
+    var p = gPct(g), nx = gNext(g);
+    return '<div class="rd-goal" data-act="rdGoalTap" data-arg="' + A.esc(JSON.stringify([g.id])) + '" style="cursor:pointer">' +
+      '<div class="top"><span class="nm">' + esc(g.title) + '</span>' +
+      '<span class="rd-cat" style="background:var(--teal-tint);color:var(--teal)">' + esc(T(GT[gType(g)])) + '</span></div>' +
+      (gSub(g) ? '<div class="sb">' + gSub(g) + '</div>' : '') +
+      '<div class="bar2"><i style="width:' + p + '%"></i></div>' +
+      '<div class="ft"><span class="pc">' + an(p) + '٪</span>' +
+      (nx ? '<span class="nx">' + T('الخطوة الجاية:') + ' ' + esc(nx) + '</span>' : '<span class="nx"></span>') +
+      '</div></div>';
+  }
+  /* نقاط كل أسبوع من سجل تقدّم القسم (goalSections) — بيانات حقيقية */
+  function weekDots(tab) {
+    var secs = S().goalSections || {}, pts = (secs[tab] && secs[tab].points) || [];
+    var now = new Date(), y = now.getFullYear(), m = now.getMonth();
+    var out = [];
+    for (var w = 0; w < 4; w++) {
+      var from = ymd(new Date(y, m, w * 7 + 1)), to = ymd(new Date(y, m, Math.min(w * 7 + 7, new Date(y, m + 1, 0).getDate())));
+      var n = 0;
+      for (var i = 0; i < pts.length; i++) if (pts[i] && pts[i].d >= from && pts[i].d <= to) n++;
+      out.push(Math.min(3, n));
+    }
+    return out;
+  }
+
+  /* كارت الهدف بيفتح شيت فيه: قدّمت خطوة / تعديل / المزيد — عشان النسبة تتغيّر فعليًا */
+  App.rdGoalTap = function (gid) {
+    var all = S().goals || [], g = null;
+    for (var i = 0; i < all.length; i++) if (all[i].id === gid) g = all[i];
+    if (!g) return;
+    var nx = gNext(g);
+    A.openSheet('<h3>' + esc(g.title) + '</h3>' +
+      (nx ? '<div class="muted" style="font-size:13px;line-height:1.8;margin-bottom:12px">' + T('الخطوة الجاية:') + ' ' + esc(nx) + '</div>' : '') +
+      '<button class="go" data-act="rdGoalStep" data-arg="' + A.esc(JSON.stringify([gid])) + '">' + T('قدّمت خطوة +') + '</button>' +
+      '<button class="go ghost" style="margin-top:8px" data-act="goalEdit" data-arg="' + A.esc(JSON.stringify([gid])) + '">' + T('تعديل') + '</button>' +
+      '<button class="go ghost" style="margin-top:8px" data-act="goalMore" data-arg="' + A.esc(JSON.stringify([gid])) + '">' + T('المزيد') + '</button>');
+  };
+  App.rdGoalStep = function (gid) {
+    A.closeSheet();
+    try { App.goalStep(gid, 1); } catch (e) {}
+  };
+
+  App.screens.goals = function () {
+    var el = document.getElementById('s-goals');
+    if (!el) return;
+    var live = gLive();
+    var list = live.filter(function (g) { return gType(g) === gTab; });
+    var feat = list[0] || null;
+    var dd = new Date();
+    var quarter = Math.floor(dd.getMonth() / 3) + 1;
+
+    var h = head(A.IC.icGoals, 'الأهداف',
+      MONTHS[dd.getMonth()] + ' ' + an(dd.getFullYear()) + ' · ' + T('آخر الربع') + ' ' + an(quarter));
+    h += seg([['daily', 'يومي'], ['weekly', 'أسبوعي'], ['monthly', 'شهري'], ['yearly', 'سنوي']], gTab, 'rdGoalTab');
+
+    if (feat) {
+      var fp = gPct(feat);
+      var leftDays = '';
+      if (gTab === 'monthly') {
+        var dim = new Date(dd.getFullYear(), dd.getMonth() + 1, 0).getDate();
+        leftDays = ' · ' + T('باقي') + ' ' + an(Math.max(0, dim - dd.getDate())) + ' ' + T('أيام');
+      }
+      h += '<div class="rd-feat" data-act="rdGoalTap" data-arg="' + A.esc(JSON.stringify([feat.id])) + '" style="cursor:pointer"><div class="l"><div class="k">' + T('هدف الشهر') + '</div>' +
+        '<div class="t">' + esc(feat.title) + '</div>' +
+        '<div class="s">' + gSub(feat) + leftDays + '</div></div>' + ring(fp) + '</div>';
+    }
+
+    h += sec('أهدافي', an(list.length) + ' ' + T('شغالين'));
+    if (!list.length) h += emptyCard(T('مفيش أهداف في القسم ده — ضيف هدف من + .'));
+    else h += list.map(goalCard).join('');
+
+    var dots = weekDots(gTab);
+    h += sec('نظرة الشهر', an(4) + ' ' + T('أسابيع'));
+    h += '<div class="rd-weeks">' + dots.map(function (n, i) {
+      var d = '';
+      for (var k = 0; k < 3; k++) d += '<i class="' + (k < n ? 'on' : '') + '"></i>';
+      return '<div class="rd-wk"><div class="t">' + T('أسبوع') + ' ' + an(i + 1) + '</div><div class="ds">' + d + '</div></div>';
+    }).join('') + '</div>';
+
+    var yearly = live.filter(function (g) { return gType(g) === 'life' || gType(g) === 'yearly'; })[0];
+    if (yearly) {
+      h += '<div class="rd-best"><div class="ic">★</div><div class="tx">' +
+        T('هدف السنة:') + ' ' + esc(yearly.title) +
+        (gSub(yearly) ? '<div style="font-weight:600;color:var(--muted);font-size:11.5px;margin-top:2px">' + gSub(yearly) + ' · ' + an(gPct(yearly)) + '٪</div>' : '') +
+        '</div></div>';
+    }
+    el.innerHTML = h + '<div style="height:16px"></div>';
+    noFab();
+  };
+
+  /* ============================================================
+     العادات
+     ============================================================ */
+  var hView = 'month';
+  App.rdHabitView = function (v) { hView = v || 'month'; A.render(); };
+
+  function hbName(h) { return h.t || h.name || ''; }
+  function hbDone(h, day) {
+    if (!h) return false;
+    if (h.kind === 'count') { var v = (h.log && h.log[day]) || 0; return v >= Math.max(1, +h.target || 1); }
+    if (h.kind === 'med') {
+      var ds = h.doses || [];
+      if (!ds.length) return false;
+      var tk = (h.taken && h.taken[day]) || {};
+      for (var i = 0; i < ds.length; i++) if (!tk[ds[i].id]) return false;
+      return true;
+    }
+    return !!(h.days && h.days[day]);
+  }
+  function hbTarget(h, day) {
+    var w = h && h.week;
+    if (!w || !w.length || w.length >= 7) return true;
+    return w.indexOf(D(day).getDay()) >= 0;
+  }
+  function hbStreak(h) {
+    var n = 0, d = new Date();
+    for (var i = 0; i < 400; i++) {
+      var k = ymd(d);
+      if (!hbTarget(h, k)) { d = A.addDays(d, -1); continue; }
+      if (hbDone(h, k)) { n++; d = A.addDays(d, -1); }
+      else if (i === 0) { d = A.addDays(d, -1); }
+      else break;
+    }
+    return n;
+  }
+  function hbBest(h) {
+    var keys = Object.keys(h.days || {});
+    keys.sort();
+    var best = 0, run = 0, prev = null;
+    for (var i = 0; i < keys.length; i++) {
+      if (!hbDone(h, keys[i])) { run = 0; prev = null; continue; }
+      var cur = D(keys[i]);
+      if (prev && Math.round((cur - prev) / 86400000) === 1) run++; else run = 1;
+      if (run > best) best = run;
+      prev = cur;
+    }
+    return best;
+  }
+  function lastN(n) { var out = [], d = new Date(); for (var i = n - 1; i >= 0; i--) out.push(ymd(A.addDays(d, -i))); return out; }
+
+  function habitCard(h, idx) {
+    var days = lastN(30), on = 0, cells = '';
+    for (var i = 0; i < days.length; i++) {
+      var d = days[i], done = hbDone(h, d), today = d === A.today();
+      if (done) on++;
+      var cls = done ? 'on' : (today ? 'td' : '');
+      cells += '<i class="' + cls + '" title="' + d + '"></i>';
+    }
+    var count = hView === 'day' ? (hbDone(h, A.today()) ? T('تم النهاردة') : T('لسه')) : an(on) + '/' + an(30);
+    var body = '<div class="rd-hb"><div class="top"><span class="nm">' + esc(hbName(h)) + '</span>' +
+      '<span class="ct">' + count + '</span></div>';
+    if (hView === 'day') {
+      body += '<div style="margin-top:10px"><button class="' + (hbDone(h, A.today()) ? 'btn-teal' : 'btn-line') + '" style="width:100%;padding:10px" ' +
+        'data-act="habitToggle" data-arg="' + A.esc(JSON.stringify([idx, A.today()])) + '">' +
+        (hbDone(h, A.today()) ? T('تم — دوس للتراجع') : T('علّمها تم النهاردة')) + '</button></div>';
+    } else if (hView === 'week') {
+      var wd = lastN(7), wc = '';
+      for (var w = 0; w < 7; w++) {
+        var dd2 = wd[w], don2 = hbDone(h, dd2);
+        wc += '<button class="' + (don2 ? 'on' : '') + '" data-act="habitToggle" data-arg="' + A.esc(JSON.stringify([idx, dd2])) + '" ' +
+          'style="border:0;font-family:inherit;padding:8px 0;border-radius:11px;font-size:11px;font-weight:800;background:' +
+          (don2 ? 'var(--teal)' : 'var(--soft)') + ';color:' + (don2 ? '#fff' : 'var(--muted)') + '">' +
+          A.dayLetter(D(dd2).getDay()) + '</button>';
+      }
+      body += '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px">' + wc + '</div>';
+    } else {
+      body += '<div class="dots">' + cells + '</div>';
+    }
+    return body + '</div>';
+  }
+
+  function weekBars() {
+    var days = lastN(7), hs = S().habits || [], vals = [], full = 0, best = -1, bestI = 0;
+    for (var i = 0; i < days.length; i++) {
+      var tot = 0, on = 0;
+      for (var j = 0; j < hs.length; j++) {
+        if (!hbTarget(hs[j], days[i])) continue;
+        tot++;
+        if (hbDone(hs[j], days[i])) on++;
+      }
+      var p = pct2(on, tot);
+      vals.push(p);
+      if (tot && on === tot) full++;
+      if (p > best) { best = p; bestI = i; }
+    }
+    var avg = vals.length ? Math.round(vals.reduce(function (a, b) { return a + b; }, 0) / vals.length) : 0;
+    var bars = '';
+    for (var k = 0; k < days.length; k++) {
+      bars += '<div class="b"><div class="col' + (vals[k] > 0 ? ' on' : '') + '" style="height:' + Math.max(6, vals[k]) + '%"></div>' +
+        '<span class="lb">' + A.dayLetter(D(days[k]).getDay()) + '</span></div>';
+    }
+    return '<div class="rd-card" style="padding:14px">' +
+      '<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:15px;font-weight:800">' + T('الأسبوع الحالي') + '</b>' +
+      '<span style="font-size:12px;font-weight:800;color:var(--teal)">' + an(avg) + '٪ ' + T('التزام') + '</span></div>' +
+      '<div class="rd-bars">' + bars + '</div>' +
+      '<div style="display:flex;justify-content:space-between;margin-top:8px;font-size:11.5px;color:var(--muted);font-weight:600">' +
+      '<span>' + T('أحسن يوم:') + ' ' + A.dateLabel(D(days[bestI])).split(' ')[0] + '</span>' +
+      '<span>' + an(full) + ' ' + T('أيام كاملة') + '</span></div></div>';
+  }
+
+  App.screens.habits = function () {
+    var el = document.getElementById('s-habits');
+    if (!el) return;
+    var hs = S().habits || [];
+    var dd = new Date();
+    var cur = 0, best = 0, bestH = null, bestN = -1;
+    for (var i = 0; i < hs.length; i++) {
+      var s1 = hbStreak(hs[i]), b1 = hbBest(hs[i]);
+      if (s1 > cur) cur = s1;
+      if (b1 > best) best = b1;
+      var n1 = 0, d30 = lastN(30);
+      for (var k = 0; k < d30.length; k++) if (hbDone(hs[i], d30[k])) n1++;
+      if (n1 > bestN) { bestN = n1; bestH = hs[i]; }
+    }
+
+    var h = head(A.IC.icHabits, 'العادات', (hijri(dd) ? hijri(dd) + ' · ' : '') + MONTHS[dd.getMonth()]);
+    h += '<div class="rd-hero"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px">' +
+      '<div><div class="v" style="color:var(--gold);font-size:26px">' + an(cur) + '</div><div class="k">' + T('يوم متواصل') + '</div></div>' +
+      '<div style="text-align:left"><div class="k">' + T('أطول سلسلة') + '</div><div class="v" style="color:var(--gold);font-size:18px">' + an(best) + ' ' + T('يوم') + '</div></div>' +
+      '</div></div>';
+    h += seg([['day', 'يوم'], ['week', 'أسبوع'], ['month', 'شهر']], hView, 'rdHabitView');
+
+    if (!hs.length) {
+      h += emptyCard(T('مفيش عادات بعد — ضيف عادة من + .'));
+    } else {
+      h += sec('متابعة الشهر', an(30) + ' ' + T('يوم'));
+      for (var j = 0; j < hs.length; j++) h += habitCard(hs[j], j);
+      h += '<div class="rd-card" style="padding:0 14px 10px"><div class="rd-legend">' +
+        '<span><i style="background:var(--teal)"></i>' + T('تم') + '</span>' +
+        '<span><i style="background:var(--gold)"></i>' + T('النهاردة') + '</span>' +
+        '<span><i style="background:var(--line)"></i>' + T('فايت') + '</span></div></div>';
+      h += '<div style="height:12px"></div>' + weekBars();
+      if (bestH) {
+        h += '<div class="rd-best"><div class="ic">★</div><div class="tx">' +
+          T('أفضل عادة الشهر:') + ' ' + esc(hbName(bestH)) + ' · ' + an(bestN) + ' ' + T('يوم') + '</div></div>';
+      }
+    }
+    el.innerHTML = h + '<div style="height:16px"></div>';
+    noFab();
   };
 })();

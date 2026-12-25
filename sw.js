@@ -1,4 +1,4 @@
-const CACHE = 'atr-athar-v161';
+const CACHE = 'atr-athar-v162';
 /* كاش تنزيلات التلاوة على الويب (p36-downloads.js) — بيتحفظ بين التحديثات */
 const OFFLINE_AUDIO = 'atr-offline-audio';
 /* كاش خطوط المصحف الـ٦٠٤ (p57-offline.js) — بيانات المستخدم نزّلها بنفسه (٩٣ ميجا)،
@@ -155,12 +155,28 @@ self.addEventListener('install', function (event) {
 self.addEventListener('activate', function (event) {
   event.waitUntil((async function () {
     const keys = await caches.keys();
-    await Promise.all(keys.map(function (k) {
-      /* كاش التنزيلات (atr-offline-audio) مش بتاع نسخة معيّنة من التطبيق:
-         مسحه مع كل تحديث كان بيمسح كل السور اللي المستخدم نزّلها */
-      if (KEEP_CACHES.indexOf(k) !== -1) return null;
-      return caches.delete(k);
-    }));
+    const fresh = await caches.open(CACHE);
+    for (const k of keys) {
+      /* كاش التنزيلات (atr-offline-audio) وكاش الخطوط الكامل (atr-qcf-fonts-v1)
+         مش بتوع نسخة معيّنة من التطبيق: مسحهم مع كل تحديث كان بيمسح كل حاجة
+         المستخدم نزّلها بنفسه (٩٣ ميجا خطوط + السور). */
+      if (KEEP_CACHES.indexOf(k) !== -1) continue;
+      if (k === CACHE) continue;
+      /* خطوط المصحف اللي اتخزنت وقت القراءة (من CDN) كانت بتضيع مع كل تحديث
+         فالصفحة اللي المستخدم قراها مرة تتنزّل تاني. بننقلها للكاش الجديد
+         بدل ما نمسحها — الملفات نفسها متغيّرتش، اللي بيتغيّر الـshell. */
+      try {
+        const oc = await caches.open(k);
+        const reqs = await oc.keys();
+        for (const r of reqs) {
+          if (/quran\/hafs\/v2\/woff2\/p\d+\.woff2$/.test(r.url)) {
+            const res = await oc.match(r);
+            if (res) await fresh.put(r, res);
+          }
+        }
+      } catch (e) {}
+      await caches.delete(k);
+    }
     await self.clients.claim();
   })());
 });

@@ -157,6 +157,17 @@ body{
 .chip{flex:none;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:8px 15px;font-family:inherit;
   font-size:13.5px;font-weight:700;color:var(--ink);box-shadow:0 2px 6px rgba(var(--alt-accent-rgb,23,36,31),.03)}
 .chip.on{background:var(--teal);color:#fff;border-color:var(--teal);box-shadow:0 6px 14px rgba(var(--alt-accent-rgb,42,140,112),.25)}
+/* اختيار شكل بطاقة المشاركة: مصغّرة حقيقية لكل تصميم مش مربع لون */
+.dchips{display:flex;gap:10px;padding:10px 2px 6px;overflow-x:auto;scrollbar-width:none}
+.dchips::-webkit-scrollbar{display:none}
+.dchip{flex:none;width:86px;background:transparent;border:0;padding:0;font-family:inherit;cursor:pointer;
+  -webkit-tap-highlight-color:transparent}
+.dchip .dt{display:block;width:86px;height:108px;border-radius:12px;overflow:hidden;background:var(--card);
+  border:2px solid transparent;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.dchip .dt img{width:100%;height:100%;display:block;object-fit:cover}
+.dchip b{display:block;font-size:10.5px;font-weight:700;color:var(--ink);margin-top:5px;text-align:center;line-height:1.3}
+.dchip.on .dt{border-color:var(--teal);box-shadow:0 6px 16px rgba(var(--alt-accent-rgb,42,140,112),.3)}
+.dchip.on b{color:var(--teal)}
 
 /* adhkar */
 .dhikr-card{background:var(--card);border-radius:24px;padding:16px;margin:12px 18px 0;box-shadow:var(--shadow)}
@@ -787,9 +798,9 @@ html:not([data-theme="dark"]) #s-mushaf .mpage{
 .mpage .mbody .mline.head{position:relative}
 .surframe{position:absolute;left:-6.7px;right:-6.7px;top:50%;margin-top:-4.5px;height:var(--fh,38px);transform:translateY(-50%);
   box-sizing:border-box;border-style:solid;border-width:0 calc(var(--fh,38px) * 192 / 109);
-  border-image:url(frame/light.png?v=161) 0 192 0 192 fill stretch;
+  border-image:url(frame/light.png?v=162) 0 192 0 192 fill stretch;
   display:flex;align-items:center;justify-content:center;pointer-events:none}
-[data-theme="dark"] .surframe{border-image-source:url(frame/dark.png?v=161)}
+[data-theme="dark"] .surframe{border-image-source:url(frame/dark.png?v=162)}
 .surframe .stitle{font-family:MadaniTitle,Tajawal,sans-serif;line-height:1;white-space:nowrap;
   direction:ltr;unicode-bidi:isolate;transform-origin:center;color:#1C1611}
 [data-theme="dark"] .surframe .stitle{color:#F4E4C6}

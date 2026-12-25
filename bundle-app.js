@@ -8668,7 +8668,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.10';
+  var VERSION = '1.12.11';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -18202,15 +18202,25 @@
         if (st.cancel || idx >= queue.length) return Promise.resolve();
         var page = queue[idx++];
         var u = urlFor(page);
-        return fetch(u, { mode: 'cors' }).then(function (r) {
-          if (!r || !r.ok) return;
-          var size = +(r.headers.get('content-length') || 0) || 158000;
-          return cache.put(u, r.clone()).then(function () {
-            st.done[page] = 1;
-            st.bytes += size;
-            if (count() % 7 === 0) { save(); paint(); }
+        /* مهلة لكل ملف: طلب واحد معلّق ما يقفلش الصف كله */
+        function attempt(n) {
+          var ctl = (window.AbortController) ? new AbortController() : null;
+          var timer = setTimeout(function () { if (ctl) { try { ctl.abort(); } catch (e) {} } }, 20000);
+          return fetch(u, { mode: 'cors', signal: ctl ? ctl.signal : undefined }).then(function (r) {
+            clearTimeout(timer);
+            if (!r || !r.ok) throw new Error('bad');
+            var size = +(r.headers.get('content-length') || 0) || 158000;
+            return cache.put(u, r.clone()).then(function () {
+              st.done[page] = 1;
+              st.bytes += size;
+              if (count() % 7 === 0) { save(); paint(); }
+            });
+          }).catch(function (e) {
+            clearTimeout(timer);
+            if (n < 2 && !st.cancel) { return new Promise(function (res) { setTimeout(res, 800); }).then(function () { return attempt(n + 1); }); }
           });
-        }).catch(function () {}).then(next);
+        }
+        return attempt(1).then(next);
       }
       var ws = [];
       for (var k = 0; k < CONC; k++) ws.push(next());
@@ -18225,7 +18235,7 @@
         /* آخر حاجة: كليب الجمعة كمان في الكاش عشان يشتغل أوفلاين */
         fetch('jumua.mp4').then(function (r) {
           if (!r || !r.ok) return;
-          return caches.open('atr-athar-v144').then(function (c) { return c.put(location.origin + '/jumua.mp4', r.clone()); });
+          return caches.open('atr-athar-v145').then(function (c) { return c.put(location.origin + '/jumua.mp4', r.clone()); });
         }).catch(function () {});
       }
     }).catch(function () { st.running = false; paint(); });

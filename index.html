@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0F1E33">
 <meta name="description" content="رفيق — تطبيق خالد يسري: المصحف، الأذكار، الصلاة، المهام، الأهداف والملاحظات.">
-<link rel="manifest" href="manifest.webmanifest?v=171">
+<link rel="manifest" href="manifest.webmanifest?v=172">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -14,8 +14,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="رفيق">
 <title>رفيق</title>
-<link rel="stylesheet" href="qcf.css?v=171">
-<link rel="stylesheet" href="style.css?v=171">
+<link rel="stylesheet" href="qcf.css?v=172">
+<link rel="stylesheet" href="style.css?v=172">
 </head>
 <body>
 <div id="splash">
@@ -260,6 +260,8 @@
     opened = true;
     stop();
     document.documentElement.classList.remove('splashing');
+    /* الحافة تتحوّل من كحلي البداية للون المظهر الحالي */
+    try { if (window.App && App.applyTheme) App.applyTheme(); } catch (e) {}
     setBar(false);
     if (audio) { try { audio.pause(); } catch (e) {} }
     try { window.__atrSplashDone = true; } catch (e) {}
@@ -333,7 +335,7 @@
      وبعده ملفات الشاشات بالترتيب اللي بتعتمد فيه على بعضها. مفيش async هنا
      لأن الترتيب هو اللي بيحمي الاعتماد بين الملفات. الملفات الثقيلة
      (quran / pages2 / mukhtasar / asbab) مش هنا خالص: بتتحمّل عند فتح المصحف. -->
-<script src="bundle-data.js?v=171"></script>
+<script src="bundle-data.js?v=172"></script>
 <!--
   ترتيب تحميل السكربتات جزء من السلوك، مش تفصيلة:
   كل ملف بياخد الشاشة أو الدالة اللي قبله ويوسّعها (App.screens.X / App.taskRow /
@@ -342,8 +344,8 @@
   القاعدة: app.js الأول (فيه App._ وكل الأساسيات)، بعده الملفات p11…p49 بالترتيب
   الرقمي، وأي ملف جديد يتحط في الآخر برقم أكبر.
 -->
-<script src="data/ayah-times.js?v=171"></script>
-<script src="bundle-app.js?v=171"></script>
+<script src="data/ayah-times.js?v=172"></script>
+<script src="bundle-app.js?v=172"></script>
 <script>
 /* مش بنعمل reload تحت إيد المستخدم: لو بيكتب أو شيت مفتوح، بنعرض زرار تحديث */
 function __atrBusy() {

@@ -2184,11 +2184,14 @@
     var meta = document.querySelector('meta[name=theme-color]');
     var props2 = getComputedStyle(root);
     var bg = props2.getPropertyValue('--card').trim() || (dark ? '#16211D' : '#FFFFFF');
-    if (meta) meta.setAttribute('content', bg);
+    /* طول ما شاشة البداية ظاهرة، الحافة تفضل كحلي بلون الصفحة (#0F1E33)،
+       وبعد ما المستخدم يدخل تتحوّل للون المظهر — زي ما خالد طلب بالحرف. */
+    var onSplash = root.classList && root.classList.contains('splashing');
+    if (meta) meta.setAttribute('content', onSplash ? '#0F1E33' : bg);
     /* التطبيق المثبت (PWA) بياخد لون شريط النظام من المانيفست مش من الميتا.
        فبنعيد توليد المانيفست في المتصفح بنفس لون الشريط الحالي، ونربطه من
        جديد — كده اللون يتبع المظهر حتى في الوضع المثبت. */
-    try { dynManifest(bg, dark); } catch (e) {}
+    if (!onSplash) { try { dynManifest(bg, dark); } catch (e) {} }
     try {
       if (window.Android && palette !== 'classic' && window.Android.setPaletteTheme) window.Android.setPaletteTheme(dark, bg, nav);
       else if (window.Android && window.Android.setTheme) window.Android.setTheme(dark);
@@ -5916,7 +5919,7 @@
   function fontSources(p) {
     /* the copy the reader downloaded sits first: it is offline and instant.
        Then a bundled copy for full builds, then the CDN. */
-    var out = [], b = fontBridge(), v = '?v=171';
+    var out = [], b = fontBridge(), v = '?v=172';
     if (b) { try { if (b.fontLocal(p)) out.push('https://app.local/fonts/p' + p + '.woff2' + v); } catch (e) {} }
     out.push('fonts/qcf/p' + p + '.woff2' + v, CDN_FONT.replace('%d', p) + v);
     return out;
@@ -8737,7 +8740,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.37';
+  var VERSION = '1.12.38';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {

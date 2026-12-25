@@ -5892,7 +5892,7 @@
   function fontSources(p) {
     /* the copy the reader downloaded sits first: it is offline and instant.
        Then a bundled copy for full builds, then the CDN. */
-    var out = [], b = fontBridge(), v = '?v=174';
+    var out = [], b = fontBridge(), v = '?v=175';
     if (b) { try { if (b.fontLocal(p)) out.push('https://app.local/fonts/p' + p + '.woff2' + v); } catch (e) {} }
     out.push('fonts/qcf/p' + p + '.woff2' + v, CDN_FONT.replace('%d', p) + v);
     return out;
@@ -8713,7 +8713,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.40';
+  var VERSION = '1.12.41';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -13448,10 +13448,27 @@
   };
 
   /* ---------- تخصيص الرئيسية ---------- */
+  /* نفس ترتيب الرئيسية بالظبط: اللي المستخدم رتّبه الأول وبعده الباقي.
+     (قبل كده الشيت كان بيعرض الترتيب الافتراضي دايمًا، والسهم كان بيحرّك
+     عنصر تاني — فكان شكله إن الأزرار مش شغالة. شكوى خالد ٢٥ ديسمبر.) */
+  function orderedDefs() {
+    var st = A.state();
+    if (!st.home || typeof st.home !== 'object') st.home = { hidden: [], order: [] };
+    if (!st.home.hidden) st.home.hidden = [];
+    if (!st.home.order) st.home.order = [];
+    var defs = App.homeTileDefs ? App.homeTileDefs() : [];
+    var byKey = {};
+    defs.forEach(function (d) { byKey[d.k] = d; });
+    var out = [];
+    (st.home.order || []).forEach(function (k) { if (byKey[k]) { out.push(byKey[k]); delete byKey[k]; } });
+    defs.forEach(function (d) { if (byKey[d.k]) out.push(d); });
+    return out;
+  }
+
   App.homeCustomize = function () {
     var st = A.state();
     if (!st.home) st.home = { hidden: [], order: [] };
-    var defs = App.homeTileDefs ? App.homeTileDefs() : [];
+    var defs = orderedDefs();
     function row(d, i) {
       var hid = (st.home.hidden || []).indexOf(d.k) >= 0;
       return '<div class="hc-row"><span class="hc-n">' + A.esc(d.label) + '</span>' +
@@ -13480,11 +13497,9 @@
 
   App.homeMove = function (i, dir) {
     var st = A.state();
-    var defs = App.homeTileDefs ? App.homeTileDefs() : [];
-    if (!st.home.order || !st.home.order.length) st.home.order = defs.map(function (d) { return d.k; });
-    var o = st.home.order.slice();
+    var o = orderedDefs().map(function (d) { return d.k; });
     var j = i + dir;
-    if (j < 0 || j >= o.length) return;
+    if (i < 0 || j < 0 || i >= o.length || j >= o.length) return;
     var t = o[i]; o[i] = o[j]; o[j] = t;
     st.home.order = o;
     A.save();

@@ -8951,7 +8951,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.61';
+  var VERSION = '1.12.62';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -20274,12 +20274,15 @@
   function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }).replace('.', '٫'); }
   function recName(rec) { var r = (App.RECITERS || [])[rec] || {}; return r.short || r.name || ''; }
   function surahName(i) { try { return A.normName(window.QURAN.s[i][0]); } catch (e) { return 'سورة ' + (i + 1); } }
+  /* out[k] = رقم أول آية في السورة ذات الفهرس k (من صفر)، وآخر عنصر = ٦٢٣٦.
+     كان فيه صفر زيادة في الأول فكل سورة كانت بتاخد فهرس اللي قبلها. */
   function cum() {
-    var out = [0], n = 0, SS = (window.QURAN && window.QURAN.s) || [];
+    var out = [], n = 0, SS = (window.QURAN && window.QURAN.s) || [];
     for (var i = 0; i < SS.length; i++) { out.push(n); n += SS[i][2] || 0; }
+    out.push(n);
     return out;
   }
-  function gi(s, a) { return cum()[s] + a; }
+  function gi(s, a) { return cum()[s] + a; }   /* s و a من صفر */
 
   /* ---------------- ١) السرعة ---------------- */
   var RATES = [0.75, 1, 1.25, 1.5, 2];

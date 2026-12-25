@@ -174,8 +174,8 @@
   }
 
   /* الصوت: المتصفح بيمنع التشغيل التلقائي قبل أي لمسة. بنجرّب على طول، وأول لمسة
-     في أي مكان في الصفحة بتفتح الصوت للأصل كله (بنحفظها)، ولو الحركة لسه شغالة
-     بنلحق الصوت من نفس اللحظة. مفيش أي زرار أو عنصر ظاهر للصوت. */
+     في أي مكان في الصفحة بتفتح الصوت للأصل كله (بنحفظها) وبتبدأ الصوت من أول
+     الملف. مفيش أي زرار أو عنصر ظاهر للصوت. */
   var SND_KEY = 'atr_snd_unlock';
   var gestureArmed = false;
   function sndUnlocked() { try { return localStorage.getItem(SND_KEY) === '1'; } catch (e) { return false; } }
@@ -215,7 +215,8 @@
     markUnlocked();
     if (opened || done) return;            /* الحركة خلصت — مش هنشغّل صوت متأخر */
     if (tg && tg.closest && tg.closest('#rfLogo, #spEnter')) return; /* اللمسة دي بتفتح التطبيق */
-    if (audio && audio.paused) startAudio(elapsed());
+    /* الصوت بيبدأ من أول الملف مش من نص الحركة، عشان يبان شغال من الأول */
+    if (audio && audio.paused) startAudio(0);
   }
 
   function play() {

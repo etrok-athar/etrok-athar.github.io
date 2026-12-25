@@ -8749,7 +8749,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.45';
+  var VERSION = '1.12.46';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -19096,7 +19096,9 @@
       '.rd-hdr .rd-hd{flex:1;min-width:0;text-align:right}',
       '.rd-hdr .rd-sub{font-size:12px;color:var(--muted);font-weight:600;line-height:1.6}',
       '.rd-hdr h1{margin:2px 0 0;font-size:28px;font-weight:800;letter-spacing:-.5px;line-height:1.25}',
-      '.rd-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:10px 18px 2px}',
+      '.rd-wknav{display:flex;align-items:center;gap:6px;padding:10px 18px 2px}',
+      '.rd-strip{flex:1;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:0}',
+      '.rd-nav{width:24px;height:52px;flex:0 0 auto;border:0;border-radius:13px;background:var(--card);color:var(--muted);font-size:16px;font-weight:800;font-family:inherit;box-shadow:var(--shadow);cursor:pointer}',
       '.rd-day{background:var(--card);border:0;border-radius:15px;padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:var(--shadow);font-family:inherit;cursor:pointer}',
       '.rd-day .l{font-size:10px;color:var(--muted);font-weight:700}',
       '.rd-day .n{font-size:15px;font-weight:800;color:var(--ink);line-height:1.3}',
@@ -19216,7 +19218,8 @@
   /* ============================================================
      المهام
      ============================================================ */
-  var tDay = '', tView = 'day';
+  var tDay = '', tView = 'day', tShift = 0;
+  App.rdTaskWeek = function (n) { tShift += (n | 0) * 7; A.render(); };
   App.rdTaskDay = function (d) { tDay = d || A.today(); A.render(); };
   App.rdTaskView = function (v) { tView = v; A.render(); };
 
@@ -19271,8 +19274,8 @@
   function emptyCard(msg) { return '<div class="rd-card"><div class="rd-empty">' + esc(msg) + '</div></div>'; }
 
   function weekStrip(sel) {
-    var start = shift(sel, -(((D(sel).getDay()) + 1) % 7));
-    var out = '<div class="rd-strip">';
+    var start = shift(sel, -(((D(sel).getDay()) + 1) % 7) + tShift);
+    var out = '<button class="rd-nav" data-act="rdTaskWeek" data-arg="[-1]" aria-label="' + T('الأسبوع اللي فات') + '">›</button><div class="rd-strip">';
     for (var i = 0; i < 7; i++) {
       var d = shift(start, i), dd = D(d);
       var has = dayTasks(d).length > 0;
@@ -19281,7 +19284,7 @@
         '<span class="n">' + an(dd.getDate()) + '</span>' +
         '<span class="dot"></span></button>';
     }
-    return out + '</div>';
+    return out + '</div><button class="rd-nav" data-act="rdTaskWeek" data-arg="[1]" aria-label="' + T('الأسبوع الجاي') + '">‹</button>';
   }
 
   /* يوم مكتمل = فيه مهمة خلصت فيه */
@@ -19336,7 +19339,7 @@
 
     var h = head(A.IC.icTasks, 'المهام',
       A.dateLabel(dd) + ' ' + an(dd.getFullYear()) + (hijri(dd) ? ' · ' + hijri(dd) : ''));
-    h += weekStrip(sel);
+    h += '<div class="rd-wknav">' + weekStrip(sel) + '</div>';
     h += seg([['day', 'يوم'], ['week', 'أسبوع'], ['month', 'شهر']], tView, 'rdTaskView');
 
     if (tView === 'day') {
@@ -19356,7 +19359,7 @@
       h += sec('نظرة الشهر', MONTHS[dd.getMonth()]);
       h += monthMini(sel);
     } else if (tView === 'week') {
-      var start = shift(sel, -(((dd.getDay()) + 1) % 7));
+      var start = shift(sel, -(((dd.getDay()) + 1) % 7) + tShift);
       var wkDone = 0, wkAll = 0;
       for (var i = 0; i < 7; i++) { var l2 = dayTasks(shift(start, i)); wkAll += l2.length; wkDone += l2.filter(function (t) { return t.done; }).length; }
       h += '<div class="rd-hero"><div class="k">' + T('خطة الأسبوع') + '</div>' +

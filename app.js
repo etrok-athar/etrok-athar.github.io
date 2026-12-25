@@ -2803,8 +2803,30 @@
       A.toast('تم الذكر، تقبّل الله منك');
       return;
     }
-    A.save(); A.render();
+    A.save();
+    /* التسبيحة اللي مش آخر واحدة: بنحدّث الرقم والحلقة بس بدل ما نعيد رسم
+       الشاشة كلها (رأس + كارت التقدّم + الشرائح + الذكر + قائمة ٣١ ذكرًا).
+       إعادة الرسم الكاملة كانت بتعمل long task ٨٠–١٧٠ms على موبايل بطيء،
+       فالتسبيح كان بيحسّ إنه متأخر. */
+    if (!patchReps(rec.reps[idx], it)) A.render();
   };
+
+  /* تحديث عدّاد الذكر في مكانه: نص الحلقة + قوسها */
+  function patchReps(reps, it) {
+    var host = document.getElementById('s-adhkar');
+    if (!host) return false;
+    var ringEl = host.querySelector('.dhikr-card .mini-ring');
+    if (!ringEl) return false;
+    var cEl = ringEl.querySelector('.c');
+    if (cEl) cEl.textContent = A.arNum(reps) + '/' + A.arNum(it.c);
+    var arc = ringEl.querySelectorAll('svg circle')[1];
+    if (arc && it.c) {
+      var r = +arc.getAttribute('r') || 0, len = 2 * Math.PI * r;
+      var pct = Math.max(0, Math.min(1, reps / it.c));
+      arc.setAttribute('stroke-dashoffset', (len * (1 - pct)).toFixed(1));
+    }
+    return true;
+  }
 
   /* ---------- tasbeeh ---------- */
   App.tasbeehTap = function () {

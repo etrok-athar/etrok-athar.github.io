@@ -1865,3 +1865,7 @@ input[type=text],textarea{unicode-bidi:plaintext}
 /* التفسير: نص طويل بيتقري بسهولة داخل الشيت */
 .tafsir-body{max-height:52vh;overflow-y:auto;font-size:14.5px;line-height:2;white-space:pre-wrap;
   background:var(--field);border:1px solid var(--line);border-radius:var(--r-2);padding:12px 14px}
+
+
+/* سطر «التلاوة كاملة للسورة» في شريط التشغيل: صغير وهادي تحت اسم القارئ */
+.pbar .pb-n{font-size:11px;line-height:1.5;color:var(--muted);margin-top:1px}

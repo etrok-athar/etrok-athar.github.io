@@ -1239,7 +1239,7 @@
       renderPlayer();
       /* الصفحة تتبع الآية اللي بتتقرأ، والتظليل يترسم عليها */
       followPlayer();
-    }, 250);
+    }, 120);
   }
   function timedStop() { if (timedTick) { clearInterval(timedTick); timedTick = null; } }
 
@@ -1257,20 +1257,20 @@
          برقم السورة زي المصحف (s + 1)، مش بترتيبها من صفر. */
       var tmap = timingMap(rec);
       var arr = tmap ? tmap[String(s + 1)] : null;
-      if (tmap && (!arr || !arr.length)) {
-        var rc = RECITERS[rec] || {};
-        var sn = (window.QURAN && window.QURAN.s && window.QURAN.s[s]) ? normMarks(window.QURAN.s[s][0]) : ('رقم ' + A.arNum(s + 1));
-        A.toast('توقيت الآيات مش متاح لسورة ' + sn + ' عند ' + (rc.short || rc.name || 'القارئ') + '. اختار قارئ آية آية للتلاوة من هنا.');
-        return;
-      }
-      var seek = (arr && a > 0 && arr[a] != null) ? (arr[a] / 1000) : 0;
-      player = { s: s, a: seek ? a : -1, rec: rec, mode: normMode(mode), off: 0, page: page, surahMode: true, timed: !!tmap };
+      /* مفيش جدول أوقات للسورة دي (أو القارئ ملوش جدول خالص): التلاوة تتشغّل
+         كاملة من أول السورة من غير أي تحديد آية. قبل كده كان بيوقف خالص
+         ويقول «التوقيت مش متاح» — يعني مصطفى إسماعيل و٣٢ سورة عند فارس
+         مكانوش بيتشغّلوا أصلًا. */
+      var noMark = !arr || !arr.length;
+      if (noMark) A.toast('التلاوة كاملة للسورة — مفيش تحديد آية للقارئ ده في السورة دي');
+      var seek = (!noMark && a > 0 && arr[a] != null) ? (arr[a] / 1000) : 0;
+      player = { s: s, a: seek ? a : -1, rec: rec, mode: normMode(mode), off: 0, page: page, surahMode: true, timed: !noMark };
       /* «هذه الآية فقط» مع قارئ بملف سورة كاملة: نقف عند بداية الآية اللي بعدها */
-      if (normMode(mode) === 'ayah' && arr && arr[a + 1] != null) player.stopA = a + 1;
+      if (normMode(mode) === 'ayah' && !noMark && arr[a + 1] != null) player.stopA = a + 1;
       playing = true;
       savePos();
       elementPlay(s, 0, rec, 'quran', seek);
-      if (tmap) timedStart();
+      if (!noMark) timedStart();
       return;
     }
     player = { s: s, a: a, rec: rec, mode: normMode(mode), off: off || 0, page: page };
@@ -1358,12 +1358,16 @@
     var s = player.s, a = player.a;
     bar.style.display = 'block';
     var title = (a >= 0) ? (A.esc(surahName(s)) + ' · آية ' + A.arNum(a + 1)) : A.esc(surahName(s));
+    /* قارئ ملفه سورة كاملة ومن غير جدول أوقات: سطر صريح بدل ما المستخدم
+       يستنى تحديد مش موجود */
+    var noMarkLine = (player.surahMode && !player.timed) ? 'التلاوة كاملة للسورة · مفيش تحديد آية' : '';
     bar.innerHTML =
       '<div class="pbar">' +
         '<button class="pb-btn" data-act="mushafStop" data-arg="[]">' + A.IC.close + '</button>' +
         '<div class="pb-info" data-act="mushafOpenAt" data-arg="' + App._.esc(JSON.stringify([s,Math.max(0, a)])) + '">' +
           '<div class="pb-t">' + title + '</div>' +
           '<div class="pb-s">' + RECITERS[player.rec].short + ' · ' + (MODE_LABEL[player.mode] || '') + '</div>' +
+          (noMarkLine ? '<div class="pb-n">' + noMarkLine + '</div>' : '') +
         '</div>' +
         '<button class="pb-btn" data-act="mushafPrev" data-arg="[]">' + A.IC.prev + '</button>' +
         '<button class="pb-play" data-act="mushafToggle" data-arg="[]">' + (playing ? A.IC.pause : A.IC.play) + '</button>' +

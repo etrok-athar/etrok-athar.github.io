@@ -3074,8 +3074,10 @@
     try { migrateReciter(A.state()); } catch (e) {}
     A.go('home');
     try { if (App.onboardGate) App.onboardGate(); } catch (e) {}
-    /* الشاشة بتخرج بعد أول رسم للرئيسية، مش قبله */
-    try { splashOff(); } catch (e) {}
+    /* شاشة البداية مبقتش تقفل لوحدها: التطبيق بيفضل وراها لحد ما المستخدم
+       يدوس «اللَّهُمَّ صَلِّ…». لو الزرار اتداس قبل ما الـboot يخلص، العنصر
+       بيكون اتشال خلاص وساعتها splashOff مش بيلاقي حاجة يعملها. */
+    try { if (window.__atrSplashDone) splashOff(); } catch (e) {}
 
     var st = A.state();
     if (st._seeded) {
@@ -8676,7 +8678,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.13';
+  var VERSION = '1.12.14';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {

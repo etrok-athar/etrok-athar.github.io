@@ -1,4 +1,4 @@
-const CACHE = 'atr-athar-v147';
+const CACHE = 'atr-athar-v148';
 /* كاش تنزيلات التلاوة على الويب (p36-downloads.js) — بيتحفظ بين التحديثات */
 const OFFLINE_AUDIO = 'atr-offline-audio';
 /* كاش خطوط المصحف الـ٦٠٤ (p57-offline.js) — بيانات المستخدم نزّلها بنفسه (٩٣ ميجا)،
@@ -24,6 +24,7 @@ const SHELL = [
   "./fonts/Tajawal-Medium.ttf",
   "./fonts/Tajawal-Regular.ttf",
   "./fonts/surahname.ttf",
+  "./img/splash-mark.png",
   "./frame/dark.png",
   "./frame/light.png",
   "./icons/apple-touch-icon.png",

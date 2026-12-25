@@ -19,8 +19,9 @@
 </head>
 <body>
 <div id="splash">
-  <img src="img/launcher.png" alt="">
-  <div class="sp-name">اترك أثر</div>
+  <div class="sp-mark"><img src="img/splash-mark.png" alt="اترك أثر"></div>
+  <div class="sp-line">صلِّ على سيدنا محمد</div>
+  <button type="button" id="spEnter" class="sp-btn">اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى سَيِّدِنَا مُحَمَّدٍ</button>
 </div>
 <div id="app">
   <section class="screen" id="s-onboard"></section>
@@ -93,6 +94,23 @@ function __atrPill(id, text, onClick) {
   return el;
 }
 function __atrHide(id) { var el = document.getElementById(id); if (el) el.style.display = 'none'; }
+/* شاشة البداية: التطبيق مش بيفتح غير لما الزرار يتداس، وفي كل مرة يفتح فيها
+   الموقع — مفيش أي عَلم محفوظ، فمش بتتخطى لوحدها */
+(function () {
+  var sp = document.getElementById('splash');
+  var btn = document.getElementById('spEnter');
+  if (!sp || !btn) return;
+  var opened = false;
+  function openApp() {
+    if (opened) return;
+    opened = true;
+    try { window.__atrSplashDone = true; } catch (e) {}
+    sp.className = 'off';
+    setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 420);
+  }
+  btn.addEventListener('click', openApp);
+  window.__atrSplashOpen = openApp;
+})();
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {

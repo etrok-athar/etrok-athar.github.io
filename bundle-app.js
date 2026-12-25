@@ -5886,7 +5886,7 @@
   function fontSources(p) {
     /* the copy the reader downloaded sits first: it is offline and instant.
        Then a bundled copy for full builds, then the CDN. */
-    var out = [], b = fontBridge(), v = '?v=164';
+    var out = [], b = fontBridge(), v = '?v=165';
     if (b) { try { if (b.fontLocal(p)) out.push('https://app.local/fonts/p' + p + '.woff2' + v); } catch (e) {} }
     out.push('fonts/qcf/p' + p + '.woff2' + v, CDN_FONT.replace('%d', p) + v);
     return out;
@@ -8707,7 +8707,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.30';
+  var VERSION = '1.12.31';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -8740,8 +8740,8 @@
   /* خمس درجات و«طبيعي» في النص: هو اللي الصفحة بتترسم عليه أصلًا، والباقي
      معامل تكبير/تصغير على نوع الحرف والمسافة بين السطور مع بعض */
   var SIZES = [{ n: 'صغير', px: 18 }, { n: 'طبيعي', px: 20 }, { n: 'متوسط', px: 21.5 }, { n: 'كبير', px: 23 }, { n: 'كبير جدًا', px: 24.5 }];
-  /* ١٠ مظاهر بس: خمسة فاتحين وخمسة داكنين، ألوان هادية. الشكل التالت في كل
-     سطر هو وضع المظهر (light/dark) — اختيار المظهر بيضبط الوضع معاه. */
+  /* ١٠ مظاهر بس، ألوان هادية. كل مظهر ليه نسخة فاتحة ونسخة داكنة في
+     style.css — والوضع (فاتح/داكن) مستقل تمامًا عن اختيار المظهر. */
   var PALETTES = [
     ['classic', 'كلاسيكي', '#2A8C70', '#FCF6E9', 'light'],
     ['sand', 'رملي', '#9A7434', '#FBF4E4', 'light'],
@@ -8978,9 +8978,8 @@
     var v = button && button.getAttribute('data-palette-choice');
     if (!PALETTES.some(function (p) { return p[0] === v; })) return;
     S().settings.palette = v;
-    var mode = 'light';
-    for (var pi = 0; pi < PALETTES.length; pi++) if (PALETTES[pi][0] === v) mode = PALETTES[pi][4] || 'light';
-    S().settings.theme = mode;
+    /* اختيار المظهر ما بيغيّرش الوضع (فاتح/داكن): كل مظهر ليه نسخة فاتحة
+       ونسخة داكنة، والوضع بيفضل زي ما المستخدم معلّم عليه. */
     A.save(); App.applyTheme();
     var buttons = document.querySelectorAll('.palette-choice');
     for (var i = 0; i < buttons.length; i++) {

@@ -3211,15 +3211,19 @@
     { name: 'إسلام صبحي', dir: 'islam-sobhi', src: 'golden', gid: 299, short: 'إسلام صبحي', key: 'islam-sobhi', br: 128, timing: 'sobhi' },
     { name: 'مصطفى إسماعيل (مجوّد)', dir: 'mustafa-ismail-mj', src: 'golden', gid: 322, short: 'مصطفى إسماعيل مجوّد', key: 'mustafa-ismail-mj', br: 128, timing: 'mustafamj' }
   ];
-  /* السور المتاحة لكل قارئ مؤقّت = مفاتيح ملف التوقيت نفسه */
-  (function () {
+  /* السور المتاحة لكل قارئ مؤقّت = مفاتيح ملف التوقيت نفسه.
+     الدالة دي بتتنادى كمان بعد ما توقيتات goldenquran تتدمج، لأن الدمج بيحصل
+     بعد السطر ده في الترتيب — من غير النداء التاني كان القارئ بيفضل من غير
+     «have» فقايمة تنزيله تطلع فاضية (٠ / ٠ سورة). */
+  function syncHave() {
     for (var i = 0; i < RECITERS.length; i++) {
       var r = RECITERS[i];
       if (r.timing && window.AYAH_TIMES && window.AYAH_TIMES[r.timing]) {
         r.have = Object.keys(window.AYAH_TIMES[r.timing]).map(function (k) { return +k; });
       }
     }
-  })();
+  }
+  syncHave();
   /* ترتيب القايمة القديم (٤٣ قارئًا) — ما يتمسحش أبدًا: الإعداد المحفوظ عند
      الناس بيخزّن رقم القارئ في القايمة مش اسمه، والترحيل في app.js بيلاقي
      القارئ القديم بالترتيب ده ويحوّله للقايمة الجديدة، فاختيار القارئ ما يقلبش. */
@@ -3302,6 +3306,7 @@
     if (!g) return;
     window.AYAH_TIMES = window.AYAH_TIMES || {};
     for (var k in g) if (g.hasOwnProperty(k)) window.AYAH_TIMES[k] = g[k];
+    syncHave();
   })();
   App.RECITERS = RECITERS;
 
@@ -3665,9 +3670,57 @@
   var dlFiles = {};       /* recDir -> {surah: count} */
   var dlJobs = {};        /* "rec|surah" -> state */
   var dlTimer = null;
+  /* ---------- الويب: الكاش هو «الجهاز» ----------
+     التطبيق بيقرا الملفات من ذاكرة الجهاز عبر الجسر؛ على الويب مفيش جسر،
+     فبنحفظ نفس ملفات التلاوة في كاش المتصفح (atr-offline-audio) والـservice
+     worker بيقدّمها لما النت يقطع. الدالة دي بتقرا الكاش وترجّعه بنفس شكل
+     dlScan بتاع التطبيق: قارئ -> سورة -> عدد المحفوظ. */
+  function escRe(t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  function gqSurah(g) {   /* رقم آية عام في globalquran (١..٦٢٣٦) -> رقم السورة */
+    var SS = (window.QURAN && window.QURAN.s) || [], n = 0;
+    for (var i = 0; i < SS.length; i++) { n += SS[i][2] || 0; if (g <= n) return i + 1; }
+    return 0;
+  }
+  function webScan() {
+    if (!(window.caches && window.App && App.dlWeb)) return Promise.resolve(null);
+    return caches.open('atr-offline-audio').then(function (c) { return c.keys(); }).then(function (keys) {
+      var out = {}, pats = [];
+      for (var r = 0; r < RECITERS.length; r++) {
+        var rc = RECITERS[r];
+        if (rc.src === 'golden') pats.push({ dir: rc.dir, re: new RegExp('^' + escRe('https://cdn.goldenquran.org/recitations/' + rc.gid + '-') + '(\\d+)\\.mp3$'), gq: false });
+        else if (rc.prim === 'cdn' && rc.cdn) pats.push({ dir: rc.dir, re: new RegExp('^' + escRe(GQ + rc.cdn) + '(\\d+)\\.mp3$'), gq: true });
+        else pats.push({ dir: rc.dir, re: new RegExp('^' + escRe('https://everyayah.com/data/' + (rc.eaDir || rc.dir) + '/') + '(\\d{3})(\\d{3})\\.mp3$'), gq: false });
+      }
+      for (var i = 0; i < keys.length; i++) {
+        var u = keys[i].url;
+        for (var p = 0; p < pats.length; p++) {
+          var m = pats[p].re.exec(u);
+          if (!m) continue;
+          var s = pats[p].gq ? gqSurah(+m[1]) : +m[1];
+          if (!s) continue;
+          out[pats[p].dir] = out[pats[p].dir] || {};
+          out[pats[p].dir][s] = (out[pats[p].dir][s] || 0) + 1;
+          break;
+        }
+      }
+      return out;
+    }).catch(function () { return null; });
+  }
+  var webFiles = {}, webScanning = false, webRendered = null;
+  function webRefresh(after) {
+    if (webScanning) return;
+    webScanning = true;
+    webScan().then(function (res) {
+      webScanning = false;
+      if (!res) return;
+      var sig = JSON.stringify(res);
+      webFiles = res;
+      if (after && sig !== webRendered) { webRendered = sig; after(); }
+    });
+  }
   function dlRefresh() {
     var b = bridge();
-    if (!b) { dlFiles = {}; return; }
+    if (!b) { dlFiles = webFiles; return; }
     try { dlFiles = JSON.parse(b.dlScan() || '{}'); } catch (e) { dlFiles = {}; }
   }
   /* a job that ends used to vanish from the list silently, so a download that
@@ -3768,23 +3821,93 @@
   }
   function dlWatch() { if (!dlTimer) dlTimer = setInterval(dlPoll, 450); dlPoll(); }
   function dlStart(rec, surah) {
-    var b = bridge(); if (!b) { A.toast('التنزيل متاح داخل التطبيق فقط'); return; }
+    var b = bridge();
+    if (!b) { webStart(rec, surah); return; }
     dlRefresh();
     if (!dlHave(rec,surah) && !dlSpace(b, surahBytes(rec,surah))) return;
     if (dlQueue(b,rec,surah)) { dlWatch(); A.toast('بدأ تحميل ' + surahName(surah - 1)); }
     else A.toast('التنزيل غير متاح أو بدأ بالفعل');
   }
   function dlDel(rec, surah) {
-    var b = bridge(); if (!b) return;
+    var b = bridge();
+    if (!b) { webDel(rec, surah); return; }
     var ok = false; try { ok = b.dlDelete(RECITERS[rec].dir, surah); } catch(e) {}
     dlRefresh(); dlPoll(); A.toast(ok ? 'حُذف التنزيل من الجهاز' : 'تعذّر حذف التنزيل');
   }
+  /* ---------- تنزيل الويب: ملف ملف في كاش المتصفح ---------- */
+  function webUrls(rec, surah) {
+    var r = RECITERS[rec] || {}, out = [];
+    if (isSurahMode(rec)) { var su = surahUrl(rec, surah - 1); if (su) out.push(su); return out; }
+    var need = dlNeed(rec, surah), entries = dlAyahs(rec, surah);
+    for (var i = 0; i < need; i++) {
+      var ay = entries ? entries[i] : i + 1;
+      var u = ayahUrlFor(r, surah - 1, ay - 1);
+      if (u) out.push(u);
+    }
+    return out;
+  }
+  function webStart(rec, surah) {
+    var key = RECITERS[rec].dir + '|' + surah;
+    if (dlJobs[key]) return;
+    var urls = webUrls(rec, surah);
+    if (!urls.length) { A.toast('التنزيل غير متاح لهذا القارئ'); return; }
+    var job = { bytes: 0, total: urls.length, done: 0, failed: 0, cancelled: false, tick: 0 };
+    dlJobs[key] = job;
+    A.toast('بدأ تحميل ' + surahName(surah - 1));
+    A.render();
+    caches.open('atr-offline-audio').then(function (c) {
+      function step() {
+        if (dlJobs[key] !== job) return;
+        if (job.cancelled) {
+          delete dlJobs[key]; webRefresh(function () { A.render(); }); A.render();
+          A.toast('أُوقف التنزيل — اللي اتحفظ فضل محفوظ');
+          return;
+        }
+        var u = urls[job.done];
+        if (!u) {
+          delete dlJobs[key];
+          webRefresh(function () { A.render(); });
+          A.render();
+          A.toast(job.failed ? 'خلص بملفات ناقصة (' + A.arNum(job.failed) + ')' : 'خلص تنزيل ' + surahName(surah - 1) + ' — بيشتغل من غير إنترنت');
+          return;
+        }
+        var go = c.match(u).then(function (hit) {
+          if (hit) return true;
+          return fetch(u, { mode: 'cors' }).then(function (res) {
+            if (!res || !res.ok) throw new Error('http');
+            return c.put(u, res.clone()).then(function () { return true; });
+          });
+        });
+        go.catch(function () { job.failed++; }).then(function () {
+          job.done++;
+          if (dlJobs[key] !== job) return;
+          if (Date.now() - job.tick > 600) { job.tick = Date.now(); A.render(); }
+          step();
+        });
+      }
+      step();
+    }).catch(function () { delete dlJobs[key]; A.toast('تعذّر التنزيل — المتصفح رفض التخزين'); });
+  }
+  function webDel(rec, surah) {
+    var urls = webUrls(rec, surah);
+    caches.open('atr-offline-audio').then(function (c) {
+      return Promise.all(urls.map(function (u) { return c.delete(u); }));
+    }).then(function () {
+      webRendered = null;
+      webRefresh(function () { A.render(); });
+      dlRefresh(); A.render();
+      A.toast('حُذف من كاش المتصفح');
+    }).catch(function () { A.toast('تعذّر الحذف'); });
+  }
   App.dlStart = dlStart; App.dlDel = dlDel;
   App.dlCancelOne = function (rec,surah) {
-    var b=bridge(); if (!b) return; b.dlCancel(RECITERS[rec].dir,surah); dlPoll();
+    var b=bridge();
+    if (!b) { var j = dlJobs[RECITERS[rec].dir + '|' + surah]; if (j) j.cancelled = true; return; }
+    b.dlCancel(RECITERS[rec].dir,surah); dlPoll();
   };
   App.dlAll = function (rec) {
-    var b=bridge(); if (!b) { A.toast('التنزيل متاح داخل التطبيق فقط'); return; }
+    var b=bridge();
+    if (!b) { A.toast('على الويب نزّل سورة سورة من القايمة تحت — كل سورة بتتحفظ لوحدها'); return; }
     if (dlAnyJob(rec)) { App.dlStopAll(rec); return; }
     dlRefresh();
     var cap=0, prior=false;
@@ -3840,7 +3963,11 @@
         '<button class="dlb" data-act="dlCancelOne" data-arg="' + App._.esc(JSON.stringify([rec,s2])) + '"' + (job.cancelled ? ' disabled>جارٍ الإيقاف…' : '>إيقاف') + '</button>';
     } else {
       var del = '<button class="dlb" data-act="dlDel" data-arg="' + App._.esc(JSON.stringify([rec,s2])) + '" aria-label="حذف التنزيل">حذف</button>';
+      /* خادم goldenquran مش بيدّي CORS، فالمتصفح يقدر يشغّل الملف لكن ما يقدرش
+         يقرا بايتاته ويحفظها — الأوفلاين للقارئ ده في التطبيق بس */
+      var noWeb = !bridge() && RECITERS[rec].src === 'golden';
       if (have >= need) state = '<span class="dlb ok">' + A.IC.check + (full ? ' محفوظة' : ' المتاح محفوظ') + '</span>' + del;
+      else if (noWeb) state = '<span class="dlb" style="opacity:.65">التنزيل للأوفلاين في التطبيق</span>';
       else state = '<button class="dlb" data-act="dlStart" data-arg="' + App._.esc(JSON.stringify([rec,s2])) + '">' + A.IC.dl + (have ? ' متابعة' : ' تحميل') + '</button>' + (have ? del : '');
     }
     return '<div class="dlrow"><div class="dln"><b>' + A.esc(surahName(s2 - 1)) + '</b><span>' + meta + '</span></div>' +
@@ -3964,6 +4091,7 @@
       '<div class="muted" style="font-size:11.5px;margin-top:6px">يُفضّل التنزيل عبر واي فاي. تُشغّل التلاوات المحفوظة من الجهاز، وتُبثّ التلاوات الأخرى عند الاتصال بالإنترنت إن توفّرت.</div></div>';
     var rows = '';
     for (var s2 = 1; s2 <= 114; s2++) rows += dlSurahRow(dlRec, s2);
+    if (!bridge()) { webRendered = JSON.stringify(webFiles); webRefresh(function () { if (tab === 'dl') A.render(); }); }
     return fontCard() + head +
       '<div class="dlhint">▶ استمع إلى السورة قبل تنزيلها · زر التنزيل يحفظها على جهازك</div>' +
       '<div class="dllist">' + rows + '</div>';
@@ -8805,7 +8933,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.57';
+  var VERSION = '1.12.58';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -14276,6 +14404,12 @@
     if (!r.src) {
       A.openSheet('<h3>' + A.t('تنزيل التلاوة') + '</h3>' +
         '<div class="hint">القارئ الحالي بيقرأ آية آية من everyayah، وتنزيله بيتم من قائمة القرّاء في التطبيق. اختر قارئًا ملفه سورة كاملة (فارس عباد أو مصطفى إسماعيل) من الإعدادات وبعدها تقدر تنزّل سوره هنا.</div>' +
+        '<button class="go ghost" style="margin-top:10px" data-act="closeSheet">' + A.t('تمام') + '</button>');
+      return;
+    }
+    if (r.src === 'golden') {
+      A.openSheet('<h3>' + A.t('تنزيل التلاوة') + '</h3>' +
+        '<div class="hint">التلاوات دي بتتسمع من الموقع عادي، لكن خادم تسجيلاتها ما بيسمحش للمتصفح يقرا الملف ويحفظه، فتنزيلها للأوفلاين من التطبيق.</div>' +
         '<button class="go ghost" style="margin-top:10px" data-act="closeSheet">' + A.t('تمام') + '</button>');
       return;
     }

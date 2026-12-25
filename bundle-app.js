@@ -2146,6 +2146,32 @@
     var id = state.settings.palette;
     return paletteIds.indexOf(id) < 0 ? 'classic' : id;
   };
+  /* مانيفست متولّد في المتصفح: نفس بيانات المانيفست الأصلي مع لون الشريط
+     الحالي. كروم بيقبل blob same-origin، والتطبيق المثبت بيقراه في التحميل
+     الجاي — فالحافة تحت بتتبع المظهر بدل ما تفضل لون ثابت. */
+  var _dynManifestUrl = null;
+  function dynManifest(color, dark) {
+    var link = document.querySelector('link[rel=manifest]');
+    if (!link || !window.URL || !URL.createObjectURL || !window.Blob) return;
+    var base = {
+      name: 'رفيق', short_name: 'رفيق', lang: 'ar', dir: 'rtl',
+      start_url: './', scope: './', id: './', display: 'standalone',
+      display_override: ['standalone', 'minimal-ui'], orientation: 'portrait',
+      icons: [
+        { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+        { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+        { src: 'icons/icon-512-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+      ]
+    };
+    base.theme_color = color;
+    base.background_color = dark ? '#16211D' : '#FFFFFF';
+    try {
+      var url = URL.createObjectURL(new Blob([JSON.stringify(base)], { type: 'application/manifest+json' }));
+      link.setAttribute('href', url);
+      if (_dynManifestUrl) { try { URL.revokeObjectURL(_dynManifestUrl); } catch (e) {} }
+      _dynManifestUrl = url;
+    } catch (e) {}
+  }
   function applyTheme() {
     var dark = effectiveDark(), palette = App.paletteId();
     var root = document.documentElement;
@@ -2159,6 +2185,10 @@
     var props2 = getComputedStyle(root);
     var bg = props2.getPropertyValue('--card').trim() || (dark ? '#16211D' : '#FFFFFF');
     if (meta) meta.setAttribute('content', bg);
+    /* التطبيق المثبت (PWA) بياخد لون شريط النظام من المانيفست مش من الميتا.
+       فبنعيد توليد المانيفست في المتصفح بنفس لون الشريط الحالي، ونربطه من
+       جديد — كده اللون يتبع المظهر حتى في الوضع المثبت. */
+    try { dynManifest(bg, dark); } catch (e) {}
     try {
       if (window.Android && palette !== 'classic' && window.Android.setPaletteTheme) window.Android.setPaletteTheme(dark, bg, nav);
       else if (window.Android && window.Android.setTheme) window.Android.setTheme(dark);
@@ -5886,7 +5916,7 @@
   function fontSources(p) {
     /* the copy the reader downloaded sits first: it is offline and instant.
        Then a bundled copy for full builds, then the CDN. */
-    var out = [], b = fontBridge(), v = '?v=170';
+    var out = [], b = fontBridge(), v = '?v=171';
     if (b) { try { if (b.fontLocal(p)) out.push('https://app.local/fonts/p' + p + '.woff2' + v); } catch (e) {} }
     out.push('fonts/qcf/p' + p + '.woff2' + v, CDN_FONT.replace('%d', p) + v);
     return out;
@@ -8707,7 +8737,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.36';
+  var VERSION = '1.12.37';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {

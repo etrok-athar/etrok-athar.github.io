@@ -4543,6 +4543,9 @@
     var P = pages().p[p];
     var starts = surahOfPage(p);
     var rows = '';
+    /* أول صفحتين: المطبعة بتحط كل آية في سطر لوحدها — فكلمات الآية بتتجمع من
+       كل سطور البيانات وتتكتب سطر واحد (والبسملة سطر لوحدها). */
+    var splitAyah = (p === 1 || p === 2), collected = [];
     for (var i = 0; i < P.l.length; i++) {
       var row = P.l[i];
       if (row[3] === 'h') {
@@ -4560,6 +4563,25 @@
       var ws = lineWords(row), vks = vksOfLine(row);
       if (!ws || !ws.length) continue;
       var ends = P.l[i][2] || [];
+      /* أول صفحتين: المطبعة بتخلّص السطر عند آخر كل آية — كل آية تبدأ سطر جديد
+         (البقرة ١…٥ في المرجع كل واحدة في سطر). باقي المصحف زي ما هو. */
+      if (splitAyah) {
+        for (var g = 0; g < ws.length; g++) {
+          var gvk = vks[g];
+          var cur = collected.length ? collected[collected.length - 1] : null;
+          if (!cur || cur.vk !== gvk) { cur = { vk: gvk, html: '', n: 0, end: 0 }; collected.push(cur); }
+          var gEnd = ends.indexOf(g) >= 0;
+          if (gEnd) {
+            var gev = gvk.split(':');
+            var gcnt = (window.QURAN && window.QURAN.a && window.QURAN.a[+gev[0] - 1]) ? window.QURAN.a[+gev[0] - 1].length : 0;
+            if (gcnt && +gev[1] === gcnt) cur.end = 1;
+          }
+          if (cur.n) cur.html += ' ';
+          cur.html += '<span class="w' + (gEnd ? ' an' : '') + '" data-vk="' + gvk + '">' + ws[g] + '</span>';
+          cur.n++;
+        }
+        continue;
+      }
       var html = '', prevSurah = 0, endsSu = 0;
       for (var k = 0; k < ws.length; k++) {
         var su = +vks[k].split(':')[0];
@@ -4585,6 +4607,12 @@
       }
       rows += '<div class="mline" data-n="' + ws.length + '"' + (endsSu ? ' data-end="1"' : '') +
         '><span class="lt">' + html + '</span></div>';
+    }
+    if (splitAyah) {
+      for (var gi = 0; gi < collected.length; gi++) {
+        rows += '<div class="mline" data-n="' + collected[gi].n + '"' + (collected[gi].end ? ' data-end="1"' : '') +
+          '><span class="lt">' + collected[gi].html + '</span></div>';
+      }
     }
     return { html: rows, starts: starts, n: (rows.match(/class="mline/g) || []).length };
   }
@@ -5664,10 +5692,29 @@
 
     bodyEl.style.fontSize = size.toFixed(2) + 'px';
     bodyEl.style.lineHeight = lh.toFixed(2) + 'px';
-    var res = { size: size, lh: lh, ws: [], rfs: [], bsm: [], rows: nRows, flow: flow, center: f < 0.999 };
+    /* أول صفحتين: كل آية سطر. الفاتحة حرفها كبير زي صفحة المطبعة، وآية ١:٧
+       الأطول من البلوك بتلفّ سطر تاني بنفس الحرف (زي المرجع). البقرة حرفها
+       أصغر عشان الآيات الخمسة كلها تقعد سطر واحد — فبنقيس أوسع آية ونصغّر
+       الصفحة كلها بمقدارها، مش سطر لوحده. */
+    var pageK = 1;
+    if (pg === 2 && !flow) {
+      var probes = bodyEl.querySelectorAll('.mline');
+      for (var pj = 0; pj < probes.length; pj++) {
+        if (probes[pj].className.indexOf('head') >= 0) continue;
+        var plt = probes[pj].querySelector('.lt');
+        if (!plt) continue;
+        plt.style.wordSpacing = '0px';
+        plt.style.fontSize = '';
+        var pw = plt.getBoundingClientRect().width;
+        if (pw > target + 0.5) pageK = Math.min(pageK, target / pw);
+      }
+    }
+    var wrapAyah = (pg === 1) && !flow;
+    var res = { size: size, lh: lh, ws: [], rfs: [], bsm: [], rows: nRows, flow: flow,
+                wrap: wrapAyah, center: f < 0.999 };
     for (i = 0; i < rows.length; i++) {
       lt = rows[i].querySelector('.lt');
-      if (!lt) { res.ws.push(0); continue; }
+      if (!lt) { res.ws.push(0); res.rfs.push(0); continue; }
       if (rows[i].className.indexOf('bsm') >= 0) {
         var bfs = +(baseSize * bsmScale).toFixed(2);
         lt.style.fontSize = bfs + 'px';
@@ -5687,39 +5734,35 @@
          a line look loose. Take it back out, then set the gap the print itself
          uses: the measure minus the line's own ink, shared between the words. */
       var spaceW = size * 0.25, rfs = 0;
+      if (n > 1 && !flow && (isEnd || pg === 1 || pg === 2)) {
+        /* المطبعة بتوسّط الأسطر دي بفراغ الكلمات الطبيعي بتاع الخط: مفيش تمديد.
+           صفحة البقرة بتاخد مقاس واحد أصغر شوية لكل سطورها، والفاتحة حرفها
+           ثابت والآية الطويلة بتلفّ. */
+        var krf = 0;
+        if (pageK < 1) {
+          krf = +(size * pageK).toFixed(2);
+          lt.style.fontSize = krf + 'px';
+        }
+        lt.style.wordSpacing = '0px';
+        res.ws.push(0); res.rfs.push(krf);
+        continue;
+      }
       if (n > 1 && !flow) {
         var glyphW = w0 - (n - 1) * spaceW;
         var gap = (target - glyphW) / (n - 1);
-        /* a line whose own ink is wider than the measure - the rows that carry
-           the ayah number glyphs on top of the print's own line - is set a
-           touch smaller so it keeps the measure instead of running into the
-           margin */
         if (glyphW > target) {
           var k = target / glyphW;
           if (k < 0.88) k = 0.88;
           rfs = +(size * k).toFixed(2);
           lt.style.fontSize = rfs + 'px';
           gap = 0;
-        } else if (isEnd || pg === 1 || pg === 2) {
-          /* المطبعة بتوسّط الأسطر دي وبتحافظ على فراغ الكلمات الطبيعي بتاع
-             الخط — من غير أي تمديد ولا ضغط. الضغط كان بيخلّي رقم الآية
-             يركب على أول كلمة (شكوى خالد ٢٥ ديسمبر). */
-          lt.style.wordSpacing = '0px';
-          res.ws.push(0); res.rfs.push(rfs);
-          continue;
         }
         ws = gap - spaceW;
         lt.style.wordSpacing = ws.toFixed(2) + 'px';
-        /* عرض الفراغ الطبيعي مش دايمًا size*0.25 بالظبط، فالتقدير الأول بيسيب
-           فرق بسيط. العرض خطّي في الـword-spacing، فتصحيح واحد بيقفل الفرق
-           بالظبط: السطر بيقعد على عرض البلوك زي المطبعة، وما يعدّيش الجناب. */
         if (n > 1) {
           var w1 = lt.getBoundingClientRect().width;
-          /* الأسطر اللي المطبعة بتوسّطها (نهاية السورة، وأول صفحتين) بتفضل
-             موسّطة، لكن لو حبرها أوسع من البلوك بتتضغط زي أي سطر — مفيش سطر
-             يخرج عن جنب الصفحة */
           var mustFit = w1 > target + 0.8;
-          if (mustFit || (!isEnd && pg !== 1 && pg !== 2 && Math.abs(w1 - target) > 0.8)) {
+          if (mustFit || Math.abs(w1 - target) > 0.8) {
             ws = ws + (target - w1) / (n - 1);
             lt.style.wordSpacing = ws.toFixed(2) + 'px';
           }
@@ -5810,6 +5853,26 @@
         }
         continue;
       }
+      if (res.wrap && !head) {
+        /* آية أطول من البلوك بتاخد سطرين: ارتفاع السطر يزيد لوحده والبلوك
+           بيتوسّط تاني — من غير أي تصغير للحرف. */
+        rows[i].style.height = '';
+        rows[i].style.minHeight = pitch;
+        rows[i].style.flex = '0 0 auto';
+        rows[i].style.lineHeight = pitch;
+        rows[i].style.whiteSpace = 'normal';
+        rows[i].style.textAlign = 'center';
+        if (lt) {
+          lt.style.wordSpacing = '0px';
+          lt.style.whiteSpace = 'normal';
+          lt.style.width = '';
+          lt.style.maxWidth = '100%';
+          lt.style.display = 'inline-block';
+          lt.style.paddingInlineEnd = '';
+          lt.style.fontSize = '';
+        }
+        continue;
+      }
       rows[i].style.height = pitch;
       rows[i].style.minHeight = pitch;
       rows[i].style.flex = '0 0 ' + pitch;
@@ -5819,6 +5882,7 @@
         lt.style.wordSpacing = res.ws[i] + 'px';
         lt.style.whiteSpace = '';
         lt.style.width = '';
+        lt.style.maxWidth = '';
         lt.style.display = '';
         lt.style.paddingInlineEnd = '';
         if (res.rfs && res.rfs[i]) lt.style.fontSize = res.rfs[i] + 'px';
@@ -5878,7 +5942,7 @@
   function fontSources(p) {
     /* the copy the reader downloaded sits first: it is offline and instant.
        Then a bundled copy for full builds, then the CDN. */
-    var out = [], b = fontBridge(), v = '?v=160';
+    var out = [], b = fontBridge(), v = '?v=161';
     if (b) { try { if (b.fontLocal(p)) out.push('https://app.local/fonts/p' + p + '.woff2' + v); } catch (e) {} }
     out.push('fonts/qcf/p' + p + '.woff2' + v, CDN_FONT.replace('%d', p) + v);
     return out;
@@ -8699,7 +8763,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.26';
+  var VERSION = '1.12.27';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {

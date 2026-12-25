@@ -526,19 +526,24 @@ nav button.on:after{content:"";position:absolute;bottom:-4px;width:4px;height:4p
 .mline .w{cursor:pointer;border-radius:4px}
 /* the ayah under the finger carries the same band as the playing ayah: one
    unbroken tint per line, over the gaps between the words as well */
-#mbody .ayah-tband{position:absolute;border-radius:9px;background:rgba(var(--alt-second-rgb,201,162,74),.16);
+/* شكل التحديد زي تطبيق المصحف الذهبي بالظبط (مقروء من موقعهم):
+   غسلة ذهبية شفافة rgba(208,154,38,.28) + حلقة ذهبية ١px من جوه
+   rgba(184,145,47,.45) + زوايا ٤px — نفس القيم، مش تقريب. */
+#mbody .ayah-tband{position:absolute;border-radius:4px;background:rgba(208,154,38,.28);
+  box-shadow:inset 0 0 0 1px rgba(184,145,47,.45);transition:background-color .18s;
   pointer-events:none;z-index:0}
-[data-theme="dark"] #mbody .ayah-tband{background:rgba(217,180,92,.15);
-  box-shadow:inset 0 0 0 1px rgba(217,180,92,.28)}
+[data-theme="dark"] #mbody .ayah-tband{background:rgba(208,154,38,.28);
+  box-shadow:inset 0 0 0 1px rgba(184,145,47,.45)}
 #mbody .mline{position:relative}
 /* the band behind the run carries the mark, so the word itself only changes
    tone: two marks on top of each other read as a mistake, not a highlight */
 .mline .w.on{background:transparent;box-shadow:none;color:inherit}
-/* one band per line across the run of the playing ayah's words */
+/* one band per line across the run of the playing ayah's words — نفس شكل
+   التحديد بالظبط (المصحف الذهبي): غسلة ذهبية + حلقة ١px من جوه + زوايا ٤px */
 .mpage .mbody .mline{position:relative}
-.ayah-band{position:absolute;border-radius:9px;background:rgba(var(--alt-second-rgb,201,162,74),.16);
-  box-shadow:inset 0 0 0 1px rgba(var(--alt-second-rgb,201,162,74),.34);pointer-events:none}
-[data-theme="dark"] .ayah-band{background:rgba(217,180,92,.15);box-shadow:inset 0 0 0 1px rgba(217,180,92,.28)}
+.ayah-band{position:absolute;border-radius:4px;background:rgba(208,154,38,.28);
+  box-shadow:inset 0 0 0 1px rgba(184,145,47,.45);transition:background-color .18s;pointer-events:none}
+[data-theme="dark"] .ayah-band{background:rgba(208,154,38,.28);box-shadow:inset 0 0 0 1px rgba(184,145,47,.45)}
 /* a tapped word: the word itself, its ayah, and the way through to it */
 .wbub{position:absolute;z-index:40;min-width:196px;max-width:262px;padding:10px 12px;border-radius:14px;
   background:var(--pg-bg,var(--paper));border:1px solid rgba(201,162,74,.45);

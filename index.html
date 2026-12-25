@@ -88,6 +88,7 @@
   <div class="rf-line" id="rfLine">صلِّ على سيدنا محمد</div>
   <button type="button" id="spEnter" class="rf-btn">اللَّهُمُّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى سَيِّدِنَا مُحَمَّدٍ</button>
   <audio id="rfAudio" preload="auto" playsinline src="audio/rafiq-splash.mp3"></audio>
+  <button type="button" id="rfSnd" class="rf-snd" aria-label="تشغيل الصوت">🔊 تشغيل الصوت</button>
 </div>
 
 <script>
@@ -173,18 +174,69 @@
     timer = null;
   }
 
+  /* الصوت: المتصفح بيمنع التشغيل التلقائي قبل أي لمسة. بنجرّب على طول، ولو اترفض
+     بنعرض زر صوت صغير، وأول لمسة في الصفحة بتفتح الصوت للأصل كله (بنحفظها)،
+     ولو الحركة لسه شغالة بنلحق الصوت من نفس اللحظة. */
+  var SND_KEY = 'atr_snd_unlock';
+  var blocked = false, gestureArmed = false, sndBtn = document.getElementById('rfSnd');
+  function sndUnlocked() { try { return localStorage.getItem(SND_KEY) === '1'; } catch (e) { return false; } }
+  function markUnlocked() { try { localStorage.setItem(SND_KEY, '1'); } catch (e) {} }
+  function elapsed() { return Math.min((performance.now() - t0) / 1000, TL.end); }
+  function hideSnd() { if (sndBtn) sndBtn.classList.remove('on'); }
+  function showSnd() { if (sndBtn && !opened && !done) sndBtn.classList.add('on'); }
+  function startAudio(from) {
+    if (!audio) return;
+    /* التشغيل الأول جوه اللمسة نفسها (شرط المتصفحات)، وبعدها نظبط المكان —
+       كده الصوت بيلحق الحركة من اللحظة اللي إحنا فيها */
+    var p, seeked = false, tries = 0;
+    function seekTo() {
+      if (seeked) return;
+      if (!from || from <= 0.05) { seeked = true; try { audio.currentTime = 0; } catch (e) {} return; }
+      /* الملف ممكن ميكونش اتخزّن للدرجة اللي تسمح بالقفز؛ بنحاول لحد ما يبقى جاهز */
+      var ok = false;
+      try { ok = audio.seekable.length > 0 && audio.seekable.end(0) >= from - 0.05; } catch (e) { ok = false; }
+      if (ok) { seeked = true; try { audio.currentTime = from; } catch (e) {} return; }
+      if (++tries < 25) setTimeout(seekTo, 100);
+      else seeked = true;
+    }
+    try { p = audio.play(); } catch (e) { blocked = true; showSnd(); return; }
+    if (p && p.then) {
+      p.then(seekTo).catch(function () { blocked = true; showSnd(); armGesture(); });
+      setTimeout(seekTo, 120);
+    } else { seekTo(); }
+  }
+  function armGesture() {
+    if (gestureArmed) return;
+    gestureArmed = true;
+    var opts = { capture: true, once: true };
+    document.addEventListener('pointerdown', onGesture, opts);
+    document.addEventListener('touchstart', onGesture, opts);
+    document.addEventListener('keydown', onGesture, opts);
+  }
+  function onGesture(e) {
+    var tg = e && e.target;
+    if (tg && tg.closest && tg.closest('#rfSnd')) return;  /* زر الصوت بيعالج نفسه */
+    markUnlocked();
+    hideSnd();
+    if (opened || done) return;            /* الحركة خلصت — مش هنشغّل صوت متأخر */
+    if (tg && tg.closest && tg.closest('#rfLogo, #spEnter')) return; /* اللمسة دي بتفتح التطبيق */
+    if (audio && audio.paused) startAudio(elapsed());
+  }
+
   function play() {
     stop();
     done = false;
+    blocked = false;
+    gestureArmed = false;
     if (audio) {
-      try { audio.pause(); audio.currentTime = 0; } catch (e) {}
-      try { var p = audio.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+      try { audio.pause(); } catch (e) {}
+      startAudio(0);
     }
     t0 = performance.now();
     function step() {
       var t = (performance.now() - t0) / 1000;
       seek(t);
-      if (t >= TL.end) { done = true; seek(TL.end); stop(); }
+      if (t >= TL.end) { done = true; seek(TL.end); stop(); hideSnd(); }
     }
     function loop() { step(); if (!done) raf = requestAnimationFrame(loop); }
     raf = requestAnimationFrame(loop);
@@ -201,12 +253,21 @@
     setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 420);
   }
 
+  function onSndTap(e) {
+    if (e && e.stopPropagation) e.stopPropagation();
+    markUnlocked();
+    hideSnd();
+    if (audio && !audio.paused) return;
+    startAudio(elapsed());
+  }
+  if (sndBtn) { sndBtn.addEventListener('pointerdown', onSndTap); sndBtn.addEventListener('click', onSndTap); }
   logo.addEventListener('click', openApp);
   logo.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openApp(); }
   });
   btn.addEventListener('click', openApp);
 
+  armGesture();
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) { seek(TL.end); sp.classList.add('reveal'); }
   else { play(); }

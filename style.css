@@ -1103,6 +1103,12 @@ body:has(.ovl:not(.off)) #msliderBox{opacity:0;pointer-events:none}
   background:linear-gradient(180deg,#DCC084 0%,#C9A45C 100%);box-shadow:0 10px 24px rgba(0,0,0,.35);
   opacity:0;transform:translateY(12px);transition:opacity .55s ease,transform .55s ease}
 #splash .rf-btn:active{transform:scale(.98)}
+#splash .rf-snd{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 26px);
+  display:none;border:1px solid rgba(242,232,207,.38);background:rgba(242,232,207,.09);color:#F2E8CF;
+  font-family:inherit;font-size:13px;font-weight:800;padding:9px 15px;border-radius:999px;cursor:pointer;
+  -webkit-tap-highlight-color:transparent}
+#splash .rf-snd.on{display:inline-block}
+#splash .rf-snd:active{transform:translateX(-50%) scale(.97)}
 #splash.reveal .rf-line{opacity:1;transform:none}
 #splash.reveal .rf-btn{opacity:1;transform:none;transition-delay:.22s}
 

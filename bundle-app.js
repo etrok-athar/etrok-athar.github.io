@@ -2206,7 +2206,6 @@
       { k: 'tasbih', h: tile('tasbih', 'المسبحة', misbahaSub(), A.IC.icTasbih, 'tint-gold') },
       { k: 'goals', h: tile('goals', 'أهدافي', A.arNum(s.goals.length) + ' أهداف', A.IC.icGoals, 'tint-gold') },
       { k: 'habits', h: tile('habits', 'العادات', A.arNum(s.habits.length) + ' عادات', A.IC.icHabits, 'tint-gold') },
-      { k: 'english', h: tile('english', 'الإنجليزية', 'كلمة اليوم', A.IC.icEnglish, 'tint-teal') },
       { k: 'notes', h: tile('notes', 'المفكرة', A.arNum(s.notes.length) + ' تسجيلات', A.IC.icNotes, 'tint-teal') },
       { k: 'board', h: tile('board', 'لوحة المحتوى', A.arNum(s.board.length) + ' أفكار', A.IC.icBoard, 'tint-gold') },
       { k: 'quran', h: tile('quran', 'ورد القرآن', A.arNum(w.pages) + ' من ' + A.arNum(w.target), A.IC.icWird, 'tint-teal') },
@@ -2232,7 +2231,7 @@
     return [
       { k: 'tasks', label: 'مهامي' }, { k: 'prayer', label: 'مواقيت الصلاة' }, { k: 'adhkar', label: 'أذكاري' },
       { k: 'mushaf', label: 'المصحف' }, { k: 'tasbih', label: 'المسبحة' }, { k: 'goals', label: 'أهدافي' },
-      { k: 'habits', label: 'العادات' }, { k: 'english', label: 'الإنجليزية' }, { k: 'notes', label: 'المفكرة' },
+      { k: 'habits', label: 'العادات' }, { k: 'notes', label: 'المفكرة' },
       { k: 'board', label: 'لوحة المحتوى' }, { k: 'quran', label: 'ورد القرآن' }, { k: 'library', label: 'المكتبة' },
       { k: 'seerah', label: 'السيرة النبوية' }, { k: 'expenses', label: 'المصروفات' }, { k: 'stats', label: 'الإحصاءات' },
       { k: 'asma', label: 'أسماء الله الحسنى' }
@@ -7656,6 +7655,9 @@
     return s.english;
   }
 
+  /* قسم الإنجليزية اتشال من الواجهة بطلب خالد (ديس ٢٠٢٦): مفيش مربع ولا
+     مدخل في التخصيص ولا في البحث. البيانات المحفوظة (s.english) بتفضل
+     مكانها لو رجع تاني، والشاشة نفسها مش بتفتح من أي طريق */
   App.screens.english = function () {
     var s = S(), i = dayIndex(), w = WORDS[i];
     var e = engState();

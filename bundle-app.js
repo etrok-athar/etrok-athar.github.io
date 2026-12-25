@@ -1127,7 +1127,7 @@
       perm: 'محتاج إذن من المتصفح الأول — افتح إعدادات الموقع واسمح بالوصول',
       net: 'مفيش اتصال بالإنترنت — جرّب لما الشبكة ترجع',
       storage: 'مساحة التخزين على جهازك مليانة — امسح شوية بيانات وجرّب تاني',
-      file: 'الملف مش صالح — تأكد إنه نسخة من اتر أثر',
+      file: 'الملف مش صالح — تأكد إنه نسخة من رفيق',
       cancel: 'اتلغت العملية',
       unknown: 'حصل خطأ غير متوقع — جرّب تاني'
     };
@@ -2373,14 +2373,14 @@
       '<div class="muted" style="font-size:11.5px;text-align:center;margin-top:8px">عرض التفسير والاستماع إلى التلاوة</div></div>';
   }
 
-  /* the square next to the greeting carries the اترك أثر mark (the crescent),
+  /* the square next to the greeting carries the app mark (the crescent),
      drawn from the same logo the app icon is made of */
   App.screens.home = function () {
     var el = document.getElementById('s-home');
     el.innerHTML =
       '<div class="hdr"><div><div class="sub">' + A.dateLabel() + '</div><h1>' + greeting() + '</h1></div>' +
       '<div class="hdr-r"><button class="round-btn" data-act="searchOpen" data-arg="[]" aria-label="' + A.esc(A.t('بحث في كل حاجة')) + '">' + A.IC.search + '</button>' +
-      '<div class="brand" aria-hidden="true"><div class="avatar"><img src="img/avatar-logo.png" alt=""></div><div class="brand-nm">اترك أثر</div></div></div></div>' +
+      '<div class="brand" aria-hidden="true"><div class="avatar"><img src="img/avatar-logo.png" alt=""></div><div class="brand-nm">رفيق</div></div></div></div>' +
       heroHTML() + (App.dailyCard ? App.dailyCard() : '') + tilesHTML() + ayahCard() + (App.hadithCard ? App.hadithCard() : '') + tasksCard() + wirdCard() + misbahaCard();
   };
 })();
@@ -8678,7 +8678,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.14';
+  var VERSION = '1.12.16';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -12653,7 +12653,7 @@
     /* التوقيع في آخر ٨٪ من الكارت */
     g.fillStyle = '#2A8C70';
     g.font = '800 32px Tajawal, system-ui, sans-serif';
-    g.fillText('اترك أثر', W / 2, H - 150);
+    g.fillText('رفيق', W / 2, H - 150);
     g.fillStyle = '#8C9A93';
     g.font = '500 22px Tajawal, system-ui, sans-serif';
     g.fillText('etrok-athar.github.io', W / 2, H - 108);
@@ -12667,7 +12667,7 @@
     var file = null;
     try { file = new File([blob], name, { type: 'image/png' }); } catch (e) { file = null; }
     if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-      navigator.share({ files: [file], title: A.t('بطاقة من اتر أثر') }).catch(function () { save(); });
+      navigator.share({ files: [file], title: A.t('بطاقة من رفيق') }).catch(function () { save(); });
       return;
     }
     save();

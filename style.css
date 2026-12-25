@@ -1090,27 +1090,21 @@ body:has(.ovl:not(.off)) #msliderBox{opacity:0;pointer-events:none}
 .rfav.on{color:#E7B32B}
 .rfav svg{pointer-events:none}
 
-/* ---------- splash ---------- */
-#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;
-  justify-content:center;background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 45%,var(--bg3) 100%);
-  opacity:1;transition:opacity .38s ease;padding:0 26px;text-align:center}
+/* ---------- splash (رفيق) ---------- */
+#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 46%,#0F1E33 0%,#050B14 78%);
+  -webkit-tap-highlight-color:transparent;transition:opacity .42s ease}
 #splash.off{opacity:0;pointer-events:none}
-/* الهلال لوحده من غير المربع، بهالة دائرية ناعمة وظل خفيف */
-#splash .sp-mark{position:relative;display:flex;align-items:center;justify-content:center;
-  width:224px;height:224px}
-#splash .sp-mark:before{content:'';position:absolute;inset:-16px;border-radius:50%;
-  background:radial-gradient(closest-side,rgba(var(--alt-accent-rgb,23,36,31),.13),rgba(var(--alt-accent-rgb,23,36,31),0) 74%)}
-#splash .sp-mark img{position:relative;width:190px;height:190px;display:block;
-  filter:drop-shadow(0 14px 26px rgba(var(--alt-accent-rgb,23,36,31),.24))}
-#splash .sp-line{margin-top:20px;font-size:15.5px;font-weight:800;color:var(--ink);letter-spacing:.2px}
-#splash .sp-btn{margin-top:16px;max-width:320px;border:0;cursor:pointer;font-family:inherit;
-  font-size:15px;font-weight:800;line-height:1.95;color:#fff;background:var(--teal);
-  padding:13px 24px;border-radius:999px;box-shadow:0 12px 26px rgba(var(--alt-accent-rgb,23,36,31),.26);
-  -webkit-tap-highlight-color:transparent}
-#splash .sp-btn:active{transform:scale(.98)}
-/* على الخلفية الغامقة الأخضر الفاتح بيخلي النص الأبيض مش مقروء كفاية */
-[data-theme="dark"] #splash .sp-btn{background:#24785F;color:#fff}
-#splash .sp-dev{margin-top:6px;font-size:13px;color:var(--muted)}
+#splash .rf-logo{width:min(64vw,44vh,420px);height:auto;display:block;overflow:visible;cursor:pointer;outline:none}
+#splash .rf-line{margin-top:22px;font-size:15.5px;font-weight:800;color:#F2E8CF;letter-spacing:.2px;text-align:center;
+  opacity:0;transform:translateY(10px);transition:opacity .55s ease,transform .55s ease}
+#splash .rf-btn{margin-top:16px;max-width:calc(100vw - 44px);border:0;cursor:pointer;font-family:inherit;font-size:14.5px;font-weight:800;
+  line-height:1.65;padding:12px 18px;border-radius:999px;color:#0F1E33;text-align:center;
+  background:linear-gradient(180deg,#DCC084 0%,#C9A45C 100%);box-shadow:0 10px 24px rgba(0,0,0,.35);
+  opacity:0;transform:translateY(12px);transition:opacity .55s ease,transform .55s ease}
+#splash .rf-btn:active{transform:scale(.98)}
+#splash.reveal .rf-line{opacity:1;transform:none}
+#splash.reveal .rf-btn{opacity:1;transform:none;transition-delay:.22s}
 
 /* ---------- duas list ---------- */
 .duawrap{max-height:62vh;overflow:auto;margin:0 -2px}
@@ -1758,6 +1752,9 @@ html[dir="ltr"] .screen{padding-bottom:120px}
 @keyframes skel{0%{background-position:100% 0}100%{background-position:-100% 0}}
 @media (prefers-reduced-motion:reduce){.screen{animation:none}.skel{animation:none}*{transition:none!important}}
 
+@media (prefers-reduced-motion:reduce){
+  #splash .rf-line,#splash .rf-btn{transition:none!important;opacity:1;transform:none}
+}
 /* شريط حالة صغير فوق شريط التنقل: تحديث متاح أو مفيش اتصال */
 .atr-pill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 78px);
   z-index:60;border:0;cursor:pointer;font-family:inherit;font-weight:800;font-size:12.5px;

@@ -1,4 +1,4 @@
-const CACHE = 'atr-athar-v148';
+const CACHE = 'atr-athar-v150';
 /* كاش تنزيلات التلاوة على الويب (p36-downloads.js) — بيتحفظ بين التحديثات */
 const OFFLINE_AUDIO = 'atr-offline-audio';
 /* كاش خطوط المصحف الـ٦٠٤ (p57-offline.js) — بيانات المستخدم نزّلها بنفسه (٩٣ ميجا)،
@@ -47,6 +47,7 @@ const SHELL = [
   "./manifest.webmanifest",
   "./audio/adhan5.mp3",   /* الافتراضي — الباقي بيتكاش عند أول تشغيل */
   "./audio/tadhkir.mp3",  /* نغمة التذكير قبل الصلاة (٩ ثواني) */
+  "./audio/rafiq-splash.mp3",  /* صوت حركة شاشة البداية */
   "./qcf.css",
   "./style.css"
 ];

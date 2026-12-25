@@ -20,12 +20,14 @@
     { name: 'محمد الطبلاوي', dir: 'Mohammad_al_Tablaway_128kbps', short: 'الطبلاوي', key: 'tablawi', br: 128 },
     { name: 'محمد أيوب', dir: 'Muhammad_Ayyoub_128kbps', short: 'أيوب', key: 'ayyoub', br: 128 },
     { name: 'ماهر المعيقلي', dir: 'MaherAlMuaiqly128kbps', short: 'المعيقلي', key: 'maher', br: 128 },
-    { name: 'مصطفى إسماعيل', dir: 'Mustafa_Ismail_48kbps', short: 'مصطفى إسماعيل', key: 'mustafa-ismail', br: 48 },
+    /* مصطفى إسماعيل: everyayah عنده ٧١ سورة بس من ١١٤ (الناقص ٣–٤٥)،
+       فبقى من mp3quran بملف كامل لكل سورة (١١٤/١١٤) — سورة كاملة،
+       يعني التشغيل بيبدأ من أول السورة ومفيش آية-بآية عنده */
+    { name: 'مصطفى إسماعيل', dir: 'mustafa-ismail', src: 'mp3quran', short: 'مصطفى إسماعيل', key: 'mustafa-ismail', br: 128 },
     { name: 'أحمد بن علي العجمي', dir: 'Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net', short: 'العجمي', key: 'ajamy', br: 128 },
     /* سورة كاملة بتوقيت الآيات: نفس تسجيلات التطبيق، والسور اللي في ملف
        التوقيت بس هي المتاحة — الباقي مش بنعرضه عشان ما نظللش آية غلط */
-    { name: 'فارس عباد (سورة كاملة)', dir: 'fares-abbad', src: 'mp3quran', short: 'فارس عباد', key: 'fares-surah', br: 64, timing: 'fares', have: [] },
-    { name: 'مصطفى إسماعيل (سورة كاملة)', dir: 'mustafa-ismail', src: 'mp3quran', short: 'مصطفى إسماعيل', key: 'mustafa-surah', br: 128, timing: 'mustafa', have: [] }
+    { name: 'فارس عباد (سورة كاملة)', dir: 'fares-abbad', src: 'mp3quran', short: 'فارس عباد', key: 'fares-surah', br: 64, timing: 'fares', have: [] }
   ];
   /* السور المتاحة لكل قارئ مؤقّت = مفاتيح ملف التوقيت نفسه */
   (function () {

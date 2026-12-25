@@ -5892,7 +5892,7 @@
   function fontSources(p) {
     /* the copy the reader downloaded sits first: it is offline and instant.
        Then a bundled copy for full builds, then the CDN. */
-    var out = [], b = fontBridge(), v = '?v=176';
+    var out = [], b = fontBridge(), v = '?v=177';
     if (b) { try { if (b.fontLocal(p)) out.push('https://app.local/fonts/p' + p + '.woff2' + v); } catch (e) {} }
     out.push('fonts/qcf/p' + p + '.woff2' + v, CDN_FONT.replace('%d', p) + v);
     return out;
@@ -8713,7 +8713,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.42';
+  var VERSION = '1.12.43';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -8866,9 +8866,6 @@
 
 '<div class="grp">المظهر</div>' +
       App.ui.card(App.ui.btn(A.t('تخصيص الرئيسية'), 'homeCustomize', { ghost: true, style: 'width:100%' })) +
-      '<div class="card" id="pwa-card"><div class="srow" style="border:0;padding-bottom:6px"><span>' + A.t('التطبيق على جهازك') + '</span></div>' +
-        '<div id="pwa-row"><div class="muted" style="font-size:12.5px">' + A.t('جارٍ التحقق…') + '</div></div>' +
-        '<div class="hint" style="margin:8px 0 0">' + A.t('التطبيق بيشتغل من غير إنترنت بعد أول فتح.') + '</div></div>' +
       App.ui.card(
         '<div class="srow" style="border:0;padding-bottom:6px"><span>' + A.t('اللغة') + '</span></div>' +
         '<div class="chips" style="margin:0;padding:0 0 4px;flex-wrap:wrap;overflow:visible">' +
@@ -13506,104 +13503,6 @@
     App.homeCustomize();
     A.render();
   };
-})();
-
-;
-/* ==== p31-pwa.js ==== */
-/* Khaled Yousry — تثبيت التطبيق على الشاشة الرئيسية (PWA) + حالة الأوفلاين.
-   بنعرض زرار التثبيت في الإعدادات بس لما المتصفح يسمح بيه فعلًا،
-   ولو المتصفح مش باعت إذن التثبيت (لينك جوّه واتساب/تليجرام، أو كروم فاكر
-   إن التطبيق متثبت) بنشرح الخطوات بدل رسالة مبهمة. */
-(function () {
-  'use strict';
-  var A = App._;
-  var deferred = null;
-
-  window.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault();
-    deferred = e;
-    try { paintInstall(); } catch (err) {}
-  });
-  window.addEventListener('appinstalled', function () {
-    deferred = null;
-    try { A.toast(A.t('اتثبّت التطبيق — تقدر تفتحه من الشاشة الرئيسية')); paintInstall(); } catch (e) {}
-  });
-
-  function standalone() {
-    try {
-      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
-        window.navigator.standalone === true;
-    } catch (e) { return false; }
-  }
-  function isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent || ''); }
-  function isAndroid() { return /Android/i.test(navigator.userAgent || ''); }
-  /* فتح اللينك في كروم نفسه بدل المتصفح اللي جوّه التطبيق (واتساب/تليجرام...) */
-  var CHROME_URL = 'intent://rafiq-eg.github.io/#Intent;scheme=https;package=com.android.chrome;' +
-    'S.browser_fallback_url=https%3A%2F%2Frafiq-eg.github.io%2F;end';
-
-  App.pwaCanInstall = function () { return !!deferred; };
-  App.pwaIsStandalone = standalone;
-
-  App.pwaInstall = function () {
-    if (deferred) {
-      try {
-        deferred.prompt();
-        if (deferred.userChoice) {
-          deferred.userChoice.then(function () { deferred = null; paintInstall(); },
-            function () { deferred = null; paintInstall(); });
-        }
-        return;
-      } catch (err) {
-        deferred = null;
-        try { paintInstall(); } catch (e) {}
-      }
-    }
-    stepsSheet();
-  };
-
-  /* خطوات التثبيت لما المتصفح ما بيديناش إذن التثبيت */
-  function stepsSheet() {
-    var rows = [];
-    rows.push(A.esc(A.t('التثبيت بيشتغل من متصفح كروم نفسه. لو اللينك مفتوح من جوّه واتساب أو تليجرام أو فيسبوك، افتحه في كروم الأول.')));
-    rows.push(A.esc(A.t('بعد كده من قائمة المتصفح (التلات نقط اللي فوق) اختَر «تثبيت التطبيق» — أو «إضافة إلى الشاشة الرئيسية» لو الخيار التاني مش موجود.')));
-    if (isAndroid()) rows.push(A.esc(A.t('ولو لسه مفيش خيار التثبيت: من إعدادات كروم امسح بيانات الموقع rafiq-eg.github.io وجرّب تاني.')));
-    var html = '<h3>' + A.esc(A.t('تثبيت التطبيق')) + '</h3>' +
-      '<div style="font-size:14px;line-height:2">' + rows.join('<br>') + '</div>';
-    if (isAndroid()) {
-      html += '<a class="btn-line" style="display:block;text-align:center;margin-top:12px;text-decoration:none" href="' +
-        CHROME_URL + '">' + A.esc(A.t('افتح في كروم')) + '</a>';
-    }
-    html += '<button class="go ghost" style="margin-top:8px" data-act="closeSheet" data-arg="[]">' +
-      A.esc(A.t('تم')) + '</button>';
-    A.openSheet(html);
-  }
-
-  /* الصف بيترسم جوه كارت الإعدادات لو المكان موجود */
-  function paintInstall() {
-    var host = document.getElementById('pwa-row');
-    if (!host) return;
-    try { host.dataset.pwaPainted = '1'; } catch (e) {}
-    if (standalone()) { host.innerHTML = '<div class="muted" style="font-size:12.5px">' + A.esc(A.t('التطبيق مثبّت على جهازك')) + '</div>'; return; }
-    var can = !!deferred || isIOS();
-    host.innerHTML = '<button class="btn-line" style="width:100%" data-act="pwaInstall" data-arg="[]">' +
-      A.esc(A.t('تثبيت على الشاشة الرئيسية')) + '</button>' +
-      (can ? '' : '<div class="hint" style="margin:6px 0 0">' + A.esc(A.t('لو الزرار مش شغال، هنقولك خطوات التثبيت من كروم.')) + '</div>');
-  }
-  App.pwaPaint = paintInstall;
-
-  document.addEventListener('DOMContentLoaded', function () { setTimeout(paintInstall, 800); });
-  setTimeout(paintInstall, 1200);
-
-  /* شاشة الإعدادات بتترسم عند فتحها، فبنلاحظ ظهور صف التثبيت ونرسمه وقتها */
-  function watch() {
-    var mo = new MutationObserver(function () {
-      var host = document.getElementById('pwa-row');
-      if (!host || (host.dataset && host.dataset.pwaPainted === '1')) return;
-      paintInstall();
-    });
-    mo.observe(document.body, { childList: true, subtree: true });
-  }
-  if (document.body) watch(); else document.addEventListener('DOMContentLoaded', watch);
 })();
 
 ;

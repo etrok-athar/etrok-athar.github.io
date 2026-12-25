@@ -7,12 +7,7 @@
   "start_url": "./",
   "scope": "./",
   "id": "./",
-  "display": "fullscreen",
-  "display_override": [
-    "fullscreen",
-    "standalone",
-    "minimal-ui"
-  ],
+  "display": "standalone",
   "orientation": "portrait",
   "prefer_related_applications": false,
   "background_color": "#0F1E33",

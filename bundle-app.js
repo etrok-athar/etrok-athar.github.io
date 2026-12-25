@@ -8749,7 +8749,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.46';
+  var VERSION = '1.12.47';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -16673,13 +16673,16 @@
     var hs = s.habits || [];
     for (var i = 0; i < hs.length; i++) {
       var h = hs[i];
-      var at = hhmm(h.rem);
+      var rem = h.rem;
+      /* تأجيل يوم واحد بس: بيفضل ميعاد العادة زي ما هو، والنهاردة بس بيتأخر */
+      if (h.snooze && String(h.snooze).indexOf(day + ':') === 0) rem = String(h.snooze).slice(day.length + 1);
+      var at = hhmm(rem);
       if (at == null) continue;
       var item = {
         id: h.id || ('h' + i),
         at: epochAt(day, Math.floor(at / 60), at % 60),
         title: h.t || h.name || '',
-        when: A.fmtClock(h.rem) || '',
+        when: A.fmtClock(rem) || '',
         p: 'mid',
         repeat: 'daily'
       };
@@ -16713,13 +16716,42 @@
 
   /* الرجوع من إشعار المنبّه */
   window.__taskNotifyAction = function (action, id) {
-    var s = S(), t = null, i;
+    var s = S(), t = null, i, h = null;
     for (i = 0; i < (s.tasks || []).length; i++) if (s.tasks[i].id === id) t = s.tasks[i];
+    if (!t) {
+      /* العادات بتوصل بنفس الدالة: id العادة أو 'h'+ترتيبها */
+      for (i = 0; i < (s.habits || []).length; i++) {
+        var hb = s.habits[i];
+        if ((hb.id && hb.id === id) || ('h' + i) === id) { h = hb; break; }
+      }
+    }
+    function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
     if (action === 'open') {
-      try { App.go('tasks'); } catch (e) {}
+      try { App.go(t ? 'tasks' : (h ? 'habits' : 'home')); } catch (e) {}
       if (t) { try { App.taskSheet(id); } catch (e) {} }
       return 'ok';
     }
+
+    if (h) {
+      if (action === 'done') {
+        if (!h.days) h.days = {};
+        h.days[A.today()] = true;
+        delete h.snooze;
+        A.save(); A.render(); pushNative(true);
+        return 'done';
+      }
+      if (action === 'postpone') {
+        var n0 = new Date();
+        n0.setMinutes(n0.getMinutes() + 60);
+        h.snooze = A.today() + ':' + pad2(n0.getHours()) + ':' + pad2(n0.getMinutes());
+        A.save(); A.render(); pushNative(true);
+        return 'postponed';
+      }
+      if (action === 'resched') { pushNative(true); return 'resched'; }
+      return 'unknown';
+    }
+
     if (!t) return 'missing';
     if (action === 'done') {
       if (!t.done) { try { App.toggleTask(id); } catch (e) { t.done = true; A.save(); A.render(); } }
@@ -16729,8 +16761,7 @@
       var at = hhmm(t.time);
       if (at != null) {
         var next = at + 60;
-        var hh = Math.floor((next / 60) % 24), mm = next % 60;
-        t.time = (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
+        t.time = pad2(Math.floor((next / 60) % 24)) + ':' + pad2(next % 60);
         if (s.reminded) delete s.reminded[A.today() + ':' + t.id];
         A.save(); A.render(); pushNative(true);
       }

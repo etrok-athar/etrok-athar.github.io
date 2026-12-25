@@ -5192,7 +5192,7 @@
       '<div class="card">' +
         '<div style="font-size:13.5px;font-weight:800;margin-bottom:8px">القارئ</div>' +
         '<div style="padding:0">' + recChips + '</div>' +
-        '<div class="dl-note" style="margin-top:8px">التلاوات من everyayah.com و mp3quran.net و way2quran.com (يقدّم المصدران الأخيران ملفًا مستقلًا لكل سورة)، والصور من ويكيميديا كومنز برخص حرة. التنزيل للاستماع الشخصي على جهازك. تُزال الروابط التي يطلب أصحاب الحقوق إزالتها. تظهر أيقونة المصحف عند عدم توفر صورة موثّقة للقارئ.</div>' +
+        '<div class="dl-note" style="margin-top:8px">التلاوات من everyayah.com (المصدر الأساسي) و globalquran.com (مرآة له) و way2quran.com، والصور من ويكيميديا كومنز برخص حرة. التنزيل للاستماع الشخصي على جهازك. تُزال الروابط التي يطلب أصحاب الحقوق إزالتها. تظهر أيقونة المصحف عند عدم توفر صورة موثّقة للقارئ.</div>' +
         /* the dropdown under the list is gone (he marked it): the same job is
            done by one button that opens the surah list to pick from */
         '<div style="font-size:13.5px;font-weight:800;margin:14px 0 6px">تشغيل سورة</div>' +
@@ -8784,7 +8784,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.53';
+  var VERSION = '1.12.54';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {

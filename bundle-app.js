@@ -3192,9 +3192,9 @@
     { name: 'محمد صديق المنشاوي', dir: 'Minshawy_Murattal_128kbps', short: 'المنشاوي', key: 'minshawi', br: 128, cdn: 'ar.minshawi/mp3/128kbs/' },
     { name: 'محمد صديق المنشاوي (مجوّد)', dir: 'Minshawy_Mujawwad_192kbps', short: 'المنشاوي مجوّد', key: 'minshawi-mj', br: 128, cdn: 'ar.minshawimujawwad/mp3/192kbs/' },
     { name: 'فارس عباد', dir: 'Fares_Abbad_64kbps', short: 'فارس عباد', key: 'fares', br: 69, cdn: 'ar.faresabbad/mp3/64kbs/' },
-    { name: 'خالد الجليل', dir: 'khalid-jalil', src: 'mp3quran', short: 'خالد الجليل', key: 'khalid-jalil', br: 128 },
+    { name: 'عبد الرحمن السديس', dir: 'Abdurrahmaan_As-Sudais_192kbps', short: 'السديس', key: 'sudais', br: 192, cdn: 'ar.abdurrahmaansudais/mp3/192kbs/' },
     { name: 'ياسر الدوسري', dir: 'Yasser_Ad-Dussary_128kbps', short: 'الدوسري', key: 'dussary', br: 128, cdn: 'ar.yasserdussary/mp3/128kbs/' },
-    { name: 'إسلام صبحي', dir: 'islam-sobhi', src: 'mp3quran', short: 'إسلام صبحي', key: 'islam-sobhi', br: 128 },
+    { name: 'سعود الشريم', dir: 'Saood_ash-Shuraym_128kbps', short: 'الشريم', key: 'shuraim', br: 128 },
     { name: 'محمد الطبلاوي', dir: 'Mohammad_al_Tablaway_128kbps', short: 'الطبلاوي', key: 'tablawi', br: 129, cdn: 'ar.mohammadtablaway/mp3/128kbs/' },
     { name: 'محمد أيوب', dir: 'Muhammad_Ayyoub_128kbps', short: 'أيوب', key: 'ayyoub', br: 127, cdn: 'ar.muhammadayyoub/mp3/128kbs/' },
     { name: 'ماهر المعيقلي', dir: 'MaherAlMuaiqly128kbps', short: 'المعيقلي', key: 'maher', br: 128, cdn: 'ar.mahermuaiqly/mp3/128kbs/' },
@@ -3205,7 +3205,7 @@
     { name: 'أحمد بن علي العجمي', dir: 'Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net', short: 'العجمي', key: 'ajamy', br: 128, cdn: 'ar.ahmedajamy/mp3/128kbs/' },
     /* سورة كاملة بتوقيت الآيات: نفس تسجيلات التطبيق، والسور اللي في ملف
        التوقيت بس هي المتاحة — الباقي مش بنعرضه عشان ما نظللش آية غلط */
-    { name: 'فارس عباد (سورة كاملة)', dir: 'fares-abbad', src: 'mp3quran', short: 'فارس عباد', key: 'fares-surah', br: 64, timing: 'fares', have: [] }
+    { name: 'أبو بكر الشاطري', dir: 'Abu_Bakr_Ash-Shaatree_128kbps', short: 'الشاطري', key: 'shaatree', br: 128, cdn: 'ar.shaatree/mp3/128kbs/' }
   ];
   /* السور المتاحة لكل قارئ مؤقّت = مفاتيح ملف التوقيت نفسه */
   (function () {
@@ -3255,7 +3255,10 @@
     'khalid-jalil': 'img/rec/khalid-jalil.jpg',
     'islam-sobhi': 'img/rec/islam-sobhi.jpg',
     'mustafa-ismail-ayah': 'img/rec/mustafa-ismail.jpg',
-    'mustafa-ismail': 'img/rec/mustafa-ismail.jpg'
+    'mustafa-ismail': 'img/rec/mustafa-ismail.jpg',
+    'Abdurrahmaan_As-Sudais_192kbps': 'img/rec/sudais.jpg',
+    'Saood_ash-Shuraym_128kbps': 'img/rec/shuraim.jpg',
+    'Abu_Bakr_Ash-Shaatree_128kbps': 'img/rec/shaatree.jpg'
   };
   for (var _ri = 0; _ri < RECITERS.length; _ri++) {
     if (REC_IMG[RECITERS[_ri].dir]) RECITERS[_ri].img = REC_IMG[RECITERS[_ri].dir];
@@ -8781,7 +8784,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.52';
+  var VERSION = '1.12.53';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {

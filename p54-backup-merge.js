@@ -102,6 +102,7 @@
           '<button class="go" data-act="backupMergeDo" data-arg="[]">' + T('ادمج') + '</button>' +
           '<button class="go ghost" style="margin-top:8px" data-act="closeSheet" data-arg="[]">' + T('إلغاء') + '</button>');
       };
+      if (f && f.size > 8 * 1024 * 1024) { A.errToast('file'); return; }
       r.onerror = function () { A.errToast('file'); };
       r.readAsText(f);
     });

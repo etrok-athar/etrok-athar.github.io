@@ -1,4 +1,6 @@
-const CACHE = 'atr-athar-v124';
+const CACHE = 'atr-athar-v125';
+/* كاش تنزيلات التلاوة على الويب (p36-downloads.js) — بيتحفظ بين التحديثات */
+const OFFLINE_AUDIO = 'atr-offline-audio';
 const SHELL = [
   "./",
   "./app.js",
@@ -200,7 +202,12 @@ self.addEventListener('install', function (event) {
 self.addEventListener('activate', function (event) {
   event.waitUntil((async function () {
     const keys = await caches.keys();
-    await Promise.all(keys.map(function (k) { return k === CACHE ? null : caches.delete(k); }));
+    await Promise.all(keys.map(function (k) {
+      /* كاش التنزيلات (atr-offline-audio) مش بتاع نسخة معيّنة من التطبيق:
+         مسحه مع كل تحديث كان بيمسح كل السور اللي المستخدم نزّلها */
+      if (k === CACHE || k === OFFLINE_AUDIO) return null;
+      return caches.delete(k);
+    }));
     await self.clients.claim();
   })());
 });

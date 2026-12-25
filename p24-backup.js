@@ -268,6 +268,8 @@
       var f = inp.files && inp.files[0];
       try { document.body.removeChild(inp); } catch (e) {}
       if (!f) return;
+      /* ملف ضخم بيتقري كله في الذاكرة قبل ما نعرف إنه مش نسخة احتياطية */
+      if (f.size > 8 * 1024 * 1024) { A.errToast('file'); return; }
       var r = new FileReader();
       r.onload = function () {
         var obj = null;
@@ -283,7 +285,8 @@
 
   /* الشاشة بتترسم من جديد مع كل تنقّل: نملّي الكارت أول ما تظهر */
   function tick() { refresh(); paint(); }
-  setInterval(tick, 1000);
+  /* كل ثانية كان بيعمل JSON.stringify للمقارنة؛ خمس ثواني كفاية */
+  setInterval(tick, 5000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
   window.addEventListener('pagehide', function () { refresh(); });
   document.addEventListener('DOMContentLoaded', function () { setTimeout(tick, 400); });

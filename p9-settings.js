@@ -4,7 +4,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.10.99';
+  var VERSION = '1.11.0';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -249,6 +249,15 @@
       App.ui.card(
         '<div class="srow"><span>الاسم</span><b>خالد يسري</b></div>' +
         '<div class="srow"><span>الإصدار</span><b>' + A.arDigits(VERSION) + '</b></div>' +
+      (function () {
+        /* عدّاد أخطاء الأزرار: أي فعل بيرمي استثناء بيتسجل، والرقم بيبان هنا
+           بدل ما الزرار يفضل شكله مش متجاوب ومفيش أي أثر */
+        var ei = (App.errorInfo && App.errorInfo()) || { count: 0, last: '' };
+        if (!ei.count) return '';
+        return '<div class="srow"><span>أخطاء التشغيل</span><b style="color:#8A1F1F">' + A.arNum(ei.count) + '</b></div>' +
+          '<div class="muted" style="font-size:11.5px;line-height:1.7;padding:0 0 8px;word-break:break-word">' +
+          A.esc(String(ei.last || '').slice(0, 120)) + '</div>';
+      })() +
         '<div class="muted" style="font-size:13px;line-height:1.9;margin-top:10px">' +
         '' + A.t('تُحفظ بياناتك على جهازك من دون حساب أو تتبّع. الأذكار من حصن المسلم، وتُحسب المواقيت على جهازك.') + '' 
       ) +

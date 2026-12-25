@@ -1870,28 +1870,3 @@ input[type=text],textarea{unicode-bidi:plaintext}
 /* سطر «التلاوة كاملة للسورة» في شريط التشغيل: صغير وهادي تحت اسم القارئ */
 .pbar .pb-n{font-size:11px;line-height:1.5;color:var(--muted);margin-top:1px}
 
-/* ---------- خلفية فيديو يوم الجمعة (من مغرب الخميس لمغرب الجمعة) ---------- */
-#jumuaBg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#0d1512}
-#jumuaBg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
-  object-position:var(--jumua-pos,28% center);display:block}
-body.jumua-on{background:#0d1512}
-body.jumua-on #app{z-index:1}
-body.jumua-on nav{z-index:2}
-/* مفيش طبقة تعتيم: النص بيتقري بظل خفيف على نفسه */
-body.jumua-on #s-prayer .hdr h1,body.jumua-on #s-prayer .hdr .sub{color:#fff;
-  text-shadow:0 1px 3px rgba(0,0,0,.8),0 0 14px rgba(0,0,0,.55)}
-body.jumua-on #s-prayer .hdr .sub{opacity:.95}
-body.jumua-on #s-prayer .hdr .round-btn{background:rgba(255,255,255,.2);color:#fff}
-/* الكروت شبه شفافة عشان الفيديو يبان من وراها، والنص مقروء بظل فاتح */
-body.jumua-on{--jumua-card:rgba(253,249,241,.78)}
-[data-theme="dark"] body.jumua-on{--jumua-card:rgba(22,28,25,.78)}
-body.jumua-on #s-prayer .plist,body.jumua-on #s-prayer .card{
-  background:var(--jumua-card);
-  -webkit-backdrop-filter:blur(8px) saturate(1.1);
-  backdrop-filter:blur(8px) saturate(1.1)}
-body.jumua-on #s-prayer .plist :is(div,span,b,strong,small),
-body.jumua-on #s-prayer .card :is(h3,div,span,b,strong,small){
-  text-shadow:0 0 7px rgba(255,255,255,.95),0 1px 2px rgba(255,255,255,.9)}
-[data-theme="dark"] body.jumua-on #s-prayer .plist :is(div,span,b,strong,small),
-[data-theme="dark"] body.jumua-on #s-prayer .card :is(h3,div,span,b,strong,small){
-  text-shadow:0 0 7px rgba(0,0,0,.95),0 1px 2px rgba(0,0,0,.9)}

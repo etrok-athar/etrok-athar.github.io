@@ -8633,7 +8633,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.2';
+  var VERSION = '1.12.3';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -17985,22 +17985,22 @@
 
 ;
 /* ==== p56-jumua.js ==== */
-/* Khaled Yousry — خلفية فيديو شاشة المواقيت.
-   بتشتغل بس في نافذة يوم الجمعة: من مغرب الخميس لمغرب الجمعة، وبتتحسب من
-   مواقيت الموقع نفسه (نفس البلد ونفس طريقة الحساب) — مش ساعة ثابتة.
-   بره النافذة مفيش أي حاجة: الخلفية العادية زي ما هي. */
+/* Khaled Yousry — فيديو يوم الجمعة في عدّاد وقت الصلاة بالشاشة الرئيسية.
+   من مغرب الخميس لمغرب الجمعة بيبقى كليب «جمعة» هو كليب الكارت بدل كليب
+   الوقت الحالي، وبنفس سلوك باقي الفيديوهات (نفس الصوت، نفس زرار الصوت،
+   نفس الرسم على الكانفس). بره النافذة بيرجع الكليب العادي.
+   النافذة بتتحسب من مواقيت الموقع نفسه — مش ساعة ثابتة. */
 (function () {
   'use strict';
   var A = App._;
   var SRC = 'jumua.mp4';
-  var wrap = null, vid = null, timer = null;
 
   function atHour(base, h) {
     var x = new Date(base.getFullYear(), base.getMonth(), base.getDate(), 0, 0, 0, 0);
     return new Date(x.getTime() + Math.round(h * 60) * 60000);
   }
 
-  /* النافذة: الخميس بعد المغرب، والجمعة قبل المغرب */
+  /* الخميس بعد المغرب، والجمعة قبل المغرب */
   function active() {
     try {
       var z = A.zoneNow();
@@ -18014,71 +18014,29 @@
   }
   App.jumuaActive = active;
 
-  function build() {
-    if (wrap) return;
-    wrap = document.createElement('div');
-    wrap.id = 'jumuaBg';
-    wrap.setAttribute('aria-hidden', 'true');
-    wrap.innerHTML = '<video id="jumuaVid" muted loop playsinline autoplay preload="auto"></video>';
-    vid = wrap.querySelector('video');
-    vid.setAttribute('muted', '');
-    vid.muted = true;
-    vid.src = SRC;
-    document.body.appendChild(wrap);
-    document.body.classList.add('jumua-on');
-    try { var p = vid.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
-  }
+  /* نفس خريطة CARD_VIDEO اللي التطبيق بيرسم منها، بس في نافذة الجمعة
+     كل الأوقات بترجع لكليب الجمعة */
+  var base = window.CARD_VIDEO || {};
+  try {
+    Object.defineProperty(window, 'CARD_VIDEO', {
+      configurable: true,
+      get: function () {
+        if (!active()) return base;
+        return { fajr: SRC, dhuhr: SRC, maghrib: SRC, isha: SRC };
+      }
+    });
+  } catch (e) {}
 
-  function drop() {
-    if (vid) { try { vid.pause(); } catch (e) {} try { vid.removeAttribute('src'); vid.load(); } catch (e) {} }
-    if (wrap && wrap.parentNode) wrap.parentNode.removeChild(wrap);
-    wrap = null; vid = null;
-    document.body.classList.remove('jumua-on');
-  }
-
-  /* الشاشة اللي بنعرض عليها: نبني/نشيل حسب النافذة */
-  var prev = App.screens.prayer;
-  App.screens.prayer = function () {
-    if (prev) prev.apply(null, arguments);
-    if (active()) build(); else drop();
-  };
-
-  /* لو المستخدم خرج من شاشة المواقيت، الخلفية تتشال فورًا */
-  function watchScreen() {
-    var sec = document.getElementById('s-prayer');
-    if (!sec || !window.MutationObserver) return;
-    try {
-      new MutationObserver(function () {
-        if (!sec.classList.contains('on') && wrap) drop();
-      }).observe(sec, { attributes: true, attributeFilter: ['class'] });
-    } catch (e) {}
-  }
-
-  /* الفيديو بيقف لما الصفحة تختفي، ويرجع لما ترجع */
-  document.addEventListener('visibilitychange', function () {
-    if (!vid) return;
-    try {
-      if (document.hidden) vid.pause();
-      else { var p = vid.play(); if (p && p.catch) p.catch(function () {}); }
-    } catch (e) {}
-  });
-
-  /* الفيديو مش بيتلعب تاني لوحده: لو الشاشة مفتوحة والفيديو اتمسح أو وقف
-     (مثلاً النظام أوقفه)، بنعيده. والفحص خفيف: كل دقيقة، وبس على الشاشة. */
+  /* أول ما النافذة تفتح أو تقفل، الشاشة الحالية بتترسم تاني عشان الكليب يتغيّر */
+  var last = null;
   function tick() {
-    var sec = document.getElementById('s-prayer');
-    if (!sec || !sec.classList.contains('on') || document.hidden) return;
-    if (active()) {
-      if (!wrap) build();
-      else if (vid && vid.paused) { try { var p = vid.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
-    } else if (wrap) drop();
+    var now = active();
+    if (last === null) { last = now; return; }
+    if (now === last) return;
+    last = now;
+    try {
+      if (App.current && App.current() === 'home' && App.render) App.render();
+    } catch (e) {}
   }
-
-  function start() {
-    watchScreen();
-    if (timer) clearInterval(timer);
-    timer = setInterval(tick, 60000);
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
-  else setTimeout(start, 0);
+  setInterval(tick, 30000);
 })();

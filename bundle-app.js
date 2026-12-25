@@ -8749,7 +8749,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.47';
+  var VERSION = '1.12.48';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -19166,6 +19166,16 @@
       '.rd-mini .d{font-size:11px;font-weight:700;color:var(--muted);padding:3px 0;border-radius:8px}',
       '.rd-mini .d.dn{background:var(--teal);color:#fff}',
       '.rd-mini .d.td{background:var(--gold);color:#3A2A08}',
+      '.rd-mini .d.hz{color:var(--teal);font-weight:800}',
+      '.rd-tools{padding:8px 18px 0}',
+      '.rd-search{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--field);border-radius:14px;padding:10px 14px;font-family:inherit;font-size:13.5px;color:var(--ink);outline:none}',
+      '.rd-search::placeholder{color:var(--muted)}',
+      '.rd-fchips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:8px 0 0}',
+      '.rd-fchips::-webkit-scrollbar{display:none}',
+      '.rd-chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:11px;padding:6px 11px;font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer}',
+      '.rd-chip.on{background:var(--teal);border-color:var(--teal);color:#fff}',
+      '.rd-att{font-size:10.5px;color:var(--muted);font-weight:700}',
+      '.rd-note{opacity:.85}',
       '.rd-mini .ft{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:11.5px;color:var(--muted);font-weight:600}',
       '.rd-goal{background:var(--card);border-radius:20px;margin:0 18px 10px;padding:13px 15px;box-shadow:var(--shadow)}',
       '.rd-goal .top{display:flex;align-items:center;gap:8px;margin-bottom:2px}',
@@ -19242,6 +19252,10 @@
       return '<button class="' + (cur === o[0] ? 'on' : '') + '" data-act="' + act + '" data-arg="' + A.esc(JSON.stringify([o[0]])) + '">' + esc(o[1]) + '</button>';
     }).join('') + '</div>';
   }
+  /* الزرار العايم مش بيظهر في الشاشات التلاتة: مكانه زرار + في الهيدر،
+     فمفيش حاجة بتغطي أي كارت. الشاشات التانية بترجّعه زي ما هو. */
+  function noFab() { var f = document.getElementById('fab'); if (f) f.style.display = 'none'; }
+  function plur(n, one, many) { return an(n) + ' ' + T(n === 1 ? one : many); }
   function sec(title, right) {
     return '<div class="rd-sec"><b>' + esc(title) + '</b><span>' + esc(right) + '</span></div>';
   }
@@ -19250,9 +19264,15 @@
      المهام
      ============================================================ */
   var tDay = '', tView = 'day', tShift = 0;
-  App.rdTaskWeek = function (n) { tShift += (n | 0) * 7; A.render(); };
+  var tFilter = 'all', tCat = '', tSort = 'date', tQuery = '';
   App.rdTaskDay = function (d) { tDay = d || A.today(); A.render(); };
   App.rdTaskView = function (v) { tView = v; A.render(); };
+  App.rdTaskWeek = function (n) { tShift += (n | 0) * 7; A.render(); };
+  App.rdTaskFilter = function (f) { tFilter = (tFilter === f && f !== 'all') ? 'all' : f; A.render(); };
+  App.rdTaskCat = function (c) { tCat = (tCat === c ? '' : c); A.render(); };
+  App.rdTaskSort = function (s2) { tSort = s2; A.render(); };
+  App.rdTaskSearch = function (v) { tQuery = String(v || ''); A.render(); if (rdFocusSearch) { var e = document.getElementById('rdSearch'); if (e) { e.focus(); e.setSelectionRange(e.value.length, e.value.length); } } };
+  var rdFocusSearch = false;
 
   function taskDate(t) { return t.date && /^\d{4}-\d{2}-\d{2}$/.test(t.date) ? t.date : ''; }
   function spans(t, day) {
@@ -19264,19 +19284,62 @@
     for (var i = 0; i < cs.length; i++) if (cs[i].id === id) return cs[i];
     return null;
   }
+  function repObjOf(t) {
+    var r = t.rep;
+    if (!r) return { kind: 'none', days: [], n: 1, until: '' };
+    if (typeof r === 'string') return { kind: r, days: [], n: 1, until: '' };
+    return { kind: r.kind || 'none', days: Array.isArray(r.days) ? r.days : [], n: Math.max(1, parseInt(r.n, 10) || 1), until: r.until || '' };
+  }
+  function repText(t) {
+    var r = repObjOf(t);
+    if (r.kind === 'none') return '';
+    if (r.kind === 'daily') return T('كل يوم');
+    if (r.kind === 'weekly') return T('كل أسبوع') + (r.days.length ? ': ' + r.days.map(function (d) { return A.dayLetter(d); }).join(' ') : '');
+    if (r.kind === 'monthly') return T('كل شهر');
+    if (r.kind === 'every_n') return T('كل') + ' ' + an(r.n) + ' ' + T('أيام');
+    return '';
+  }
   function dayTasks(day) {
     var all = S().tasks || [], out = [];
     for (var i = 0; i < all.length; i++) {
       var t = all[i];
       if (spans(t, day)) { out.push(t); continue; }
-      /* المهمة اللي من غير تاريخ بتظهر في يوم النهاردة بس، مش تختفي */
       if (!taskDate(t) && day === A.today()) out.push(t);
     }
-    out.sort(function (a, b) {
+    return sortTasks(out);
+  }
+  function sortTasks(arr) {
+    return arr.slice().sort(function (a, b) {
+      if (tSort === 'priority') {
+        var w = { high: 0, mid: 1, low: 2 };
+        return (w[a.p] || 1) - (w[b.p] || 1);
+      }
+      if (tSort === 'category') {
+        var ca = catOf(a.categoryId), cb = catOf(b.categoryId);
+        return String(ca ? ca.name : '').localeCompare(String(cb ? cb.name : ''));
+      }
       if (!!a.done !== !!b.done) return a.done ? 1 : -1;
+      var da = taskDate(a) || '9999', db = taskDate(b) || '9999';
+      if (da !== db) return da < db ? -1 : 1;
       return String(a.time || '').localeCompare(String(b.time || ''));
     });
-    return out;
+  }
+  function matchQ(t) {
+    if (!tQuery) return true;
+    var q = tQuery.trim();
+    if (!q) return true;
+    var hay = (t.t || '') + ' ' + (t.notes || '') + ' ' + (t.note || '');
+    return hay.indexOf(q) >= 0;
+  }
+  function matchFilters(t) {
+    if (!matchQ(t)) return false;
+    if (tCat && t.categoryId !== tCat) return false;
+    if (tFilter === 'open' && t.done) return false;
+    if (tFilter === 'done' && !t.done) return false;
+    if (tFilter === 'star' && !(t.starred || t.p === 'high')) return false;
+    if (tFilter === 'upcoming' && !(taskDate(t) > A.today() && !t.done)) return false;
+    if (tFilter === 'nodate' && taskDate(t)) return false;
+    return true;
   }
   function isPrio(t) { return t.p === 'high' || !!t.starred; }
 
@@ -19289,19 +19352,25 @@
       : (isPrio(t)
         ? '<button class="rd-star" data-act="toggleTask" data-arg="' + arg + '" aria-label="' + T('خلّصها') + '">★</button>'
         : '<button class="cb" data-act="toggleTask" data-arg="' + arg + '" aria-label="' + T('خلّصها') + '">' + A.IC.check + '</button>');
-    var meta = [clock(t.time), t.notes].filter(Boolean).join(' · ');
+    var bits = [];
+    if (clock(t.time)) bits.push(clock(t.time));
+    if (t.due) bits.push(T('التسليم') + ' ' + A.dateLabel(D(t.due)).replace(/^\S+\s/, ''));
+    var rt = repText(t);
+    if (rt) bits.push(rt);
+    if (repObjOf(t).until) bits.push(T('حتى') + ' ' + A.dateLabel(D(repObjOf(t).until)).replace(/^\S+\s/, ''));
+    var meta = bits.join(' · ');
+    var note = (t.notes || t.note || '').trim();
+    var atts = (t.attachments || []).length;
     return '<div class="rd-row">' + box +
       '<div class="tx" data-act="taskSheet" data-arg="' + arg + '">' +
-        '<div class="ti' + (done ? ' done' : '') + '">' + esc(t.t) + '</div>' +
+        '<div class="ti' + (done ? ' done' : '') + '">' + esc(t.t) +
+          (atts ? ' <span class="rd-att">· ' + an(atts) + ' ' + T('مرفق') + '</span>' : '') + '</div>' +
         (meta ? '<div class="me">' + esc(meta) + '</div>' : '') +
+        (note ? '<div class="me rd-note">' + esc(note.length > 60 ? note.slice(0, 60) + '…' : note) + '</div>' : '') +
       '</div>' +
       (c ? '<span class="rd-cat" style="background:' + c.color + '22;color:' + c.color + '">' + esc(c.name) + '</span>' : '') +
       '</div>';
   }
-  function plur(n, one, many) { return an(n) + ' ' + T(n === 1 ? one : many); }
-  /* الزرار العايم مش بيظهر في الشاشات التلاتة: مكانه بقى زرار + في الهيدر،
-     فمفيش حاجة بتغطي أي كارت. الشاشات التانية بترجّعه زي ما هو. */
-  function noFab() { var f = document.getElementById('fab'); if (f) f.style.display = 'none'; }
   function emptyCard(msg) { return '<div class="rd-card"><div class="rd-empty">' + esc(msg) + '</div></div>'; }
 
   function weekStrip(sel) {
@@ -19318,7 +19387,6 @@
     return out + '</div><button class="rd-nav" data-act="rdTaskWeek" data-arg="[1]" aria-label="' + T('الأسبوع الجاي') + '">‹</button>';
   }
 
-  /* يوم مكتمل = فيه مهمة خلصت فيه */
   function doneCountOn(day) {
     var all = S().tasks || [], n = 0;
     for (var i = 0; i < all.length; i++) if (all[i].done && all[i].doneDate === day) n++;
@@ -19336,10 +19404,10 @@
     }
     return best;
   }
-  function monthMini(sel) {
+  function monthGrid(sel, clickable) {
     var base = D(sel), y = base.getFullYear(), m = base.getMonth();
     var first = new Date(y, m, 1), days = new Date(y, m + 1, 0).getDate();
-    var lead = (first.getDay() + 1) % 7;          /* السبت أول */
+    var lead = (first.getDay() + 1) % 7;
     var cells = '';
     for (var h = 0; h < 7; h++) cells += '<div class="gh">' + A.dayLetter(SAT_FIRST[h]) + '</div>';
     for (var e = 0; e < lead; e++) cells += '<div></div>';
@@ -19348,32 +19416,87 @@
       var k = ymd(new Date(y, m, dn));
       var on = doneCountOn(k) > 0;
       if (on) doneDays++;
-      var cls = 'd' + (on ? ' dn' : '') + (k === A.today() ? ' td' : '');
-      cells += '<div class="' + cls + '">' + an(dn) + '</div>';
+      var has = (S().tasks || []).some(function (t) { return spans(t, k); });
+      var cls = 'd' + (on ? ' dn' : '') + (k === A.today() ? ' td' : '') + (has && !on ? ' hz' : '');
+      cells += '<div class="' + cls + '"' + (clickable ? ' data-act="rdTaskDay" data-arg="' + A.esc(JSON.stringify([k])) + '"' : '') + '>' + an(dn) + '</div>';
     }
     return '<div class="rd-mini"><div class="grid">' + cells + '</div>' +
       '<div class="ft"><span>' + an(doneDays) + ' ' + T('يوم مكتمل من') + ' ' + an(days) + '</span>' +
       '<span>' + T('أطول سلسلة') + ' ' + an(taskStreak()) + ' ' + T('أيام') + '</span></div></div>';
   }
 
+  function toolbar() {
+    var cats = S().taskCategories || [];
+    var h = '<div class="rd-tools">' +
+      '<input id="rdSearch" class="rd-search" type="search" value="' + esc(tQuery) + '" placeholder="' + T('ابحث في المهام…') + '" ' +
+        'oninput="App.rdTaskSearch(this.value)" />' +
+      '<div class="rd-fchips">' +
+        [['all', 'الكل'], ['open', 'مفتوح'], ['done', 'مكتمل'], ['star', '★ مميّزة'], ['upcoming', 'قادم'], ['nodate', 'بدون تاريخ']].map(function (f) {
+          return '<button class="rd-chip' + (tFilter === f[0] ? ' on' : '') + '" data-act="rdTaskFilter" data-arg="' + A.esc(JSON.stringify([f[0]])) + '">' + esc(T(f[1])) + '</button>';
+        }).join('') +
+      '</div>' +
+      (cats.length ? '<div class="rd-fchips">' + cats.map(function (c) {
+        return '<button class="rd-chip' + (tCat === c.id ? ' on' : '') + '" style="border-color:' + c.color + (tCat === c.id ? ';background:' + c.color + '22;color:' + c.color : '') + '" data-act="rdTaskCat" data-arg="' + A.esc(JSON.stringify([c.id])) + '">' + esc(c.name) + '</button>';
+      }).join('') + '</div>' : '') +
+      '<div class="rd-fchips">' +
+        [['date', 'بالتاريخ'], ['priority', 'بالأولوية'], ['category', 'بالتصنيف']].map(function (f) {
+          return '<button class="rd-chip' + (tSort === f[0] ? ' on' : '') + '" data-act="rdTaskSort" data-arg="' + A.esc(JSON.stringify([f[0]])) + '">' + esc(T(f[1])) + '</button>';
+        }).join('') +
+        '<button class="rd-chip' + (tView === 'calendar' ? ' on' : '') + '" data-act="rdTaskView" data-arg="[&quot;calendar&quot;]">' + T('تقويم') + '</button>' +
+      '</div></div>';
+    return h;
+  }
+
   App.screens.tasks = function () {
     var el = document.getElementById('s-tasks');
     if (!el) return;
     var sel = tDay || A.today();
-    var list = dayTasks(sel);
+    var list = dayTasks(sel).filter(matchFilters);
     var doneN = list.filter(function (t) { return t.done; }).length;
     var open = list.filter(function (t) { return !t.done; });
-    var prio = list.filter(isPrio).slice(0, 3);
+    var prio = list.filter(function (t) { return isPrio(t) && !t.done; }).slice(0, 3);
     var rest = list.filter(function (t) { return prio.indexOf(t) < 0 && !t.done; });
     var doneRest = list.filter(function (t) { return prio.indexOf(t) < 0 && t.done; });
     var dd = D(sel);
+    var special = (tFilter === 'upcoming' || tFilter === 'nodate');
 
     var h = head(A.IC.icTasks, 'المهام',
       A.dateLabel(dd) + ' ' + an(dd.getFullYear()) + (hijri(dd) ? ' · ' + hijri(dd) : ''));
     h += '<div class="rd-wknav">' + weekStrip(sel) + '</div>';
-    h += seg([['day', 'يوم'], ['week', 'أسبوع'], ['month', 'شهر']], tView, 'rdTaskView');
+    h += seg([['day', 'يوم'], ['week', 'أسبوع'], ['month', 'شهر'], ['calendar', 'تقويم']], tView, 'rdTaskView');
+    h += toolbar();
 
-    if (tView === 'day') {
+    if (special) {
+      var all = (S().tasks || []).filter(matchFilters);
+      h += sec(tFilter === 'upcoming' ? 'قادم' : 'بدون تاريخ', plur(all.length, 'مهمة', 'مهام'));
+      h += all.length ? '<div class="rd-card">' + sortTasks(all).map(taskRow).join('') + '</div>' : emptyCard(T('مفيش مهام هنا.'));
+      el.innerHTML = h + '<div style="height:14px"></div>';
+      noFab();
+      return;
+    }
+
+    if (tView === 'calendar') {
+      h += '<div style="height:12px"></div>' + monthGrid(sel, true);
+      h += sec(A.dateLabel(dd), plur(open.length, 'فاضلة', 'فاضلة'));
+      h += list.length ? '<div class="rd-card">' + list.map(taskRow).join('') + '</div>' : emptyCard(T('مفيش مهام في اليوم ده.'));
+    } else if (tView === 'week') {
+      var start = shift(sel, -(((dd.getDay()) + 1) % 7) + tShift);
+      var wkDone = 0, wkAll = 0;
+      for (var i = 0; i < 7; i++) { var l2 = dayTasks(shift(start, i)).filter(matchFilters); wkAll += l2.length; wkDone += l2.filter(function (t) { return t.done; }).length; }
+      h += '<div class="rd-hero"><div class="k">' + T('خطة الأسبوع') + '</div>' +
+        '<div class="v">' + an(wkDone) + ' ' + T('من') + ' ' + an(wkAll) + ' ' + T('مهام خلصت') + '</div>' +
+        '<div class="track"><i style="width:' + pct2(wkDone, wkAll) + '%"></i></div></div>';
+      for (var w = 0; w < 7; w++) {
+        var day = shift(start, w), dl = dayTasks(day).filter(matchFilters);
+        if (!dl.length) continue;
+        h += sec(A.dateLabel(D(day)), plur(dl.filter(function (t) { return !t.done; }).length, 'فاضلة', 'فاضلة'));
+        h += '<div class="rd-card">' + dl.map(taskRow).join('') + '</div>';
+      }
+    } else if (tView === 'month') {
+      h += '<div style="height:12px"></div>' + monthGrid(sel, true);
+      h += sec(A.dateLabel(dd), plur(open.length, 'فاضلة', 'فاضلة'));
+      h += list.length ? '<div class="rd-card">' + list.map(taskRow).join('') + '</div>' : emptyCard(T('مفيش مهام في اليوم ده.'));
+    } else {
       h += '<div class="rd-hero"><div class="k">' + T('خطة النهاردة') + '</div>' +
         '<div class="v">' + an(doneN) + ' ' + T('من') + ' ' + an(list.length) + ' ' + T('مهام خلصت') + '</div>' +
         '<div class="track"><i style="width:' + pct2(doneN, list.length) + '%"></i></div>' +
@@ -19388,24 +19511,7 @@
         h += '<div class="rd-card">' + doneRest.map(taskRow).join('') + '</div>';
       }
       h += sec('نظرة الشهر', MONTHS[dd.getMonth()]);
-      h += monthMini(sel);
-    } else if (tView === 'week') {
-      var start = shift(sel, -(((dd.getDay()) + 1) % 7) + tShift);
-      var wkDone = 0, wkAll = 0;
-      for (var i = 0; i < 7; i++) { var l2 = dayTasks(shift(start, i)); wkAll += l2.length; wkDone += l2.filter(function (t) { return t.done; }).length; }
-      h += '<div class="rd-hero"><div class="k">' + T('خطة الأسبوع') + '</div>' +
-        '<div class="v">' + an(wkDone) + ' ' + T('من') + ' ' + an(wkAll) + ' ' + T('مهام خلصت') + '</div>' +
-        '<div class="track"><i style="width:' + pct2(wkDone, wkAll) + '%"></i></div></div>';
-      for (var w = 0; w < 7; w++) {
-        var day = shift(start, w), dl = dayTasks(day);
-        if (!dl.length) continue;
-        h += sec(A.dateLabel(D(day)), plur(dl.filter(function (t) { return !t.done; }).length, 'فاضلة', 'فاضلة'));
-        h += '<div class="rd-card">' + dl.map(taskRow).join('') + '</div>';
-      }
-    } else {
-      h += '<div style="height:12px"></div>' + monthMini(sel);
-      h += sec(A.dateLabel(dd), plur(open.length, 'فاضلة', 'فاضلة'));
-      h += list.length ? '<div class="rd-card">' + list.map(taskRow).join('') + '</div>' : emptyCard(T('مفيش مهام في اليوم ده.'));
+      h += monthGrid(sel, true);
     }
     el.innerHTML = h + '<div style="height:14px"></div>';
     noFab();

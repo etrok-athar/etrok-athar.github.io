@@ -1620,6 +1620,14 @@
     if (navigator.onLine !== false) return '';
     var msg = NET_NEEDS[current];
     if (!msg) return '';
+    /* لو المصحف كله متخزّن (٦٠٤ خط في atr-qcf-fonts-v1) مفيش حاجة «محتاجة إنترنت»،
+       وكانت الرسالة بتظهر غلط فوق صفحات بتترسم أصلًا من الكاش */
+    if (current === 'mushaf') {
+      try {
+        var qcfDone = JSON.parse(localStorage.getItem('atr.qcf.done') || '[]');
+        if (qcfDone && qcfDone.length >= 604) return '';
+      } catch (e) {}
+    }
     return '<div class="card" style="background:var(--gold-tint);border:1px solid #EADFC4">' +
       '<div style="font-size:12.5px;font-weight:700;color:#6B5312">أوفلاين · ' + msg + '</div></div>';
   }
@@ -8668,7 +8676,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.11';
+  var VERSION = '1.12.12';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {

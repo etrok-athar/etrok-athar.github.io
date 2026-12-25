@@ -1,11 +1,22 @@
-const CACHE = 'atr-athar-v145';
+const CACHE = 'atr-athar-v146';
 /* كاش تنزيلات التلاوة على الويب (p36-downloads.js) — بيتحفظ بين التحديثات */
 const OFFLINE_AUDIO = 'atr-offline-audio';
+/* كاش خطوط المصحف الـ٦٠٤ (p57-offline.js) — بيانات المستخدم نزّلها بنفسه (٩٣ ميجا)،
+   فممنوع يتمسح مع تحديث الـservice worker */
+const QCF_FONTS = 'atr-qcf-fonts-v1';
+const KEEP_CACHES = [CACHE, OFFLINE_AUDIO, QCF_FONTS];
 const SHELL = [
   "./",
   "./bundle-data.js",
   "./bundle-app.js",
   "./data/ayah-times.js",
+  /* بيانات المصحف: من غيرها شاشة المصحف بتفضل «جارٍ تجهيز المصحف» وهي أوفلاين.
+     لو المستخدم فتح المصحف قبل كده مرة واحدة بتكون اتخزنت تلقائيًا، بس
+     «يفتح أوفلاين من أول مرة» محتاج إنها تتخزن مع تثبيت الـworker. */
+  "./data/quran.js",
+  "./data/pages2.js",
+  "./data/mukhtasar.js",
+  "./data/asbab.js",
   "./fonts.sha256",
   "./fonts/QuranText-Regular.ttf",
   "./fonts/Tajawal-Bold.ttf",
@@ -52,7 +63,7 @@ async function fontFor(p) {
   const key = FONT_CDN.replace('%d', p);
   /* الكاش الكامل اللي المستخدم نزّله بزرار «تنزيل المصحف» بياخد الأولوية */
   try {
-    const full = await caches.open('atr-qcf-fonts-v1');
+    const full = await caches.open(QCF_FONTS);
     const fullHit = await full.match(key);
     if (fullHit) return fullHit;
   } catch (e) {}
@@ -131,7 +142,7 @@ self.addEventListener('activate', function (event) {
     await Promise.all(keys.map(function (k) {
       /* كاش التنزيلات (atr-offline-audio) مش بتاع نسخة معيّنة من التطبيق:
          مسحه مع كل تحديث كان بيمسح كل السور اللي المستخدم نزّلها */
-      if (k === CACHE || k === OFFLINE_AUDIO) return null;
+      if (KEEP_CACHES.indexOf(k) !== -1) return null;
       return caches.delete(k);
     }));
     await self.clients.claim();

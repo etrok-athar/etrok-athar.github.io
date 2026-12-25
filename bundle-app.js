@@ -3846,6 +3846,24 @@
     }
     return out;
   }
+  /* تخزين ملف في الكاش:
+     - لو الخادم بيسمح بقراءة الملف (CORS) بناخد الرد ونحفظه عادي.
+     - لو مش بيسمح (زي cdn.goldenquran.org) بنطلبه no-cors؛ الرد يبقى opaque —
+       المتصفح ما يسمحش نقرا بايتاته، لكنه بيسمح نحفظه ونقدّمه تاني من الكاش،
+       والتشغيل بيتم بـ<audio> (زي ما القراء دول بيشتغلوا أصلًا). ده اللي
+       بيخلي التنزيل يشتغل عند خالد الجليل وإسلام صبحي ومصطفى مجوّد. */
+  function putUrl(c, u) {
+    return fetch(u, { mode: 'cors' }).then(function (res) {
+      if (!res || !res.ok) throw new Error('http');
+      return c.put(u, res.clone());
+    }).catch(function () {
+      var req = new Request(u, { mode: 'no-cors' });
+      return fetch(req).then(function (res) {
+        if (!res) throw new Error('net');
+        return c.put(req, res);
+      });
+    });
+  }
   function webStart(rec, surah) {
     var key = RECITERS[rec].dir + '|' + surah;
     if (dlJobs[key]) return;
@@ -3873,10 +3891,7 @@
         }
         var go = c.match(u).then(function (hit) {
           if (hit) return true;
-          return fetch(u, { mode: 'cors' }).then(function (res) {
-            if (!res || !res.ok) throw new Error('http');
-            return c.put(u, res.clone()).then(function () { return true; });
-          });
+          return putUrl(c, u).then(function () { return true; });
         });
         go.catch(function () { job.failed++; }).then(function () {
           job.done++;
@@ -3963,11 +3978,7 @@
         '<button class="dlb" data-act="dlCancelOne" data-arg="' + App._.esc(JSON.stringify([rec,s2])) + '"' + (job.cancelled ? ' disabled>جارٍ الإيقاف…' : '>إيقاف') + '</button>';
     } else {
       var del = '<button class="dlb" data-act="dlDel" data-arg="' + App._.esc(JSON.stringify([rec,s2])) + '" aria-label="حذف التنزيل">حذف</button>';
-      /* خادم goldenquran مش بيدّي CORS، فالمتصفح يقدر يشغّل الملف لكن ما يقدرش
-         يقرا بايتاته ويحفظها — الأوفلاين للقارئ ده في التطبيق بس */
-      var noWeb = !bridge() && RECITERS[rec].src === 'golden';
       if (have >= need) state = '<span class="dlb ok">' + A.IC.check + (full ? ' محفوظة' : ' المتاح محفوظ') + '</span>' + del;
-      else if (noWeb) state = '<span class="dlb" style="opacity:.65">التنزيل للأوفلاين في التطبيق</span>';
       else state = '<button class="dlb" data-act="dlStart" data-arg="' + App._.esc(JSON.stringify([rec,s2])) + '">' + A.IC.dl + (have ? ' متابعة' : ' تحميل') + '</button>' + (have ? del : '');
     }
     return '<div class="dlrow"><div class="dln"><b>' + A.esc(surahName(s2 - 1)) + '</b><span>' + meta + '</span></div>' +
@@ -8933,7 +8944,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.59';
+  var VERSION = '1.12.60';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -14351,6 +14362,13 @@
           return fetch(url, { mode: 'cors' }).then(function (res) {
             if (!res || !res.ok) throw new Error('http');
             return c.put(url, res.clone()).then(function () { return true; });
+          }).catch(function () {
+            /* خادم مش بيسمح بالقراءة (مفيش CORS): نحفظه opaque ونقدّمه للـ<audio> */
+            var req = new Request(url, { mode: 'no-cors' });
+            return fetch(req).then(function (res) {
+              if (!res) throw new Error('net');
+              return c.put(req, res).then(function () { return true; });
+            });
           });
         });
       }).catch(function () { return false; });
@@ -14404,12 +14422,6 @@
     if (!r.src) {
       A.openSheet('<h3>' + A.t('تنزيل التلاوة') + '</h3>' +
         '<div class="hint">القارئ الحالي بيقرأ آية آية من everyayah، وتنزيله بيتم من قائمة القرّاء في التطبيق. اختر قارئًا ملفه سورة كاملة (فارس عباد أو مصطفى إسماعيل) من الإعدادات وبعدها تقدر تنزّل سوره هنا.</div>' +
-        '<button class="go ghost" style="margin-top:10px" data-act="closeSheet">' + A.t('تمام') + '</button>');
-      return;
-    }
-    if (r.src === 'golden') {
-      A.openSheet('<h3>' + A.t('تنزيل التلاوة') + '</h3>' +
-        '<div class="hint">التلاوات دي بتتسمع من الموقع عادي، لكن خادم تسجيلاتها ما بيسمحش للمتصفح يقرا الملف ويحفظه، فتنزيلها للأوفلاين من التطبيق.</div>' +
         '<button class="go ghost" style="margin-top:10px" data-act="closeSheet">' + A.t('تمام') + '</button>');
       return;
     }

@@ -8678,7 +8678,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.18';
+  var VERSION = '1.12.19';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -11903,7 +11903,7 @@
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
       a.href = url;
-      a.download = 'atr-athar-' + stamp() + '.json';
+      a.download = 'rafiq-' + stamp() + '.json';
       document.body.appendChild(a);
       a.click();
       setTimeout(function () { try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) {} }, 400);

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0F1E33">
 <meta name="description" content="رفيق — تطبيق خالد يسري: المصحف، الأذكار، الصلاة، المهام، الأهداف والملاحظات.">
 <link rel="manifest" href="manifest.webmanifest?v=177">
@@ -345,6 +346,7 @@
   الرقمي، وأي ملف جديد يتحط في الآخر برقم أكبر.
 -->
 <script src="data/ayah-times.js?v=177"></script>
+<script src="data/ayah-times-gq.js?v=177"></script>
 <script src="bundle-app.js?v=177"></script>
 <script>
 /* مش بنعمل reload تحت إيد المستخدم: لو بيكتب أو شيت مفتوح، بنعرض زرار تحديث */
@@ -368,7 +370,8 @@ function __atrPill(id, text, onClick) {
   return el;
 }
 function __atrHide(id) { var el = document.getElementById(id); if (el) el.style.display = 'none'; }
-if ('serviceWorker' in navigator) {
+/* التطبيق مش محتاج Service Worker: الملفات جواه أصلًا، والكاش بيدير الملفات المحلية */
+if (false) {
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
       /* a new build must land on the next load, not the one after it: when the
@@ -446,5 +449,6 @@ window.addEventListener('online', function () { __atrNet(); });
 window.addEventListener('offline', function () { __atrNet(); });
 setTimeout(__atrNet, 1200);
 </script>
+<script src="app-native.js"></script>
 </body>
 </html>

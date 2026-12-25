@@ -10,6 +10,7 @@ const SHELL = [
   "./bundle-data.js",
   "./bundle-app.js",
   "./data/ayah-times.js",
+  "./data/ayah-times-gq.js",
   /* بيانات المصحف: من غيرها شاشة المصحف بتفضل «جارٍ تجهيز المصحف» وهي أوفلاين.
      لو المستخدم فتح المصحف قبل كده مرة واحدة بتكون اتخزنت تلقائيًا، بس
      «يفتح أوفلاين من أول مرة» محتاج إنها تتخزن مع تثبيت الـworker. */
@@ -214,7 +215,7 @@ self.addEventListener('fetch', function (event) {
   /* جداول أوقات الآيات بتتغيّر لوحدها من غير ما التطبيق يتغيّر: بتتقدّم من
      الشبكة الأول (no-store) وبتقع على الكاش لو مفيش نت. كده تبديل الجداول
      = رفع ملف data/ayah-times.js بس، من غير إعادة بناء bundle ولا كاش جديد. */
-  if (/\/data\/ayah-times\.js$/.test(url.pathname)) {
+  if (/\/data\/ayah-times(-gq)?\.js$/.test(url.pathname)) {
     event.respondWith((async function () {
       const cache = await caches.open(CACHE);
       try {

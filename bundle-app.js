@@ -3201,11 +3201,15 @@
     /* مصطفى إسماعيل: بقى آية-بآية (٤٨ك) من everyayah ومرايته globalquran.
        قبل كده كان ملف سورة كاملة بتوقيتات ٦١ سورة بس، يعني تحديد الآية
        كان واقف في نص القرآن. */
-    { name: 'مصطفى إسماعيل', dir: 'mustafa-ismail-ayah', eaDir: 'Mustafa_Ismail_48kbps', short: 'مصطفى إسماعيل', key: 'mustafa-ismail', br: 48, cdn: 'ar.mustafaismail/mp3/48kbs/' },
+    { name: 'مصطفى إسماعيل', dir: 'mustafa-ismail-ayah', eaDir: 'Mustafa_Ismail_48kbps', prim: 'cdn', short: 'مصطفى إسماعيل', key: 'mustafa-ismail', br: 48, cdn: 'ar.mustafaismail/mp3/48kbs/' },
     { name: 'أحمد بن علي العجمي', dir: 'Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net', short: 'العجمي', key: 'ajamy', br: 128, cdn: 'ar.ahmedajamy/mp3/128kbs/' },
     /* سورة كاملة بتوقيت الآيات: نفس تسجيلات التطبيق، والسور اللي في ملف
        التوقيت بس هي المتاحة — الباقي مش بنعرضه عشان ما نظللش آية غلط */
-    { name: 'أبو بكر الشاطري', dir: 'Abu_Bakr_Ash-Shaatree_128kbps', short: 'الشاطري', key: 'shaatree', br: 128, cdn: 'ar.shaatree/mp3/128kbs/' }
+    { name: 'أبو بكر الشاطري', dir: 'Abu_Bakr_Ash-Shaatree_128kbps', short: 'الشاطري', key: 'shaatree', br: 128, cdn: 'ar.shaatree/mp3/128kbs/' },
+    /* التلاتة دول ملف سورة كاملة + توقيتات آية-بآية من المصحف الذهبي */
+    { name: 'خالد الجليل', dir: 'khalid-jalil', src: 'golden', gid: 146, short: 'خالد الجليل', key: 'khalid-jalil', br: 128, timing: 'jalil' },
+    { name: 'إسلام صبحي', dir: 'islam-sobhi', src: 'golden', gid: 299, short: 'إسلام صبحي', key: 'islam-sobhi', br: 128, timing: 'sobhi' },
+    { name: 'مصطفى إسماعيل (مجوّد)', dir: 'mustafa-ismail-mj', src: 'golden', gid: 322, short: 'مصطفى إسماعيل مجوّد', key: 'mustafa-ismail-mj', br: 128, timing: 'mustafamj' }
   ];
   /* السور المتاحة لكل قارئ مؤقّت = مفاتيح ملف التوقيت نفسه */
   (function () {
@@ -3251,14 +3255,13 @@
     'Muhammad_Ayyoub_128kbps': 'img/rec/ayyoub.jpg',
     'Husary_Muallim_128kbps': 'img/rec/husary.jpg',
     'Fares_Abbad_64kbps': 'img/rec/fares.jpg',
-    'fares-abbad': 'img/rec/fares.jpg',
-    'khalid-jalil': 'img/rec/khalid-jalil.jpg',
-    'islam-sobhi': 'img/rec/islam-sobhi.jpg',
     'mustafa-ismail-ayah': 'img/rec/mustafa-ismail.jpg',
-    'mustafa-ismail': 'img/rec/mustafa-ismail.jpg',
     'Abdurrahmaan_As-Sudais_192kbps': 'img/rec/sudais.jpg',
     'Saood_ash-Shuraym_128kbps': 'img/rec/shuraim.jpg',
-    'Abu_Bakr_Ash-Shaatree_128kbps': 'img/rec/shaatree.jpg'
+    'Abu_Bakr_Ash-Shaatree_128kbps': 'img/rec/shaatree.jpg',
+    'khalid-jalil': 'img/rec/khalid-jalil.jpg',
+    'islam-sobhi': 'img/rec/islam-sobhi.jpg',
+    'mustafa-ismail-mj': 'img/rec/mustafa-ismail.jpg'
   };
   for (var _ri = 0; _ri < RECITERS.length; _ri++) {
     if (REC_IMG[RECITERS[_ri].dir]) RECITERS[_ri].img = REC_IMG[RECITERS[_ri].dir];
@@ -3276,13 +3279,30 @@
   }
   function ayahUrlFor(r, s, a) {
     if (!r) return '';
+    /* everyayah ناقص عند بعض القرّاء (مصطفى إسماعيل: ٧٠ سورة من ١١٤)،
+       فاللي عنده prim:'cdn' بياخد globalquran كأساسي — كامل ٦٢٣٦ آية */
+    if (r.prim === 'cdn' && r.cdn) return GQ + r.cdn + gqAyah(s, a) + '.mp3';
     var d = r.eaDir || r.dir;
     return 'https://everyayah.com/data/' + d + '/' + pad3(s + 1) + pad3(a + 1) + '.mp3';
   }
   function ayahMirrorFor(r, s, a) {
-    if (!r || !r.cdn) return '';
+    if (!r) return '';
+    if (r.prim === 'cdn') {
+      var m = r.eaDir || r.dir;
+      return 'https://everyayah.com/data/' + m + '/' + pad3(s + 1) + pad3(a + 1) + '.mp3';
+    }
+    if (!r.cdn) return '';
     return GQ + r.cdn + gqAyah(s, a) + '.mp3';
   }
+  /* توقيتات آية-بآية من المصحف الذهبي (goldenquran.org): ملف لكل سورة على
+     cdn.goldenquran.org/recitations/<id>-<surah>.mp3 مع بدايات الآيات من
+     صفحة السورة نفسها. بنضمّها لجدول التوقيتات اللي المحرك بيقرا منه. */
+  (function () {
+    var g = window.AYAH_TIMES_GQ;
+    if (!g) return;
+    window.AYAH_TIMES = window.AYAH_TIMES || {};
+    for (var k in g) if (g.hasOwnProperty(k)) window.AYAH_TIMES[k] = g[k];
+  })();
   App.RECITERS = RECITERS;
 
   /* the overlay is an extra layer over the page, not a replacement for the
@@ -3613,6 +3633,7 @@
   function isSurahMode(rec) { return !!(RECITERS[rec] && RECITERS[rec].src); }
   function surahUrl(rec, s) {
     var r = RECITERS[rec] || {}, n = pad3(s + 1);
+    if (r.src === 'golden') return 'https://cdn.goldenquran.org/recitations/' + r.gid + '-' + (s + 1) + '.mp3';
     if (r.src === 'mp3quran') return 'https://cdn.mp3quran.net/audio/' + r.dir + '/r1/' + n + '.mp3';
     if (r.src === 'w2q') return 'https://media.way2quran.com/' + r.dir + '/hafs-an-asim/' + n + '.mp3';
     return '';
@@ -8784,7 +8805,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.55';
+  var VERSION = '1.12.57';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -13265,6 +13286,14 @@
   App.shareDownload = function () {
     blobNow(function (blob) {
       if (!blob) { A.toast('مش قادر أعمل الصورة — جرّب تاني'); return; }
+      /* على أندرويد التنزيل بالـblob مش بيعمل حاجة: بنسلم الصورة للجسر يحفظها */
+      if (window.Android && window.Android.saveImage) {
+        try {
+          var okImg = window.Android.saveImage(cur.canvas.toDataURL('image/png'));
+          A.toast(okImg === 'ok' ? 'اتحفظت الصورة في الاستوديو' : 'مش قادر أحفظ الصورة');
+          return;
+        } catch (e) {}
+      }
       try {
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
@@ -14179,6 +14208,7 @@
     },
     url: function (rec, s) {
       var r = (App.RECITERS || [])[rec] || {};
+      if (r.src === 'golden') return 'https://cdn.goldenquran.org/recitations/' + r.gid + '-' + (s + 1) + '.mp3';
       if (r.src === 'mp3quran') return 'https://cdn.mp3quran.net/audio/' + r.dir + '/r1/' + ('00' + (s + 1)).slice(-3) + '.mp3';
       if (r.src === 'w2q') return 'https://media.way2quran.com/' + r.dir + '/hafs-an-asim/' + ('00' + (s + 1)).slice(-3) + '.mp3';
       return '';

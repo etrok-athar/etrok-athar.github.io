@@ -16,16 +16,36 @@
 
   /* ---------- storage ---------- */
   var mem = {};
+  var STORE_MEM = false;      /* المتصفح رافض التخزين المحلي: كل حاجة في الرام بس */
   var LS = (function () {
     try {
       localStorage.setItem('__t', '1'); localStorage.removeItem('__t');
       return localStorage;
     } catch (e) {
+      STORE_MEM = true;
       return { getItem: function (k) { return mem[k] || null; },
                setItem: function (k, v) { mem[k] = v; },
                removeItem: function (k) { delete mem[k]; } };
     }
   })();
+
+  /* الحفظ في الرام بيقول «تم» وهو مش متخزّن، فلازم المستخدم يعرف إن أي
+     تعديل هيضيع لما يقفل الصفحة (وضع خاص/تصفح متخفي/تخزين مقفول). */
+  var storeWarned = false;
+  function storeWarn() {
+    if (storeWarned) return;
+    storeWarned = true;
+    try {
+      if (!document.body) { storeWarned = false; return; }
+      var d = document.createElement('div');
+      d.id = 'storeWarn';
+      d.setAttribute('role', 'status');
+      d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#8A1F1F;color:#fff;' +
+        'font:600 13px/1.7 Tajawal,system-ui,sans-serif;padding:10px 14px;text-align:center;direction:rtl';
+      d.textContent = 'الوضع ده مش بيحفظ: المتصفح رافض التخزين المحلي، فأي تعديل هيضيع لما تقفل الصفحة.';
+      document.body.appendChild(d);
+    } catch (e) {}
+  }
 
   var KEY = 'ky_v1';
   /* a second copy of the last good save, plus whatever text failed to parse:
@@ -1132,8 +1152,8 @@
     /* الحالة الشكلية بتتغيّر في نفس اللحظة اللي الزرار بيتداس فيه، مش بعد
        إعادة رسم الصفحة. أي إعداد بيغيّر شكله (segmented / سويتش / شريحة)
        بيلاقي الزرار متعلّم عليه فورًا. */
-    try { markControl(el); } catch (err) {}
-    if (fn) { try { fn(el.getAttribute('data-arg'), el, e); } catch (err) {} return; }
+    try { markControl(el); } catch (err) { appErr('mark', err); }
+    if (fn) { try { fn(el.getAttribute('data-arg'), el, e); } catch (err) { appErr(name, err); } return; }
     /* فعل عام: data-act="اسم الدالة في App" و data-arg="[وسائط JSON]"
        و"@el" معناها الزر نفسه (بدل this) */
     /* بعض الأزرار بتكتب الاسم كامل «App.setMushafSize» بدل «setMushafSize».
@@ -1146,8 +1166,20 @@
     try { args = JSON.parse(el.getAttribute('data-arg') || '[]'); } catch (err) { return; }
     if (!Array.isArray(args)) args = [args];
     for (var i = 0; i < args.length; i++) if (args[i] === '@el') args[i] = el;
-    try { target.apply(App, args); } catch (err) {}
+    try { target.apply(App, args); } catch (err) { appErr(name, err); }
   });
+
+  /* أخطاء الأفعال كانت بتتبلع في صمت (try/catch فاضي)، فزرار بيفشل كان
+     بيبان كأنه مش متجاوب ومفيش أي أثر نقدر نلاحقه. بنسجّل الخطأ وبنعدّه،
+     والعدد بيظهر في الإعدادات. */
+  var appErrCount = 0, appErrLast = '';
+  function appErr(where, err) {
+    appErrCount++;
+    appErrLast = String(where || '') + ': ' + (err && err.message ? err.message : String(err || ''));
+    try { console.error('[action]', where, err); } catch (e) {}
+  }
+  App.errorInfo = function () { return { count: appErrCount, last: appErrLast }; };
+  App.errorClear = function () { appErrCount = 0; appErrLast = ''; };
 
   /* تعليم الزرار المتداس عليه على طول: الـsegmented اختيار واحد فبيشيل
      التعليم من إخوته، والسويتش بيكلّب، والباقي بيتعلّم/يتشال منه هو بس */
@@ -1287,15 +1319,56 @@
   var DATA_LOADING = {};
   /* منقّي نص المستخدم: أي HTML جاي من الكتابة أو الاستيراد بيعدّي من هنا
      قبل الحفظ وقبل العرض. بيشيل السكربتات والإطارات وخصائص on* وjavascript: */
+  /* قائمة سماح: الوسوم والخصائص المسموحة بس، والباقي بيتشال.
+     التعبيرات النمطية القديمة كانت بتعدّي <svg/onload=> و<img/src=x/onerror=>
+     و<a href="java&#x73;cript:"> — فبقى التحليل بالـDOMParser وشجرة عقد. */
+  var CLEAN_TAGS = { B:1, STRONG:1, I:1, EM:1, U:1, S:1, BR:1, P:1, DIV:1, SPAN:1, UL:1, OL:1, LI:1,
+    BLOCKQUOTE:1, CODE:1, PRE:1, H1:1, H2:1, H3:1, H4:1, H5:1, H6:1, A:1, HR:1, SMALL:1, MARK:1, SUB:1, SUP:1 };
+  var CLEAN_DROP = { SCRIPT:1, STYLE:1, IFRAME:1, OBJECT:1, EMBED:1, LINK:1, META:1, FORM:1, INPUT:1,
+    BUTTON:1, TEXTAREA:1, SELECT:1, SVG:1, MATH:1, TEMPLATE:1, BASE:1, NOSCRIPT:1, VIDEO:1, AUDIO:1, SOURCE:1 };
   App.clean = function (html) {
     var s = String(html == null ? '' : html);
-    s = s.replace(/<\s*(script|style|iframe|object|embed|link|meta|form)\b[\s\S]*?<\s*\/\s*\1\s*>/gi, '');
-    s = s.replace(/<\s*(script|style|iframe|object|embed|link|meta|form)\b[^>]*>/gi, '');
-    s = s.replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
-    s = s.replace(/(href|src|action)\s*=\s*("|')\s*javascript:[^"']*\2/gi, '$1="#"');
-    s = s.replace(/(href|src|action)\s*=\s*javascript:[^\s>]*/gi, '$1="#"');
-    s = s.replace(/srcdoc\s*=\s*("[^"]*"|'[^']*')/gi, '');
-    return s;
+    if (!s) return '';
+    var doc;
+    try { doc = new DOMParser().parseFromString('<div id="__r">' + s + '</div>', 'text/html'); }
+    catch (e) { return s.replace(/[<>]/g, ''); }
+    var root = doc.getElementById('__r');
+    if (!root) return '';
+    (function walk(node) {
+      var kids = Array.prototype.slice.call(node.childNodes);
+      for (var i = 0; i < kids.length; i++) {
+        var n = kids[i];
+        if (n.nodeType === 3) continue;                       /* نص عادي */
+        if (n.nodeType !== 1) { try { node.removeChild(n); } catch (e) {} continue; }
+        var tag = String(n.tagName || '').toUpperCase();
+        if (CLEAN_DROP[tag]) { try { node.removeChild(n); } catch (e) {} continue; }
+        if (!CLEAN_TAGS[tag]) {                               /* وسم مش مسموح: نشيله ونسيب نصه */
+          var frag = doc.createDocumentFragment();
+          while (n.firstChild) frag.appendChild(n.firstChild);
+          node.replaceChild(frag, n);
+          walk(node);
+          continue;
+        }
+        var attrs = Array.prototype.slice.call(n.attributes);
+        for (var j = 0; j < attrs.length; j++) {
+          var an = String(attrs[j].name || '').toLowerCase(), av = String(attrs[j].value || '');
+          if (an === 'href') {
+            if (!/^(https?:\/\/|mailto:|tel:|#|\/|\.\.?\/)/i.test(av.trim())) n.removeAttribute(attrs[j].name);
+          } else if (an === 'style') {
+            if (/url\s*\(|expression|javascript:/i.test(av)) n.removeAttribute('style');
+          } else if (an === 'target') {
+            if (av !== '_blank') n.removeAttribute('target');
+          } else if (an === 'class' || an === 'title' || an === 'dir' || an === 'rel' || an === 'lang') {
+            /* مسموح */
+          } else {
+            n.removeAttribute(attrs[j].name);                 /* on* وsrcdoc وأي حاجة تانية */
+          }
+        }
+        if (tag === 'A' && n.getAttribute('target') === '_blank') n.setAttribute('rel', 'noopener noreferrer');
+        walk(n);
+      }
+    })(root);
+    return root.innerHTML;
   };
   App.ensureData = function (which) {
     var files = DATA_FILES[which] || [];
@@ -1528,6 +1601,7 @@
   App.netNote = netNote;
 
   function render() {
+    if (STORE_MEM) storeWarn();
     var f = App.screens[current];
     registrySync();
     if (f) f();

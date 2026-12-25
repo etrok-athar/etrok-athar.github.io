@@ -23,7 +23,7 @@
     /* مصطفى إسماعيل: everyayah عنده ٧١ سورة بس من ١١٤ (الناقص ٣–٤٥)،
        فبقى من mp3quran بملف كامل لكل سورة (١١٤/١١٤) — سورة كاملة،
        يعني التشغيل بيبدأ من أول السورة ومفيش آية-بآية عنده */
-    { name: 'مصطفى إسماعيل', dir: 'mustafa-ismail', src: 'mp3quran', short: 'مصطفى إسماعيل', key: 'mustafa-ismail', br: 128 },
+    { name: 'مصطفى إسماعيل', dir: 'mustafa-ismail', src: 'mp3quran', short: 'مصطفى إسماعيل', key: 'mustafa-ismail', br: 128, timing: 'mustafa' },
     { name: 'أحمد بن علي العجمي', dir: 'Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net', short: 'العجمي', key: 'ajamy', br: 128 },
     /* سورة كاملة بتوقيت الآيات: نفس تسجيلات التطبيق، والسور اللي في ملف
        التوقيت بس هي المتاحة — الباقي مش بنعرضه عشان ما نظللش آية غلط */

@@ -4754,7 +4754,7 @@
     var noMarkLine = (player.surahMode && !player.timed) ? 'التلاوة كاملة للسورة · مفيش تحديد آية' : '';
     bar.innerHTML =
       '<div class="pbar">' +
-        '<button class="pb-btn" data-act="rateCycle" data-arg="[]" aria-label="سرعة القراءة" style="font-size:12px;font-weight:800;min-width:44px">' + (App.rateLabel ? App.rateLabel() : '١×') + '</button>' +
+        '<button class="pb-btn" data-act="rateCycle" data-arg="[]" aria-label="سرعة القراءة" style="font-size:11px;font-weight:800;min-width:28px;width:28px;height:28px">' + (App.rateLabel ? App.rateLabel() : '١×') + '</button>' +
         '<button class="pb-btn" data-act="mushafStop" data-arg="[]">' + A.IC.close + '</button>' +
         '<div class="pb-info" data-act="mushafOpenAt" data-arg="' + App._.esc(JSON.stringify([s,Math.max(0, a)])) + '">' +
           '<div class="pb-t">' + title + '</div>' +
@@ -8958,7 +8958,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.64';
+  var VERSION = '1.12.65';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {

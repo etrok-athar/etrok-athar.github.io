@@ -14,8 +14,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="رفيق">
 <title>رفيق</title>
-<link rel="stylesheet" href="qcf.css?v=163">
-<link rel="stylesheet" href="style.css?v=163">
+<link rel="stylesheet" href="qcf.css?v=164">
+<link rel="stylesheet" href="style.css?v=164">
 </head>
 <body>
 <div id="splash">
@@ -219,7 +219,10 @@
     if (audio && audio.paused) startAudio(0);
   }
 
+  var playedOnce = false;
   function play() {
+    if (playedOnce) return;
+    playedOnce = true;
     stop();
     done = false;
     gestureArmed = false;
@@ -235,7 +238,6 @@
     }
     function loop() { step(); if (!done) raf = requestAnimationFrame(loop); }
     raf = requestAnimationFrame(loop);
-    timer = setInterval(step, 33);
   }
 
   /* ثيم المتصفح/شريط الحالة كحلي طول ما شاشة البداية ظاهرة، وبعدها بيرجع لثيم التطبيق */
@@ -274,9 +276,23 @@
   btn.addEventListener('click', openApp);
 
   armGesture();
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce) { seek(TL.end); sp.classList.add('reveal'); }
-  else { play(); }
+  /* الحركة بتبدأ مرة واحدة بس في كل تحميل، وبعد ما الخطوط والصور تبقى جاهزة
+     (بحد أقصى ١٢٠٠ms) عشان مايبقاش فيه تقطيع في أول ثانية. */
+  var started = false;
+  function begin() {
+    if (started) return;
+    started = true;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) { seek(TL.end); sp.classList.add('reveal'); }
+    else { play(); }
+  }
+  (function waitReady(waited) {
+    var ready = document.readyState === 'complete';
+    var fontsOk = true;
+    try { fontsOk = !document.fonts || document.fonts.status === 'loaded'; } catch (e) {}
+    if ((ready && fontsOk) || waited >= 1200) { begin(); return; }
+    setTimeout(function () { waitReady(waited + 60); }, 60);
+  })(0);
   window.__atrSplashOpen = openApp;
   window.__atrSplashSeek = function (t) { stop(); seek(t); if (t >= TL.reveal) sp.classList.add('reveal'); };
 })();
@@ -319,7 +335,7 @@
      وبعده ملفات الشاشات بالترتيب اللي بتعتمد فيه على بعضها. مفيش async هنا
      لأن الترتيب هو اللي بيحمي الاعتماد بين الملفات. الملفات الثقيلة
      (quran / pages2 / mukhtasar / asbab) مش هنا خالص: بتتحمّل عند فتح المصحف. -->
-<script src="bundle-data.js?v=163"></script>
+<script src="bundle-data.js?v=164"></script>
 <!--
   ترتيب تحميل السكربتات جزء من السلوك، مش تفصيلة:
   كل ملف بياخد الشاشة أو الدالة اللي قبله ويوسّعها (App.screens.X / App.taskRow /
@@ -328,8 +344,8 @@
   القاعدة: app.js الأول (فيه App._ وكل الأساسيات)، بعده الملفات p11…p49 بالترتيب
   الرقمي، وأي ملف جديد يتحط في الآخر برقم أكبر.
 -->
-<script src="data/ayah-times.js?v=163"></script>
-<script src="bundle-app.js?v=163"></script>
+<script src="data/ayah-times.js?v=164"></script>
+<script src="bundle-app.js?v=164"></script>
 <script>
 /* مش بنعمل reload تحت إيد المستخدم: لو بيكتب أو شيت مفتوح، بنعرض زرار تحديث */
 function __atrBusy() {
@@ -363,7 +379,20 @@ if ('serviceWorker' in navigator) {
       navigator.serviceWorker.addEventListener('controllerchange', function () {
         if (done) return;
         done = true;
-        if (__atrBusy()) { __atrPill('atr-update', 'فيه نسخة جديدة — اضغط للتحديث', function () { location.reload(); }); return; }
+        /* الشاشة كانت بتشتغل مرتين: الـworker الجديد بياخد السيطرة بعد أول
+         تحميل، فالتحميل التاني كان بيعيد الصفحة والبداية من الأول. بنعمل
+         reload مرة واحدة بس في الجلسة، ومش بنعمله والشاشة لسه ظاهرة. */
+        var justLoaded = false;
+        try { justLoaded = performance.now() < 8000; } catch (e) {}
+        var splashing = document.documentElement.classList.contains('splashing');
+        var reloaded = false;
+        try { reloaded = sessionStorage.getItem('atr_sw_reload') === '1'; } catch (e) {}
+        if (__atrBusy() || justLoaded || splashing || reloaded) {
+          __atrPill('atr-update', 'فيه نسخة جديدة — اضغط للتحديث', function () { location.reload(); });
+          return;
+        }
+        try { sessionStorage.setItem('atr_sw_reload', '1'); } catch (e) {}
+        setTimeout(function () { try { sessionStorage.removeItem('atr_sw_reload'); } catch (e) {} }, 15000);
         location.reload();
       });
       try { reg.update(); } catch (e) {}

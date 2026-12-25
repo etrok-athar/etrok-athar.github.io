@@ -4,7 +4,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.29';
+  var VERSION = '1.12.30';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -37,18 +37,19 @@
   /* خمس درجات و«طبيعي» في النص: هو اللي الصفحة بتترسم عليه أصلًا، والباقي
      معامل تكبير/تصغير على نوع الحرف والمسافة بين السطور مع بعض */
   var SIZES = [{ n: 'صغير', px: 18 }, { n: 'طبيعي', px: 20 }, { n: 'متوسط', px: 21.5 }, { n: 'كبير', px: 23 }, { n: 'كبير جدًا', px: 24.5 }];
+  /* ١٠ مظاهر بس: خمسة فاتحين وخمسة داكنين، ألوان هادية. الشكل التالت في كل
+     سطر هو وضع المظهر (light/dark) — اختيار المظهر بيضبط الوضع معاه. */
   var PALETTES = [
-    ['classic', 'كلاسيكي', '#2E7D5B', '#C9A227'],
-    ['navy', 'ملكي', '#254D99', '#F4CA7D'],
-    ['plum', 'دافئ', '#833C80', '#EAB1E4'],
-    ['copper', 'فحمي', '#29221E', '#E9AE8C'],
-    ['rose', 'ناعم', '#A6415A', '#A8814F'],
-    ['lavender', 'هادئ', '#6B4E9E', '#E3A9C4'],
-    ['midnight', 'ليلي', '#2A3E6E', '#C3CFE4'],
-    ['olive', 'ترابي', '#5C5921', '#D8B47A'],
-    ['slate', 'بارد', '#33424E', '#8CC6E6'],
-    ['teal', 'غامق', '#1F5F5A', '#A9653A'],
-    ['kanaf', 'صحراوي', '#C0715B', '#C08A3E']
+    ['classic', 'كلاسيكي', '#2A8C70', '#FCF6E9', 'light'],
+    ['sand', 'رملي', '#9A7434', '#FBF4E4', 'light'],
+    ['sage', 'أخضر فاتح', '#4E7C5B', '#F6FAF4', 'light'],
+    ['sky', 'أزرق فاتح', '#3D6E9E', '#F7FAFD', 'light'],
+    ['rose', 'وردي هادئ', '#A6415A', '#FCF6F3', 'light'],
+    ['night', 'ليل', '#141926', '#C3CFE4', 'dark'],
+    ['charcoal', 'فحمي', '#1B1B1B', '#C9A24A', 'dark'],
+    ['forest', 'أخضر غامق', '#14201B', '#9ED0AA', 'dark'],
+    ['plum', 'بنفسجي', '#211727', '#D9B0D0', 'dark'],
+    ['stone', 'رمادي دافئ', '#1D1B16', '#C9A86A', 'dark']
   ];
   function paletteChoices() {
     var selected = App.paletteId();
@@ -274,6 +275,9 @@
     var v = button && button.getAttribute('data-palette-choice');
     if (!PALETTES.some(function (p) { return p[0] === v; })) return;
     S().settings.palette = v;
+    var mode = 'light';
+    for (var pi = 0; pi < PALETTES.length; pi++) if (PALETTES[pi][0] === v) mode = PALETTES[pi][4] || 'light';
+    S().settings.theme = mode;
     A.save(); App.applyTheme();
     var buttons = document.querySelectorAll('.palette-choice');
     for (var i = 0; i < buttons.length; i++) {

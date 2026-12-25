@@ -1107,6 +1107,7 @@
         el._headTrimmedFile = file;
       } catch (e) {}
     };
+    el.onseeked = function () { try { timedStep(); } catch (e) {} };
     el.src = src;
     try { el.load(); } catch (e) {}
   }
@@ -1220,26 +1221,33 @@
     return i;
   }
   var timedTick = null;
+  /* خطوة واحدة: تحسب الآية من موضع الصوت وترسمها. بتتنادى من المؤقّت ومن
+     حدث «seeked» كمان، عشان لو المستخدم سحب المؤشر أو انتقل لموضع تاني
+     التحديد يتبع الصوت فورًا بدل ما يفضل على الآية القديمة */
+  function timedStep() {
+    if (!player || !player.timed) { timedStop(); return; }
+    var el = eng.els[eng.cur];
+    if (!el) return;
+    /* المؤقّت ما يقفش لمجرد إن العلم الداخلي «playing» لحظة كذا؛ المقياس
+       الحقيقي هو عنصر الصوت نفسه */
+    if (!playing && el.paused) { timedStop(); return; }
+    var t = el.currentTime || 0;
+    var a = ayahAt(timingMap(player.rec), player.s, t);
+    if (player.stopA != null && a >= player.stopA) {
+      stopAudio(); playing = false; renderPlayer(); A.render();
+      A.toast('خلصت الآية');
+      timedStop();
+      return;
+    }
+    if (a === player.a) return;
+    player.a = a;
+    renderPlayer();
+    /* الصفحة تتبع الآية اللي بتتقرأ، والتظليل يترسم عليها */
+    followPlayer();
+  }
   function timedStart() {
     timedStop();
-    timedTick = setInterval(function () {
-      if (!player || !player.timed || !playing) { timedStop(); return; }
-      var el = eng.els[eng.cur];
-      if (!el) return;
-      var t = el.currentTime || 0;
-      var a = ayahAt(timingMap(player.rec), player.s, t);
-      if (player.stopA != null && a >= player.stopA) {
-        stopAudio(); playing = false; renderPlayer(); A.render();
-        A.toast('خلصت الآية');
-        timedStop();
-        return;
-      }
-      if (a === player.a) return;
-      player.a = a;
-      renderPlayer();
-      /* الصفحة تتبع الآية اللي بتتقرأ، والتظليل يترسم عليها */
-      followPlayer();
-    }, 120);
+    timedTick = setInterval(timedStep, 120);
   }
   function timedStop() { if (timedTick) { clearInterval(timedTick); timedTick = null; } }
 
@@ -1262,7 +1270,6 @@
          ويقول «التوقيت مش متاح» — يعني مصطفى إسماعيل و٣٢ سورة عند فارس
          مكانوش بيتشغّلوا أصلًا. */
       var noMark = !arr || !arr.length;
-      if (noMark) A.toast('التلاوة كاملة للسورة — مفيش تحديد آية للقارئ ده في السورة دي');
       var seek = (!noMark && a > 0 && arr[a] != null) ? (arr[a] / 1000) : 0;
       player = { s: s, a: seek ? a : -1, rec: rec, mode: normMode(mode), off: 0, page: page, surahMode: true, timed: !noMark };
       /* «هذه الآية فقط» مع قارئ بملف سورة كاملة: نقف عند بداية الآية اللي بعدها */
@@ -1270,6 +1277,9 @@
       playing = true;
       savePos();
       elementPlay(s, 0, rec, 'quran', seek);
+      /* التنبيه بعد بدء التشغيل: قبل كده لو التنبيه نفسه اتأخر أو رمى،
+         السورة ما كانتش بتشتغل خالص */
+      if (noMark) { try { A.toast('التلاوة كاملة للسورة — مفيش تحديد آية للقارئ ده في السورة دي'); } catch (e) {} }
       if (!noMark) timedStart();
       return;
     }
@@ -1354,9 +1364,15 @@
     }
     syncTapCard();
     if (!bar) return;
-    if (!player) { bar.innerHTML = ''; bar.style.display = 'none'; return; }
+    if (!player) {
+      bar.innerHTML = '';
+      bar.style.display = 'none';
+      document.body.classList.remove('player-open');
+      return;
+    }
     var s = player.s, a = player.a;
-    bar.style.display = 'block';
+    bar.style.display = 'flex';
+    document.body.classList.add('player-open');
     var title = (a >= 0) ? (A.esc(surahName(s)) + ' · آية ' + A.arNum(a + 1)) : A.esc(surahName(s));
     /* قارئ ملفه سورة كاملة ومن غير جدول أوقات: سطر صريح بدل ما المستخدم
        يستنى تحديد مش موجود */
@@ -1980,7 +1996,23 @@
   }
 
   App.audioMode = function (m) { S().settings.audioMode = m; A.save(); A.render(); };
-  App.audioReciter = function (i) { S().settings.reciter = i; A.save(); A.render(); };
+  /* تغيير القارئ وسط التشغيل: قبل كده كان الصوت بيقف والاختيار بيتغيّر بس.
+     دلوقتي بيكمّل من نفس السورة والآية بالقارئ الجديد (ومن نفس الثانية لو
+     القارئ الجديد آية-بآية). */
+  function switchReciter(i) {
+    i = +i || 0;
+    var keep = null;
+    if (player && playing) {
+      var el = eng.els[eng.cur];
+      keep = { s: player.s, a: Math.max(0, player.a), mode: player.mode, off: el ? (el.currentTime || 0) : 0 };
+    }
+    S().settings.reciter = i;
+    if (RECITERS[i] && RECITERS[i].dir) S().settings.reciterDir = RECITERS[i].dir;
+    A.save();
+    if (keep) { playAyah(keep.s, keep.a, i, keep.mode, keep.off); A.render(); return true; }
+    A.render(); return false;
+  }
+  App.audioReciter = function (i) { switchReciter(i); };
   /* repeat: 0 off, 1 the ayah, 2 the passage (the page being read) */
   var REPEAT_LABEL = { 0: 'التكرار متوقف', 1: 'تكرار الآية', 2: 'تكرار المقطع' };
   function repeatMode() { var v = S().settings.repeat; return (v === 1 || v === 2) ? v : 0; }
@@ -2699,9 +2731,9 @@
   function fontSources(p) {
     /* the copy the reader downloaded sits first: it is offline and instant.
        Then a bundled copy for full builds, then the CDN. */
-    var out = [], b = fontBridge();
-    if (b) { try { if (b.fontLocal(p)) out.push('https://app.local/fonts/p' + p + '.woff2'); } catch (e) {} }
-    out.push('fonts/qcf/p' + p + '.woff2', CDN_FONT.replace('%d', p));
+    var out = [], b = fontBridge(), v = '?v=159';
+    if (b) { try { if (b.fontLocal(p)) out.push('https://app.local/fonts/p' + p + '.woff2' + v); } catch (e) {} }
+    out.push('fonts/qcf/p' + p + '.woff2' + v, CDN_FONT.replace('%d', p) + v);
     return out;
   }
   /* A face that parsed still proves nothing on its own: ask for a real glyph of
@@ -3272,7 +3304,9 @@
   }
 
   function markAyah(vk, on) {
-    var old = document.querySelectorAll('#mbody .ayah-tband');
+    /* التحديد واحد بس: كان بيفضل شريط الآية القديم مرسوم لو كان اتعلّم قبل
+       إعادة رسم، فكان ممكن يبان أكتر من آية متعلّمة في نفس الوقت */
+    var old = document.querySelectorAll('.ayah-tband');
     for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
     if (!on || !vk || !/^[0-9]+:[0-9]+$/.test(String(vk))) return;
     var cur = document.querySelectorAll('#mbody .w[data-vk="' + vk + '"]');
@@ -4059,7 +4093,7 @@
     }).join(''));
   };
   App.mTapRec = function (i) {
-    S().settings.reciter = +i; A.save(); A.closeSheet(); A.render(); openTapCard();
+    switchReciter(i); A.closeSheet(); openTapCard();
   };
 
   function ctl(on) {

@@ -1,4 +1,4 @@
-const CACHE = 'atr-athar-v157';
+const CACHE = 'atr-athar-v159';
 /* كاش تنزيلات التلاوة على الويب (p36-downloads.js) — بيتحفظ بين التحديثات */
 const OFFLINE_AUDIO = 'atr-offline-audio';
 /* كاش خطوط المصحف الـ٦٠٤ (p57-offline.js) — بيانات المستخدم نزّلها بنفسه (٩٣ ميجا)،
@@ -18,6 +18,11 @@ const SHELL = [
   "./data/mukhtasar.js",
   "./data/asbab.js",
   "./fonts.sha256",
+  /* خطوط صفحات البداية (الفاتحة/البقرة) محليًا: أول فتح للمصحف يبقى صح
+     حتى لو الشبكة بطيئة أو الـCDN مش متاح */
+  "./fonts/qcf/p1.woff2",
+  "./fonts/qcf/p2.woff2",
+  "./fonts/qcf/p3.woff2",
   "./fonts/QuranText-Regular.ttf",
   "./fonts/Tajawal-Bold.ttf",
   "./fonts/Tajawal-ExtraBold.ttf",
@@ -63,6 +68,15 @@ const FONT_CDN = 'https://static.qurancdn.com/fonts/quran/hafs/v2/woff2/p%d.woff
 
 async function fontFor(p) {
   const key = FONT_CDN.replace('%d', p);
+  /* النسخة الموجودة في الريبو (صفحات البداية) بتتاخد الأول: مفيش اعتماد على CDN */
+  const local = new URL('./fonts/qcf/p' + p + '.woff2', self.location).href;
+  try {
+    const lc = await caches.open(CACHE);
+    const lhit = await lc.match(local);
+    if (lhit) return lhit;
+    const lres = await fetch(local, { cache: 'reload' });
+    if (lres && lres.ok) { await lc.put(local, lres.clone()); return lres; }
+  } catch (e) {}
   /* الكاش الكامل اللي المستخدم نزّله بزرار «تنزيل المصحف» بياخد الأولوية */
   try {
     const full = await caches.open(QCF_FONTS);
@@ -245,6 +259,23 @@ self.addEventListener('fetch', function (event) {
       if (hit) { event.waitUntil(net); return hit; }
       const r = await net;
       return r || Response.error();
+    })());
+    return;
+  }
+
+  /* الملفات النصية (html/css/js) بتتقدّم من الشبكة الأول: الكاش-الأول كان
+     بيخلّي جهاز المستخدم يفضل على نسخة قديمة من الستايل/الكود بعد كل تحديث.
+     من غير نت بترجع للكاش، فالأوفلاين زي ما هو. */
+  const isText = /\.(html|css|js|json|webmanifest)$/i.test(url.pathname) || url.pathname.endsWith('/');
+  if (isText) {
+    event.respondWith((async function () {
+      const cache = await caches.open(CACHE);
+      try {
+        const res = await fetch(req, { cache: 'no-cache' });
+        if (res && res.ok && res.status === 200) { cache.put(req, res.clone()).catch(function () {}); return res; }
+      } catch (e) {}
+      const hit = await cache.match(url.pathname.endsWith('/') ? url.pathname : req, { ignoreSearch: true });
+      return hit || Response.error();
     })());
     return;
   }

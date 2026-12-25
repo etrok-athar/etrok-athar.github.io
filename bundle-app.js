@@ -5855,9 +5855,9 @@
   function fontSources(p) {
     /* the copy the reader downloaded sits first: it is offline and instant.
        Then a bundled copy for full builds, then the CDN. */
-    var out = [], b = fontBridge();
-    if (b) { try { if (b.fontLocal(p)) out.push('https://app.local/fonts/p' + p + '.woff2'); } catch (e) {} }
-    out.push('fonts/qcf/p' + p + '.woff2', CDN_FONT.replace('%d', p));
+    var out = [], b = fontBridge(), v = '?v=159';
+    if (b) { try { if (b.fontLocal(p)) out.push('https://app.local/fonts/p' + p + '.woff2' + v); } catch (e) {} }
+    out.push('fonts/qcf/p' + p + '.woff2' + v, CDN_FONT.replace('%d', p) + v);
     return out;
   }
   /* A face that parsed still proves nothing on its own: ask for a real glyph of
@@ -8678,7 +8678,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.23';
+  var VERSION = '1.12.25';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {

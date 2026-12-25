@@ -620,7 +620,7 @@
        clips themselves sit in a 1px invisible box as frame sources. */
     var one = function (ab, active) {
       return '<video class="sc-src" data-cardvid data-ab="' + ab + '"' + (active ? ' data-active="1"' : '') +
-        ' autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback ' +
+        ' autoplay muted loop playsinline webkit-playsinline x-webkit-airplay="allow" preload="auto" disablepictureinpicture disableremoteplayback ' +
         'tabindex="-1" controlslist="nodownload nofullscreen noplaybackrate" ' +
         'src="' + src + '"></video>';
     };
@@ -8633,7 +8633,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.4';
+  var VERSION = '1.12.5';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {

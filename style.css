@@ -1337,8 +1337,8 @@ body input, body textarea{-webkit-user-select:text;user-select:text;-webkit-touc
    the clips sit in a 1px box as sources, so nothing can draw a play button */
 .hero.has-vid .sc-canvas{position:absolute;top:0;left:0;width:100%;height:100%;z-index:1;
   pointer-events:none;background:#0d1524;display:block}
-.hero.has-vid .sc-src{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;
-  pointer-events:none;z-index:0;overflow:hidden}
+.hero.has-vid .sc-src{position:absolute;left:0;top:0;width:100%;height:100%;opacity:1;
+  pointer-events:none;z-index:0;overflow:hidden;object-fit:cover}
 /* the spare clip waits underneath, already playing, so the hand-over is a
    single frame of cross-fade instead of a stopped picture */
 .hero.has-vid .sc-vid{transition:opacity .1s linear}

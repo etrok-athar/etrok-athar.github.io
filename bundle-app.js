@@ -8749,7 +8749,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.49';
+  var VERSION = '1.12.50';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -19170,7 +19170,7 @@
       '.rd-tools{padding:8px 18px 0}',
       '.rd-search{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--field);border-radius:14px;padding:10px 14px;font-family:inherit;font-size:13.5px;color:var(--ink);outline:none}',
       '.rd-search::placeholder{color:var(--muted)}',
-      '.rd-fchips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:8px 0 0}',
+      '.rd-fchips{display:flex;gap:7px;flex-wrap:wrap;padding:8px 0 0}',
       '.rd-fchips::-webkit-scrollbar{display:none}',
       '.rd-chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:11px;padding:6px 11px;font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer}',
       '.rd-chip.on{background:var(--teal);border-color:var(--teal);color:#fff}',
@@ -19186,6 +19186,8 @@
       '.rd-time{border:1px solid var(--line);background:var(--field);border-radius:10px;padding:5px 8px;font-family:inherit;font-size:12px;color:var(--ink)}',
       '.rd-mini-btn{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--teal);font-size:16px;font-weight:800;font-family:inherit;cursor:pointer}',
       '.rd-cnt{font-size:12px;font-weight:800;color:var(--teal);min-width:38px;text-align:center}',
+      '.rd-lbl{font-size:11px;color:var(--muted);font-weight:700}',
+      '.rd-num{width:44px;text-align:center}',
       '.rd-mini .ft{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:11.5px;color:var(--muted);font-weight:600}',
       '.rd-goal{background:var(--card);border-radius:20px;margin:0 18px 10px;padding:13px 15px;box-shadow:var(--shadow)}',
       '.rd-goal .top{display:flex;align-items:center;gap:8px;margin-bottom:2px}',
@@ -19265,6 +19267,23 @@
   /* الزرار العايم مش بيظهر في الشاشات التلاتة: مكانه زرار + في الهيدر،
      فمفيش حاجة بتغطي أي كارت. الشاشات التانية بترجّعه زي ما هو. */
   function noFab() { var f = document.getElementById('fab'); if (f) f.style.display = 'none'; }
+  /* الأرقام عربي-هندي في كل وقت: بنقرا اللي المستخدم بيكتبه (بالعربي أو
+     بالإنجليزي، ص/م أو 24 ساعة) وبنعرضه دايماً بصيغة رفيق العربية. */
+  function parseTimeInput(v) {
+    var s2 = String(v || '').trim();
+    if (!s2) return '';
+    s2 = s2.replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); });
+    var pm = /م/.test(s2), am = /ص/.test(s2);
+    s2 = s2.replace(/[^\d:]/g, '');
+    var m = /^(\d{1,2}):?(\d{2})?$/.exec(s2);
+    if (!m) return '';
+    var h = parseInt(m[1], 10), mi = parseInt(m[2] || '0', 10);
+    if (pm && h < 12) h += 12;
+    if (am && h === 12) h = 0;
+    if (h > 23 || mi > 59) return '';
+    return (h < 10 ? '0' : '') + h + ':' + (mi < 10 ? '0' : '') + mi;
+  }
+  function timeText(v) { return clock(v) || ''; }
   function plur(n, one, many) { return an(n) + ' ' + T(n === 1 ? one : many); }
   function sec(title, right) {
     return '<div class="rd-sec"><b>' + esc(title) + '</b><span>' + esc(right) + '</span></div>';
@@ -19281,6 +19300,11 @@
   App.rdTaskFilter = function (f) { tFilter = (tFilter === f && f !== 'all') ? 'all' : f; A.render(); };
   App.rdTaskCat = function (c) { tCat = (tCat === c ? '' : c); A.render(); };
   App.rdTaskSort = function (s2) { tSort = s2; A.render(); };
+  App.rdTaskStats = function () {
+    var html = (App.taskStatsView ? App.taskStatsView() : '');
+    A.openSheet('<h3>' + T('إحصائيات المهام') + '</h3><div style="max-height:60vh;overflow:auto">' + html + '</div>' +
+      '<button class="go ghost" style="margin-top:10px" data-act="closeSheet" data-arg="[]">' + T('تم') + '</button>');
+  };
   App.rdTaskSearch = function (v) { tQuery = String(v || ''); A.render(); if (rdFocusSearch) { var e = document.getElementById('rdSearch'); if (e) { e.focus(); e.setSelectionRange(e.value.length, e.value.length); } } };
   var rdFocusSearch = false;
 
@@ -19454,6 +19478,8 @@
           return '<button class="rd-chip' + (tSort === f[0] ? ' on' : '') + '" data-act="rdTaskSort" data-arg="' + A.esc(JSON.stringify([f[0]])) + '">' + esc(T(f[1])) + '</button>';
         }).join('') +
         '<button class="rd-chip' + (tView === 'calendar' ? ' on' : '') + '" data-act="rdTaskView" data-arg="[&quot;calendar&quot;]">' + T('تقويم') + '</button>' +
+        '<button class="rd-chip" data-act="presetsSheet" data-arg="[]">' + T('مجموعات جاهزة') + '</button>' +
+        '<button class="rd-chip" data-act="rdTaskStats" data-arg="[]">' + T('إحصائيات') + '</button>' +
       '</div></div>';
     return h;
   }
@@ -19573,7 +19599,7 @@
       (sub ? '<div class="sb">' + sub + (dl == null ? '' : ' · ' + (dl >= 0 ? T('باقي') + ' ' + an(dl) + ' ' + T('يوم') : T('فات الموعد'))) + '</div>' : (dl == null ? '' : '<div class="sb">' + (dl >= 0 ? T('باقي') + ' ' + an(dl) + ' ' + T('يوم') : T('فات الموعد')) + '</div>')) +
       '<div class="bar2"><i style="width:' + p + '%"></i></div>' +
       '<div class="ft"><span class="pc">' + an(p) + '٪</span>' +
-      (nx ? '<span class="nx">' + T('الخطوة الجاية:') + ' ' + esc(nx) + '</span>' : '<span class="nx"></span>') +
+      (nx ? '<span class="nx">' + T('الخطوة الجاية:') + ' ' + esc(nx) + '</span>' : (g.reviewEvery ? '<span class="nx">' + T('مراجعة') + ' ' + (g.reviewEvery === 'week' ? T('أسبوعية') : T('شهرية')) + (g.lastReview ? ' · ' + A.dateLabel(D(g.lastReview)) : '') + '</span>' : '<span class="nx"></span>')) +
       '</div></div>';
   }
   /* نقاط كل أسبوع من سجل تقدّم القسم (goalSections) — بيانات حقيقية */
@@ -19599,8 +19625,34 @@
     A.openSheet('<h3>' + esc(g.title) + '</h3>' +
       (nx ? '<div class="muted" style="font-size:13px;line-height:1.8;margin-bottom:12px">' + T('الخطوة الجاية:') + ' ' + esc(nx) + '</div>' : '') +
       '<button class="go" data-act="rdGoalStep" data-arg="' + A.esc(JSON.stringify([gid])) + '">' + T('قدّمت خطوة +') + '</button>' +
+      '<div class="rd-sheet-sec"><div class="rd-sheet-h">' + T('الموعد النهائي') + '</div>' +
+        '<input type="date" class="rd-search" value="' + esc(g.deadline || '') + '" onchange="App.rdGoalDeadline(\'' + gid + '\', this.value)">' +
+      '</div>' +
+      '<div class="rd-sheet-sec"><div class="rd-sheet-h">' + T('مراجعة دورية') + '</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+        [['none', 'بدون'], ['week', 'كل أسبوع'], ['month', 'كل شهر']].map(function (o) {
+          return '<button class="rd-chip' + ((g.reviewEvery || 'none') === o[0] ? ' on' : '') + '" data-act="rdGoalReview" data-arg="' + A.esc(JSON.stringify([gid, o[0]])) + '">' + T(o[1]) + '</button>';
+        }).join('') + '</div>' +
+        (g.lastReview ? '<div class="rd-sheet-h" style="margin-top:8px">' + T('آخر مراجعة') + ': ' + A.dateLabel(D(g.lastReview)) + '</div>' : '') +
+        '<button class="go ghost" style="margin-top:8px" data-act="rdGoalReviewed" data-arg="' + A.esc(JSON.stringify([gid])) + '">' + T('راجعت الهدف النهاردة') + '</button>' +
+      '</div>' +
       '<button class="go ghost" style="margin-top:8px" data-act="goalEdit" data-arg="' + A.esc(JSON.stringify([gid])) + '">' + T('تعديل') + '</button>' +
       '<button class="go ghost" style="margin-top:8px" data-act="goalMore" data-arg="' + A.esc(JSON.stringify([gid])) + '">' + T('المزيد') + '</button>');
+  };
+  App.rdGoalDeadline = function (gid, v) {
+    var g = findGoal(gid); if (!g) return;
+    g.deadline = /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? v : '';
+    A.save(); A.closeSheet(); A.render(); A.toast(T('اتحفظ'));
+  };
+  App.rdGoalReview = function (gid, k) {
+    var g = findGoal(gid); if (!g) return;
+    g.reviewEvery = k === 'none' ? '' : k;
+    A.save(); App.rdGoalTap(gid); A.render();
+  };
+  App.rdGoalReviewed = function (gid) {
+    var g = findGoal(gid); if (!g) return;
+    g.lastReview = A.today();
+    A.save(); A.closeSheet(); A.render(); A.toast(T('اتسجلت المراجعة'));
   };
   App.rdGoalStep = function (gid) {
     A.closeSheet();
@@ -19849,8 +19901,9 @@
     } else {
       body += '<div class="dots">' + cells + '</div>';
     }
+    var hGoals = (S().goals || []).filter(function (g) { return !g.archivedAt; });
     body += '<div class="rd-hbctl">' +
-      '<input type="time" class="rd-time" value="' + esc(h.rem || '') + '" onchange="App.rdHabitRem(' + idx + ', this.value)" aria-label="' + T('وقت المنبّه') + '">' +
+      '<input type="text" inputmode="numeric" class="rd-time" value="' + esc(timeText(h.rem)) + '" placeholder="' + T('وقت المنبّه') + '" onchange="App.rdHabitRem(' + idx + ', this.value)" aria-label="' + T('وقت المنبّه') + '">' +
       (h.kind === 'count'
         ? '<button class="rd-mini-btn" data-act="rdHabitCount" data-arg="' + A.esc(JSON.stringify([idx, -1])) + '">−</button>' +
           '<span class="rd-cnt">' + an((h.log && h.log[A.today()]) || 0) + '/' + an(h.target || 1) + '</span>' +
@@ -19858,12 +19911,42 @@
         : '') +
       '<button class="rd-chip' + ((h.skip && h.skip[A.today()]) ? ' on' : '') + '" data-act="rdHabitSkip" data-arg="' + A.esc(JSON.stringify([idx])) + '">' + T('استثناء النهاردة') + '</button>' +
       '</div>';
+    body += '<div class="rd-hbctl">' +
+      '<span class="rd-lbl">' + T('أسبوعياً') + '</span>' +
+      '<input type="text" inputmode="numeric" class="rd-time rd-num" value="' + (h.perWeek ? an(h.perWeek) : '') + '" placeholder="٠" onchange="App.rdHabitWeek(' + idx + ', this.value)" aria-label="' + T('مرات في الأسبوع') + '">' +
+      '<span class="rd-lbl">' + T('مرة/أسبوع') + '</span>' +
+      (h.perWeek ? '<span class="rd-cnt">' + an(habitWeekDone(h)) + '/' + an(h.perWeek) + '</span>' : '') +
+      (hGoals.length ? '<select class="rd-time" onchange="App.rdHabitGoal(' + idx + ', this.value)">' +
+        '<option value="">' + T('بدون هدف') + '</option>' +
+        hGoals.map(function (g) {
+          return '<option value="' + A.esc(g.id) + '"' + (h.goalId === g.id ? ' selected' : '') + '>' + esc(g.title) + '</option>';
+        }).join('') + '</select>' : '') +
+      '</div>';
     return body + '</div>';
   }
 
+  /* كم مرة اتعملت العادة في الأسبوع الحالي (السبت → الجمعة) */
+  function habitWeekDone(h) {
+    var start = A.addDays(new Date(), -((new Date().getDay() + 1) % 7));
+    var n = 0;
+    for (var i = 0; i < 7; i++) { if (hbDone(h, ymd(A.addDays(start, i)))) n++; }
+    return n;
+  }
+  App.rdHabitWeek = function (i, v) {
+    var h = (S().habits || [])[i]; if (!h) return;
+    var n = parseInt(String(v || '').replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }), 10);
+    h.perWeek = (n > 0 && n <= 7) ? n : 0;
+    A.save(); A.render();
+  };
+  App.rdHabitGoal = function (i, gid) {
+    var h = (S().habits || [])[i]; if (!h) return;
+    h.goalId = gid || '';
+    A.save(); A.render(); A.toast(T('اتحفظ'));
+  };
+
   App.rdHabitRem = function (i, v) {
     var h = (S().habits || [])[i]; if (!h) return;
-    h.rem = String(v || '');
+    h.rem = parseTimeInput(v);
     A.save(); A.render();
     try { if (App.pushAlarms) App.pushAlarms(); } catch (e) {}
     A.toast(T('اتحفظ ميعاد المنبّه'));

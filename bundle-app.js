@@ -134,7 +134,6 @@
       notes: [],
       books: [],
       expenses: [],
-      english: null,
       adhkar: {},      // {"2026-12-14": {"morning": {done:[1,2], reps:{3:2}}}}
       tasbeeh: { date: '', count: 0, idx: 0 },
       wird: { date: '', pages: 0, target: 5, streak: 0, lastDone: '', days: {}, pos: 0, auto: true },
@@ -152,6 +151,9 @@
   var SCHEMA = 2;
   function migrateShape(s) {
     if (!s || typeof s !== 'object') return s;
+    /* قسم الإنجليزية اتشال نهائيًا بطلب خالد (ديس ٢٠٢٦): بنمسح بياناته
+       المحفوظة مرة واحدة مع أي نسخة قديمة، ومش بيرجع في الاستيراد كمان */
+    if ('english' in s) { try { delete s.english; } catch (e) {} }
     var v = parseInt(s.schema, 10);
     if (!(v > 0)) v = 1;
     if (v < 2) {
@@ -228,13 +230,13 @@
       { id: id(), t: 'مراجعة صفحة ١٢ من الورد', d: 'today', done: true, p: 'low', time: '11:30', tag: 'ورد', rep: 'daily', doneDate: t },
       { id: id(), t: 'الاتصال بالجدة', d: 'today', done: false, p: 'high', time: '18:00', tag: 'مهم', rep: 'none' },
       { id: id(), t: 'تخطيط محتوى الأسبوع المقبل', d: 'today', done: false, p: 'low', time: '21:00', tag: 'محتوى', rep: 'weekly' },
-      { id: id(), t: 'دراسة اللغة الإنجليزية — ٢٠ دقيقة', d: 'tomorrow', done: false, p: 'low', time: '20:00', tag: 'تعلم', rep: 'daily' },
+      { id: id(), t: 'قراءة ٢٠ دقيقة', d: 'tomorrow', done: false, p: 'low', time: '20:00', tag: 'تعلم', rep: 'daily' },
       { id: id(), t: 'تسجيل حلقة «باب الرزق»', d: 'tomorrow', done: false, p: 'mid', time: '11:00', tag: 'محتوى', rep: 'none' }
     ];
     s.goals = [
       { id: id(), t: '١٠٠ فيديو ديني', now: 34, target: 100, steps: [{ t: 'كتابة ١٠ نصوص', done: true }, { t: 'تصوير ٥ مقاطع فيديو', done: false }] },
       { id: id(), t: 'ختم القرآن', now: 3, target: 30, steps: [{ t: 'جزء كل أسبوع', done: false }] },
-      { id: id(), t: 'دراسة الإنجليزية يوميًا', now: 12, target: 30, steps: [] }
+      { id: id(), t: 'قراءة يوميًا', now: 12, target: 30, steps: [] }
     ];
     s.habits = [
       { id: id(), t: 'قرآن', days: {} },
@@ -7580,7 +7582,7 @@
       '<input type="text" id="hn" placeholder="اسم العادة…">' +
       (newKind === 'count' ? '<input type="number" id="hgt" inputmode="numeric" placeholder="الهدف اليومي (مثال: ٨ أكواب)" style="width:100%;margin-top:8px;font-family:inherit;font-size:15px;padding:11px;border:1px solid var(--line);border-radius:14px;background:var(--field);color:var(--ink)">' : '') +
       (newKind === 'med' ? '<div class="muted" style="font-size:12px;margin:7px 2px">هتضيف الجرعات ومواعيدها بعد الحفظ.</div>' : '') +
-      '<div class="row2">' + (newKind === 'med' ? ['دواء الضغط', 'فيتامين د'] : ['قرآن', 'رياضة', 'المية', 'قراءة', 'الإنجليزية', 'صدقة']).map(function (x) {
+      '<div class="row2">' + (newKind === 'med' ? ['دواء الضغط', 'فيتامين د'] : ['قرآن', 'رياضة', 'المية', 'قراءة', 'صدقة']).map(function (x) {
         return '<button class="opt" data-act="setValue" data-arg="' + x + '|&quot;' + x + '&quot;"">' + x + '</button>';
       }).join('') + '</div>' +
       '<button class="go" data-act="saveHabit" data-arg="[]">حفظ</button>');
@@ -7598,147 +7600,6 @@
     }
     S().habits.push(hb);
     A.save(); A.closeSheet(); A.render(); A.toast('أُضيفت');
-  };
-
-  /* ================= الإنجليزي اليومي ================= */
-  var WORDS = [
-    ['improve', 'يحسّن', 'I want to improve my English.', 'أريد تحسين لغتي الإنجليزية.'],
-    ['achieve', 'يحقّق', 'You can achieve anything with patience.', 'يمكنك تحقيق ما تريد بالصبر.'],
-    ['patience', 'صبر', 'Patience is the key to success.', 'الصبر مفتاح النجاح.'],
-    ['effort', 'جهد', 'Every effort counts.', 'لكل جهد قيمة.'],
-    ['habit', 'عادة', 'Reading is a good habit.', 'القراءة عادة طيبة.'],
-    ['goal', 'هدف', 'My goal is to speak fluently.', 'هدفي أن أتحدّث بطلاقة.'],
-    ['practice', 'تمرين / يتمرّن', 'Practice makes perfect.', 'يساعدك التدريب على الإتقان.'],
-    ['confident', 'واثق', 'Speak slowly and be confident.', 'تحدث بهدوء وثقة.'],
-    ['learn', 'يتعلّم', 'I learn five words every day.', 'أتعلّم خمس كلمات يوميًا.'],
-    ['remember', 'يتذكّر', 'I remember new words quickly.', 'أتذكّر الكلمات الجديدة بسرعة.'],
-    ['explain', 'يشرح', 'Can you explain this word?', 'يمكنك شرح هذه الكلمة؟'],
-    ['choose', 'يختار', 'Choose one word and use it today.', 'اختر كلمة واستخدمها اليوم.'],
-    ['decide', 'يقرّر', 'I decided to study every night.', 'قررت أن أدرس كل ليلة.'],
-    ['prepare', 'يجهّز', 'Prepare your script before recording.', 'أعِدّ النص قبل التسجيل.'],
-    ['record', 'يسجّل', 'I record videos in the morning.', 'أسجّل المقاطع صباحًا.'],
-    ['edit', 'يحرّر / تحرير', 'It takes an hour to edit a video.', 'يستغرق تحرير الفيديو ساعة.'],
-    ['audience', 'جمهور', 'My audience likes short videos.', 'يحب جمهوري المقاطع القصيرة.'],
-    ['grow', 'يكبر / ينمو', 'The channel is growing fast.', 'تنمو القناة بسرعة.'],
-    ['share', 'يشارك', 'Share the video with your friends.', 'شارك الفيديو مع أصدقائك.'],
-    ['honest', 'صادق', 'Be honest in your content.', 'كن صادقًا في محتواك.'],
-    ['useful', 'مفيد', 'This lesson is very useful.', 'هذا الدرس مفيد جدًا.'],
-    ['difficult', 'صعب', 'English is not difficult if you practice.', 'الإنجليزية ليست صعبة إذا تمرّنت.'],
-    ['easy', 'سهل', 'This exercise is easy.', 'هذا التمرين سهل.'],
-    ['answer', 'إجابة / يجيب', 'Answer the question in English.', 'أجب عن السؤال بالإنجليزية.'],
-    ['question', 'سؤال', 'Ask me any question.', 'اسألني أي سؤال.'],
-    ['money', 'مال', 'Time is more important than money.', 'الوقت أهم من المال.'],
-    ['health', 'صحة', 'Health comes first.', 'الصحة أولًا.'],
-    ['family', 'أسرة', 'I spend time with my family.', 'أقضي وقتًا مع أسرتي.'],
-    ['future', 'مستقبل', 'Think about your future.', 'فكر في مستقبلك.'],
-    ['because', 'لأن', 'I study because I love English.', 'أدرس لأنني أحب الإنجليزية.'],
-    ['although', 'بالرغم من', 'Although it is hard, I keep going.', 'أواصل رغم صعوبته.'],
-    ['between', 'بين', 'Between you and me.', 'بينك وبيني.'],
-    ['enough', 'كافٍ', 'That is enough for today.', 'هذا يكفي لليوم.'],
-    ['already', 'بالفعل', 'I already finished the video.', 'لقد أتممت الفيديو بالفعل.'],
-    ['probably', 'على الأغلب', 'I will probably post tonight.', 'سأنشر الليلة على الأرجح.'],
-    ['instead', 'بدل', 'Use this word instead.', 'استخدم هذه الكلمة بدلًا من.'],
-    ['advice', 'نصيحة', 'My advice is to start small.', 'أنصحك بأن تبدأ بخطوة صغيرة.'],
-    ['success', 'نجاح', 'Success needs time.', 'النجاح يستغرق وقتًا.']
-  ];
-
-  function dayIndex() {
-    var d = new Date();
-    var start = new Date(d.getFullYear(), 0, 0);
-    return Math.floor((d - start) / 86400000) % WORDS.length;
-  }
-  function engState() {
-    var s = S();
-    if (!s.english || typeof s.english !== 'object') s.english = {};
-    if (!s.english.known) s.english.known = {};
-    if (!s.english.score) s.english.score = 0;
-    return s.english;
-  }
-
-  /* قسم الإنجليزية اتشال من الواجهة بطلب خالد (ديس ٢٠٢٦): مفيش مربع ولا
-     مدخل في التخصيص ولا في البحث. البيانات المحفوظة (s.english) بتفضل
-     مكانها لو رجع تاني، والشاشة نفسها مش بتفتح من أي طريق */
-  App.screens.english = function () {
-    var s = S(), i = dayIndex(), w = WORDS[i];
-    var e = engState();
-    var answered = e.day === A.today();
-    /* stable option order for the day */
-    var picks = [i, (i + 7) % WORDS.length, (i + 13) % WORDS.length, (i + 21) % WORDS.length];
-    var rot = i % 4;
-    picks = picks.slice(rot).concat(picks.slice(0, rot));
-
-    var opts = picks.map(function (k, n) {
-      return '<button class="opt wide" data-act="englishAnswer" data-arg="' + App._.esc(JSON.stringify([k,i])) + '">' + WORDS[k][1] + '</button>';
-    }).join('');
-
-    /* review: previous 6 days */
-    var rev = '';
-    for (var back = 1; back <= 6; back++) {
-      var idx = (i - back + WORDS.length * 2) % WORDS.length;
-      var known = !!e.known[idx];
-      rev += '<div class="srow"><span style="display:flex;align-items:center;gap:9px">' +
-        '<button class="cb small' + (known ? ' on' : '') + '" data-act="engKnown" data-arg="' + App._.esc(JSON.stringify([idx])) + '">' + A.IC.check + '</button>' +
-        '<span style="direction:ltr;font-weight:800;font-size:14px">' + WORDS[idx][0] + '</span>' +
-        '<span class="muted" style="font-size:12.5px">' + WORDS[idx][1] + '</span></span>' +
-        '<button class="btn-line mini" data-act="engSpeak" data-arg="[&quot;' + WORDS[idx][0] + '&quot;]">اسمع</button></div>';
-    }
-    var knownCount = Object.keys(e.known).filter(function (k) { return e.known[k]; }).length;
-
-    document.getElementById('s-english').innerHTML =
-      '<div class="hdr"><div><div class="sub">كلمة كل يوم · ' + A.dateLabel() + '</div><h1 class="sm">الإنجليزية</h1></div>' +
-      '<div class="round-btn">' + A.IC.book + '</div></div>' +
-      '<div class="card" style="text-align:center;padding:22px 16px">' +
-        '<div class="muted" style="font-size:12.5px">كلمة اليوم</div>' +
-        '<div style="font-size:34px;font-weight:800;letter-spacing:-.5px;margin:4px 0 2px;direction:ltr">' + w[0] + '</div>' +
-        '<div style="font-size:17px;font-weight:700;color:var(--teal)">' + w[1] + '</div>' +
-        '<div style="font-size:14px;margin-top:14px;direction:ltr;color:var(--ink2)">' + w[2] + '</div>' +
-        '<div class="muted" style="font-size:13px;margin-top:6px">' + w[3] + '</div>' +
-        '<div style="display:flex;gap:8px;margin-top:14px">' +
-          '<button class="btn-line" style="flex:1" data-act="engSpeak" data-arg="[&quot;' + w[0] + '&quot;]">اسمع النطق</button>' +
-          '<button class="btn-teal" style="flex:1" data-act="engKnown" data-arg="' + App._.esc(JSON.stringify([i])) + '">حفظتها ✓</button>' +
-        '</div>' +
-      '</div>' +
-      '<div class="card"><div class="card-h"><h3>جرّب نفسك</h3><span class="muted" style="font-size:12px">معنى «' + w[0] + '» ما؟</span></div>' +
-        opts +
-        (answered ? '<div class="muted" style="font-size:13px;margin-top:10px">' + (e.ok ? 'إجابة صحيحة ✓' : 'الإجابة الصحيحة: ' + w[1]) + '</div>' : '') +
-      '</div>' +
-      '<div class="card"><div class="card-h"><h3>مراجعة الكلمات</h3>' +
-        '<span class="pill p-low">' + A.arNum(knownCount) + ' كلمة محفوظة</span></div>' +
-        rev +
-        '<div class="hint">' + A.t("علّم الكلمات التي حفظتها لتتتبّع تقدّمك في القائمة.") + '</div></div>' +
-      '<div class="card"><div class="srow"><span>' + A.t("نقاطك في الاختبارات") + '</span><b style="color:var(--teal)">' + A.arNum(e.score) + '</b></div>' +
-        '<div class="srow"><span>' + A.t("كلمة الغد") + '</span><b style="direction:ltr;font-size:14px">' + WORDS[(i + 1) % WORDS.length][0] + '</b></div></div>' +
-      '<div style="height:14px"></div>';
-  };
-
-  App.englishAnswer = function (k, i) {
-    var e = engState();
-    var correct = (k === i);
-    e.day = A.today();
-    e.ok = correct;
-    if (correct) e.score = (e.score || 0) + 1;
-    A.save(); A.render();
-    A.toast(correct ? 'إجابة صحيحة، تابع' : 'غير صحيحة — انظر إلى الإجابة أدناه');
-  };
-
-  App.engKnown = function (idx) {
-    var e = engState();
-    e.known[idx] = !e.known[idx];
-    A.save(); A.render();
-    if (e.known[idx]) A.toast('تم تسجيل الكلمة ضمن الكلمات المحفوظة');
-  };
-
-  App.engSpeak = function (word) {
-    if (window.speechSynthesis) {
-      try {
-        var u = new SpeechSynthesisUtterance(word);
-        u.lang = 'en-US';
-        u.rate = 0.9;
-        speechSynthesis.speak(u);
-        return;
-      } catch (err) {}
-    }
-    A.toast('يتطلب النطق تفعيل خدمة الصوت في النظام');
   };
 
   /* ================= لوحة إنتاج المحتوى ================= */
@@ -12041,6 +11902,9 @@
 
   var BACKUP_VERSION = 1;
   function askImport(obj, rawText) {
+    /* قسم الإنجليزية اتشال: أي نسخة احتياطية قديمة فيها المفتاح ده بيتشال
+       قبل الاستيراد، فالبيانات المحذوفة ما ترجعش */
+    if (obj && typeof obj === 'object' && 'english' in obj) { try { delete obj.english; } catch (e) {} }
     var n = obj && obj.data ? obj.data : obj;
     if (!n || !A.validState(n)) { A.errToast('file'); return; }
     /* تحقق من هوية الملف وإصداره قبل أي استبدال */
@@ -17690,6 +17554,7 @@
 
   /* ---------- الدمج ---------- */
   function mergeState(dst, src) {
+    if (src && typeof src === 'object' && 'english' in src) { try { delete src.english; } catch (e) {} }
     var added = 0, skipped = 0, keys = [];
     Object.keys(src || {}).forEach(function (k) {
       var sv = src[k], dv = dst[k];

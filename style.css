@@ -45,7 +45,13 @@
   --safe-t:env(safe-area-inset-top,0px);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* لون الكانفس: كروم أندرويد بيرسم الشريط اللي تحت الصفحة (منطقة شريط
+   النظام) بلون خلفية الـroot. كان transparent → أبيض دايمًا، فبيبان شريط
+   أبيض تحت شريط التبويب في الوضع الداكن (شكوى خالد ٢٥ ديسمبر).
+   بنلوّنه بلون المظهر نفسه، وشاشة المصحف بلون ورق الصفحة. */
 html,body{margin:0;padding:0}
+html{background-color:var(--card)}
+body{background-color:var(--bg1)}
 body{
   font-family:Tajawal,system-ui,sans-serif;
   background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 45%,var(--bg3) 100%);
@@ -802,9 +808,9 @@ html:not([data-theme="dark"]) #s-mushaf .mpage{
 .mpage .mbody .mline.head{position:relative}
 .surframe{position:absolute;left:-6.7px;right:-6.7px;top:50%;margin-top:-4.5px;height:var(--fh,38px);transform:translateY(-50%);
   box-sizing:border-box;border-style:solid;border-width:0 calc(var(--fh,38px) * 192 / 109);
-  border-image:url(frame/light.png?v=167) 0 192 0 192 fill stretch;
+  border-image:url(frame/light.png?v=168) 0 192 0 192 fill stretch;
   display:flex;align-items:center;justify-content:center;pointer-events:none}
-[data-theme="dark"] .surframe{border-image-source:url(frame/dark.png?v=167)}
+[data-theme="dark"] .surframe{border-image-source:url(frame/dark.png?v=168)}
 .surframe .stitle{font-family:MadaniTitle,Tajawal,sans-serif;line-height:1;white-space:nowrap;
   direction:ltr;unicode-bidi:isolate;transform-origin:center;color:#1C1611}
 [data-theme="dark"] .surframe .stitle{color:#F4E4C6}
@@ -1921,3 +1927,7 @@ html[data-palette] .mpage,html[data-palette] #s-mushaf .mpage{
 [data-theme="dark"] nav{box-shadow:0 -4px 18px rgba(0,0,0,.3), 0 100px 0 0 var(--card)}
 #app{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px)) !important}
 body.in-mushaf-page #app{padding-bottom:env(safe-area-inset-bottom,0px) !important}
+
+/* الشريط تحت الصفحة (منطقة شريط النظام) ياخد لون الشريط السفلي/الصفحة */
+body.in-mushaf-page{background-color:var(--mushaf)}
+html:has(body.in-mushaf-page){background-color:var(--mushaf)}

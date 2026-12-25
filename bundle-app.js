@@ -8749,7 +8749,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.48';
+  var VERSION = '1.12.49';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -19176,6 +19176,16 @@
       '.rd-chip.on{background:var(--teal);border-color:var(--teal);color:#fff}',
       '.rd-att{font-size:10.5px;color:var(--muted);font-weight:700}',
       '.rd-note{opacity:.85}',
+      '.rd-sheet-sec{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}',
+      '.rd-sheet-h{font-size:12.5px;font-weight:800;color:var(--muted);margin-bottom:6px}',
+      '.rd-step{display:flex;align-items:center;gap:9px;padding:5px 0}',
+      '.rd-step-t{flex:1;min-width:0;font-size:13.5px;line-height:1.6}',
+      '.rd-step-t.done{text-decoration:line-through;color:var(--muted)}',
+      '.rd-step-x{border:0;background:none;color:var(--muted);font-size:17px;font-family:inherit;cursor:pointer}',
+      '.rd-hbctl{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}',
+      '.rd-time{border:1px solid var(--line);background:var(--field);border-radius:10px;padding:5px 8px;font-family:inherit;font-size:12px;color:var(--ink)}',
+      '.rd-mini-btn{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--teal);font-size:16px;font-weight:800;font-family:inherit;cursor:pointer}',
+      '.rd-cnt{font-size:12px;font-weight:800;color:var(--teal);min-width:38px;text-align:center}',
       '.rd-mini .ft{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:11.5px;color:var(--muted);font-weight:600}',
       '.rd-goal{background:var(--card);border-radius:20px;margin:0 18px 10px;padding:13px 15px;box-shadow:var(--shadow)}',
       '.rd-goal .top{display:flex;align-items:center;gap:8px;margin-bottom:2px}',
@@ -19364,7 +19374,8 @@
     return '<div class="rd-row">' + box +
       '<div class="tx" data-act="taskSheet" data-arg="' + arg + '">' +
         '<div class="ti' + (done ? ' done' : '') + '">' + esc(t.t) +
-          (atts ? ' <span class="rd-att">· ' + an(atts) + ' ' + T('مرفق') + '</span>' : '') + '</div>' +
+          (atts ? ' <span class="rd-att">· ' + an(atts) + ' ' + T('مرفق') + '</span>' : '') +
+          ((t.steps || []).length ? ' <span class="rd-att">· ' + an((t.steps || []).filter(function (x) { return x.done; }).length) + '/' + an(t.steps.length) + ' ' + T('خطوة') + '</span>' : '') + '</div>' +
         (meta ? '<div class="me">' + esc(meta) + '</div>' : '') +
         (note ? '<div class="me rd-note">' + esc(note.length > 60 ? note.slice(0, 60) + '…' : note) + '</div>' : '') +
       '</div>' +
@@ -19552,11 +19563,14 @@
       '<div class="pc2">' + an(p) + '٪<small>' + T('من الهدف') + '</small></div></div>';
   }
   function goalCard(g) {
-    var p = gPct(g), nx = gNext(g);
+    var gt = (typeof goalTaskPct === 'function') ? goalTaskPct(g) : null;
+    var p = gt ? gt.pct : gPct(g), nx = gNext(g);
+    var dl = (typeof daysLeft === 'function') ? daysLeft(g) : null;
+    var sub = gt ? (an(gt.done) + ' ' + T('من') + ' ' + an(gt.total) + ' ' + T('مهام مرتبطة')) : gSub(g);
     return '<div class="rd-goal" data-act="rdGoalTap" data-arg="' + A.esc(JSON.stringify([g.id])) + '" style="cursor:pointer">' +
       '<div class="top"><span class="nm">' + esc(g.title) + '</span>' +
       '<span class="rd-cat" style="background:var(--teal-tint);color:var(--teal)">' + esc(T(GT[gType(g)])) + '</span></div>' +
-      (gSub(g) ? '<div class="sb">' + gSub(g) + '</div>' : '') +
+      (sub ? '<div class="sb">' + sub + (dl == null ? '' : ' · ' + (dl >= 0 ? T('باقي') + ' ' + an(dl) + ' ' + T('يوم') : T('فات الموعد'))) + '</div>' : (dl == null ? '' : '<div class="sb">' + (dl >= 0 ? T('باقي') + ' ' + an(dl) + ' ' + T('يوم') : T('فات الموعد')) + '</div>')) +
       '<div class="bar2"><i style="width:' + p + '%"></i></div>' +
       '<div class="ft"><span class="pc">' + an(p) + '٪</span>' +
       (nx ? '<span class="nx">' + T('الخطوة الجاية:') + ' ' + esc(nx) + '</span>' : '<span class="nx"></span>') +
@@ -19592,6 +19606,122 @@
     A.closeSheet();
     try { App.goalStep(gid, 1); } catch (e) {}
   };
+
+
+  /* ============================================================
+     الدفعة الجديدة: خطوات فرعية · تأجيل سريع · ربط الهدف
+     ============================================================ */
+  function findTask(id) {
+    var all = S().tasks || [];
+    for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
+    return null;
+  }
+  function findGoal(id) {
+    var all = S().goals || [];
+    for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
+    return null;
+  }
+  function taskSteps(t) { if (!Array.isArray(t.steps)) t.steps = []; return t.steps; }
+
+  /* صفّ الخطوات + التأجيل + ربط الهدف بيتضافوا لشيت المهمة نفسه */
+  function decorateSheet(id) {
+    var sheet = document.getElementById('sheet');
+    var t = findTask(id);
+    if (!sheet || !t) return;
+    var st = taskSteps(t);
+    var doneN = st.filter(function (x) { return x.done; }).length;
+    var goals = (S().goals || []).filter(function (g) { return !g.archivedAt; });
+    var h = '<div class="rd-sheet-sec"><div class="rd-sheet-h">' + T('خطوات فرعية') +
+      (st.length ? ' · ' + an(doneN) + ' ' + T('من') + ' ' + an(st.length) : '') + '</div>';
+    for (var i = 0; i < st.length; i++) {
+      var x = st[i];
+      h += '<div class="rd-step"><button class="cb small' + (x.done ? ' on' : '') + '" data-act="rdStepToggle" data-arg="' +
+        A.esc(JSON.stringify([id, x.id])) + '">' + A.IC.check + '</button>' +
+        '<span class="rd-step-t' + (x.done ? ' done' : '') + '">' + esc(x.text) + '</span>' +
+        '<button class="rd-step-x" data-act="rdStepDel" data-arg="' + A.esc(JSON.stringify([id, x.id])) + '">×</button></div>';
+    }
+    h += '<div style="display:flex;gap:8px;margin-top:8px">' +
+      '<input id="rdStepIn" class="rd-search" style="flex:1" placeholder="' + T('خطوة جديدة…') + '">' +
+      '<button class="btn-line" style="padding:0 14px" data-act="rdStepAdd" data-arg="' + A.esc(JSON.stringify([id])) + '">+</button></div></div>';
+
+    h += '<div class="rd-sheet-sec"><div class="rd-sheet-h">' + T('تأجيل سريع') + '</div>' +
+      '<div style="display:flex;gap:8px">' +
+      '<button class="rd-chip" data-act="rdSnooze" data-arg="' + A.esc(JSON.stringify([id, 60])) + '">' + T('بعد ساعة') + '</button>' +
+      '<button class="rd-chip" data-act="rdSnooze" data-arg="' + A.esc(JSON.stringify([id, 1440])) + '">' + T('بكرة') + '</button>' +
+      '<button class="rd-chip" data-act="rdSnooze" data-arg="' + A.esc(JSON.stringify([id, 10080])) + '">' + T('الأسبوع الجاي') + '</button>' +
+      '</div></div>';
+
+    if (goals.length) {
+      h += '<div class="rd-sheet-sec"><div class="rd-sheet-h">' + T('مرتبطة بهدف') + '</div>' +
+        '<select class="rd-search" onchange="App.rdTaskGoal(\'' + id + '\', this.value)">' +
+        '<option value="">' + T('بدون هدف') + '</option>' +
+        goals.map(function (g) {
+          return '<option value="' + A.esc(g.id) + '"' + (t.goalId === g.id ? ' selected' : '') + '>' + esc(g.title) + '</option>';
+        }).join('') + '</select></div>';
+    }
+    sheet.insertAdjacentHTML('beforeend', h);
+  }
+  (function () {
+    var base = App.taskSheet;
+    App.taskSheet = function (id) {
+      base.apply(App, arguments);
+      try { decorateSheet(id); } catch (e) {}
+    };
+  })();
+
+  App.rdStepAdd = function (id) {
+    var t = findTask(id); if (!t) return;
+    var el = document.getElementById('rdStepIn');
+    var v = (el && el.value || '').trim();
+    if (!v) { A.toast(T('اكتب الخطوة')); return; }
+    taskSteps(t).push({ id: A.id(), text: v, done: false });
+    A.save(); App.taskSheet(id); A.render();
+  };
+  App.rdStepToggle = function (id, sid) {
+    var t = findTask(id); if (!t) return;
+    var st = taskSteps(t);
+    for (var i = 0; i < st.length; i++) if (st[i].id === sid) st[i].done = !st[i].done;
+    A.save(); App.taskSheet(id); A.render();
+  };
+  App.rdStepDel = function (id, sid) {
+    var t = findTask(id); if (!t) return;
+    t.steps = taskSteps(t).filter(function (x) { return x.id !== sid; });
+    A.save(); App.taskSheet(id); A.render();
+  };
+  App.rdSnooze = function (id, mins) {
+    var t = findTask(id); if (!t) return;
+    var now = new Date();
+    if (mins >= 1440) {
+      var days = Math.round(mins / 1440);
+      var d = A.ymd(A.addDays(now, days));
+      t.date = d; t.d = days === 1 ? 'tomorrow' : 'week';
+    } else {
+      var at = now.getHours() * 60 + now.getMinutes() + mins;
+      var hh = Math.floor((at / 60) % 24), mm = at % 60;
+      t.time = (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
+      t.date = t.date || A.today();
+    }
+    A.save(); A.closeSheet(); A.render(); A.toast(T('اتأجلت'));
+    try { if (App.pushAlarms) App.pushAlarms(); } catch (e) {}
+  };
+  App.rdTaskGoal = function (id, gid) {
+    var t = findTask(id); if (!t) return;
+    t.goalId = gid || '';
+    A.save(); A.render(); A.toast(T('اتحفظ'));
+  };
+
+  /* نسبة الهدف من المهام المرتبطة بيه لو فيه */
+  function goalTaskPct(g) {
+    var all = S().tasks || [], linked = all.filter(function (t) { return t.goalId === g.id; });
+    if (!linked.length) return null;
+    var done = linked.filter(function (t) { return t.done; }).length;
+    return { pct: pct2(done, linked.length), done: done, total: linked.length };
+  }
+  function daysLeft(g) {
+    if (!g.deadline || !/^\d{4}-\d{2}-\d{2}$/.test(g.deadline)) return null;
+    var ms = D(g.deadline) - D(A.today());
+    return Math.round(ms / 86400000);
+  }
 
   App.screens.goals = function () {
     var el = document.getElementById('s-goals');
@@ -19669,7 +19799,7 @@
     var n = 0, d = new Date();
     for (var i = 0; i < 400; i++) {
       var k = ymd(d);
-      if (!hbTarget(h, k)) { d = A.addDays(d, -1); continue; }
+      if (!hbTarget(h, k) || (h.skip && h.skip[k])) { d = A.addDays(d, -1); continue; }
       if (hbDone(h, k)) { n++; d = A.addDays(d, -1); }
       else if (i === 0) { d = A.addDays(d, -1); }
       else break;
@@ -19719,8 +19849,42 @@
     } else {
       body += '<div class="dots">' + cells + '</div>';
     }
+    body += '<div class="rd-hbctl">' +
+      '<input type="time" class="rd-time" value="' + esc(h.rem || '') + '" onchange="App.rdHabitRem(' + idx + ', this.value)" aria-label="' + T('وقت المنبّه') + '">' +
+      (h.kind === 'count'
+        ? '<button class="rd-mini-btn" data-act="rdHabitCount" data-arg="' + A.esc(JSON.stringify([idx, -1])) + '">−</button>' +
+          '<span class="rd-cnt">' + an((h.log && h.log[A.today()]) || 0) + '/' + an(h.target || 1) + '</span>' +
+          '<button class="rd-mini-btn" data-act="rdHabitCount" data-arg="' + A.esc(JSON.stringify([idx, 1])) + '">+</button>'
+        : '') +
+      '<button class="rd-chip' + ((h.skip && h.skip[A.today()]) ? ' on' : '') + '" data-act="rdHabitSkip" data-arg="' + A.esc(JSON.stringify([idx])) + '">' + T('استثناء النهاردة') + '</button>' +
+      '</div>';
     return body + '</div>';
   }
+
+  App.rdHabitRem = function (i, v) {
+    var h = (S().habits || [])[i]; if (!h) return;
+    h.rem = String(v || '');
+    A.save(); A.render();
+    try { if (App.pushAlarms) App.pushAlarms(); } catch (e) {}
+    A.toast(T('اتحفظ ميعاد المنبّه'));
+  };
+  App.rdHabitCount = function (i, d) {
+    var h = (S().habits || [])[i]; if (!h) return;
+    if (!h.log) h.log = {};
+    var day = A.today();
+    var v = Math.max(0, (+h.log[day] || 0) + (d | 0));
+    if (v) h.log[day] = v; else delete h.log[day];
+    if (h.target && v >= h.target) { if (!h.days) h.days = {}; h.days[day] = true; }
+    else if (h.days) delete h.days[day];
+    A.save(); A.render();
+  };
+  App.rdHabitSkip = function (i) {
+    var h = (S().habits || [])[i]; if (!h) return;
+    if (!h.skip) h.skip = {};
+    var day = A.today();
+    if (h.skip[day]) delete h.skip[day]; else h.skip[day] = true;
+    A.save(); A.render(); A.toast(h.skip[day] ? T('اتحسب يوم استثناء') : T('رجع يوم عادي'));
+  };
 
   function weekBars() {
     var days = lastN(7), hs = S().habits || [], vals = [], full = 0, best = -1, bestI = 0;

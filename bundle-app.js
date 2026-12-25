@@ -2437,15 +2437,41 @@
   };
 
   /* المهام المتكررة ترجع تاني كل يوم / كل أسبوع */
+  /* التكرار بقى كائن {kind,days,n,until} مش نص، وكان التصفير لسه بيقارن
+     نص فالمهمة المتكررة كانت تفضل «خلصت» للأبد. بنقرا الشكلين. */
+  function repOf(x) {
+    var r = x && x.rep;
+    if (!r) return { kind: 'none', days: [], n: 1, until: '' };
+    if (typeof r === 'string') return { kind: r, days: [], n: 1, until: '' };
+    return { kind: r.kind || 'none', days: Array.isArray(r.days) ? r.days : [], n: Math.max(1, parseInt(r.n, 10) || 1), until: r.until || '' };
+  }
   App.rollover = function () {
     var s = S(), t = A.today(), changed = false;
+    var todayDow = new Date(t + 'T12:00:00').getDay();
     for (var i = 0; i < s.tasks.length; i++) {
       var x = s.tasks[i];
-      if (!x.rep || x.rep === 'none' || !x.done) continue;
-      if (x.rep === 'daily' && x.doneDate !== t) { x.done = false; changed = true; }
-      if (x.rep === 'weekly' && x.doneDate) {
-        var diff = Math.round((new Date(t + 'T12:00:00') - new Date(x.doneDate + 'T12:00:00')) / 86400000);
-        if (diff >= 7) { x.done = false; changed = true; }
+      var r = repOf(x);
+      if (r.kind === 'none') continue;
+      if (r.until && t > r.until) continue;
+      if (!x.done) {
+        /* المهمة المتكررة بترجع لليوم الجديد حتى لو مخلّصتش: التاريخ بيتقدّم */
+        if (x.date && x.date < t) { x.date = t; x.d = 'today'; changed = true; }
+        continue;
+      }
+      var since = x.doneDate ? Math.round((new Date(t + 'T12:00:00') - new Date(x.doneDate + 'T12:00:00')) / 86400000) : 999;
+      var again = false;
+      if (r.kind === 'daily') again = x.doneDate !== t;
+      else if (r.kind === 'weekly') {
+        if (r.days.length) again = x.doneDate !== t && r.days.indexOf(todayDow) >= 0;
+        else again = since >= 7;
+      } else if (r.kind === 'monthly') again = since >= 28;
+      else if (r.kind === 'every_n') again = since >= r.n;
+      if (again) {
+        x.done = false;
+        x.doneDate = '';
+        if (x.date && x.date < t) x.date = t;
+        x.d = 'today';
+        changed = true;
       }
     }
     if (changed) save();
@@ -2603,13 +2629,22 @@
     for (var i = 0; i < all.length; i++) all[i].classList.remove('on');
     b.classList.add('on');
   };
+  /* «اليوم/غدًا/الأسبوع» بتتحوّل لتاريخ حقيقي، عشان الشاشات اللي بتقرا
+     date (زي شاشة المهام الجديدة) تلاقي المهمة في يومها الصح */
+  function dateFromD(d) {
+    if (d === 'tomorrow') return A.ymd(A.addDays(new Date(), 1));
+    if (d === 'week') return '';
+    return A.today();
+  }
   App.saveTask = function () {
     var txt = (document.getElementById('nt').value || '').trim();
     if (!txt) { A.toast('أدخل نص المهمة أولًا'); return; }
     var time = (document.getElementById('ntime').value || '').trim() || '—';
     var tg = (document.getElementById('ntag').value || '').trim();
     var s = S();
-    s.tasks.push({ id: A.id(), t: txt, d: draft.d, done: false, p: draft.p, time: time, tag: tg, rep: draft.rep || 'none' });
+    var repKind = draft.rep || 'none';
+    s.tasks.push({ id: A.id(), t: txt, d: draft.d, date: dateFromD(draft.d), done: false, p: draft.p, time: time, tag: tg,
+      rep: { kind: repKind, days: [], n: 1, until: '' }, starred: false, notes: '', attachments: [], categoryId: '', due: '' });
     A.save(); A.closeSheet();
     if (filter !== 'all' && filter !== draft.d) filter = draft.d;
     A.render(); A.toast('أُضيفت');
@@ -2648,7 +2683,8 @@
     if (!txt) { A.toast('أدخل نص المهمة أولًا'); return; }
     t.t = txt;
     t.time = (document.getElementById('ntime').value || '').trim() || '—';
-    t.p = draft.p; t.d = draft.d;
+    t.p = draft.p;
+    if (draft.d && draft.d !== t.d) { t.d = draft.d; t.date = dateFromD(draft.d); }
     A.save(); A.closeSheet(); A.render(); A.toast('تم التعديل');
   };
   App.deleteTask = function (tid) {
@@ -8713,7 +8749,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.44';
+  var VERSION = '1.12.45';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -9660,10 +9696,23 @@
     var tg = (document.getElementById('ntag').value || '').trim();
     var note = (document.getElementById('nnote').value || '').trim();
     var s = S();
+    /* الاختيار بيتقري من الأزرار المعلّمة في الشيت نفسه، لأن draft وdraft2
+       بيتمسكوا في مكانين مختلفين والضغط كان بيحدّث واحد بس — فالمهمة كانت
+       دايمًا بتتحفظ «النهاردة» مهما اختار المستخدم. */
+    function picked(sel, attr) {
+      var e = document.querySelector(sel + ' .opt.on');
+      return e ? e.getAttribute(attr) : null;
+    }
+    var dVal = picked('#dOpts', 'data-d') || draft2.d || 'today';
+    var pVal = picked('#pOpts', 'data-p') || draft2.p || 'mid';
+    var rVal = picked('#rOpts', 'data-r') || draft2.rep || 'none';
+    var date = dVal === 'tomorrow' ? A.ymd(A.addDays(new Date(), 1)) : (dVal === 'week' ? '' : A.today());
+    var kind = rVal;
+    var wdays = kind === 'weekly' ? draft2.wd.slice() : [];
     s.tasks.push({
-      id: A.id(), t: txt, d: draft2.d, done: false, p: draft2.p, time: time, tag: tg,
-      rep: draft2.rep || 'none', col: draft2.col || '', rem: draft2.rem || 0,
-      wd: draft2.rep === 'weekly' ? draft2.wd.slice() : [], note: note
+      id: A.id(), t: txt, d: dVal, date: date, done: false, p: pVal, time: time, tag: tg,
+      rep: { kind: kind, days: wdays, n: 1, until: '' }, col: draft2.col || '', rem: draft2.rem || 0,
+      wd: wdays, note: note, notes: note, starred: false, attachments: [], categoryId: '', due: ''
     });
     A.save(); A.closeSheet(); A.render(); A.toast('أُضيفت');
   };
@@ -16550,15 +16599,190 @@
     return h * 60 + mi;
   }
 
+  /* نفس مسار إشعارات الأذان: إشعار من الـservice worker لو متاح (بيفضل ظاهر
+     حتى لو التبويب في الخلفية)، وإلا إشعار عادي من الصفحة. */
   function notify(title, body) {
+    var opts = { body: body, icon: 'icons/icon-192.png', tag: 'task-reminder', renotify: true };
     try {
-      if (window.Notification && Notification.permission === 'granted') {
-        new Notification(title, { body: body });
+      if (!window.Notification || Notification.permission !== 'granted') return;
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
+        navigator.serviceWorker.getRegistration().then(function (reg) {
+          if (reg && reg.showNotification) reg.showNotification(title, opts);
+          else if (window.Notification && Notification.permission === 'granted') new Notification(title, opts);
+        }).catch(function () {
+          if (window.Notification && Notification.permission === 'granted') new Notification(title, opts);
+        });
+        return;
       }
+      if (window.Notification && Notification.permission === 'granted') new Notification(title, opts);
     } catch (e) {}
   }
 
+  /* ================= جسر المنبّهات مع التطبيق النيتف =================
+     عقد وكيل التطبيق: Bridge.setTaskReminders(json) للمهام،
+     Android.setHabitAlarms(json) + Android.habitAlarmState() للعادات،
+     والرجوع من الإشعار عبر window.__taskNotifyAction(action, id).
+     العنصر: {id, at:<epoch ms>, title, when, p:'high'|'mid', repeat?, days?} */
+  function nativeBridge() { return window.Bridge || window.Android || null; }
+  function epochAt(day, hh, mm) {
+    var d = new Date(day + 'T00:00:00');
+    d.setHours(hh || 0, mm || 0, 0, 0);
+    return d.getTime();
+  }
+  function whenText(t, lead) {
+    var w = A.fmtClock(t.time) || '';
+    if (lead > 0) w += ' · قبلها ' + A.arNum(lead) + ' دقيقة';
+    return w;
+  }
+
+  function taskAlarms() {
+    var s = S(), day = A.today(), out = [];
+    var all = s.tasks || [];
+    for (var i = 0; i < all.length; i++) {
+      var t = all[i];
+      if (t.done || !t.time) continue;
+      var at = hhmm(t.time);
+      if (at == null) continue;
+      var d = (t.date && /^\d{4}-\d{2}-\d{2}$/.test(t.date)) ? t.date : day;
+      if (d !== day) continue;
+      var lead = (t.rem > 0 ? t.rem : 0);
+      var mins = Math.max(0, at - lead);
+      var k = repKind(t);
+      var item = {
+        id: t.id,
+        at: epochAt(day, Math.floor(mins / 60), mins % 60),
+        title: t.t,
+        when: whenText(t, lead),
+        p: (t.p === 'high' || t.starred) ? 'high' : 'mid'
+      };
+      if (k === 'daily') item.repeat = 'daily';
+      else if (k === 'weekly') {
+        item.repeat = 'weekly';
+        var r = t.rep || {};
+        var days = Array.isArray(r.days) && r.days.length ? r.days : (Array.isArray(t.wd) ? t.wd : []);
+        if (days.length) item.days = days.slice();
+      }
+      out.push(item);
+    }
+    out.sort(function (a, b) { return a.at - b.at; });
+    return out;
+  }
+
+  function habitAlarms() {
+    var s = S(), day = A.today(), out = [];
+    var hs = s.habits || [];
+    for (var i = 0; i < hs.length; i++) {
+      var h = hs[i];
+      var at = hhmm(h.rem);
+      if (at == null) continue;
+      var item = {
+        id: h.id || ('h' + i),
+        at: epochAt(day, Math.floor(at / 60), at % 60),
+        title: h.t || h.name || '',
+        when: A.fmtClock(h.rem) || '',
+        p: 'mid',
+        repeat: 'daily'
+      };
+      var w = h.week;
+      if (Array.isArray(w) && w.length && w.length < 7) item.days = w.slice();
+      out.push(item);
+    }
+    out.sort(function (a, b) { return a.at - b.at; });
+    return out;
+  }
+
+  /* دفع الجدول للنيتف. بيتبعت مع كل حفظ عشان المنبّهات تفضل مطابقة للبيانات. */
+  var lastPush = '';
+  function pushNative(force) {
+    var B = nativeBridge();
+    var tasks = taskAlarms(), habits = habitAlarms();
+    var sig = JSON.stringify([tasks, habits]);
+    if (!force && sig === lastPush) return;
+    lastPush = sig;
+    try {
+      if (B && B.setTaskReminders) B.setTaskReminders(JSON.stringify(tasks));
+    } catch (e) {}
+    try {
+      if (window.Android && window.Android.setHabitAlarms) window.Android.setHabitAlarms(JSON.stringify(habits));
+    } catch (e) {}
+    try {
+      if (window.Android && window.Android.habitAlarmState) window.Android.habitAlarmState();
+    } catch (e) {}
+  }
+  App.pushAlarms = function () { pushNative(true); return { tasks: taskAlarms(), habits: habitAlarms() }; };
+
+  /* الرجوع من إشعار المنبّه */
+  window.__taskNotifyAction = function (action, id) {
+    var s = S(), t = null, i;
+    for (i = 0; i < (s.tasks || []).length; i++) if (s.tasks[i].id === id) t = s.tasks[i];
+    if (action === 'open') {
+      try { App.go('tasks'); } catch (e) {}
+      if (t) { try { App.taskSheet(id); } catch (e) {} }
+      return 'ok';
+    }
+    if (!t) return 'missing';
+    if (action === 'done') {
+      if (!t.done) { try { App.toggleTask(id); } catch (e) { t.done = true; A.save(); A.render(); } }
+      return 'done';
+    }
+    if (action === 'postpone') {
+      var at = hhmm(t.time);
+      if (at != null) {
+        var next = at + 60;
+        var hh = Math.floor((next / 60) % 24), mm = next % 60;
+        t.time = (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
+        if (s.reminded) delete s.reminded[A.today() + ':' + t.id];
+        A.save(); A.render(); pushNative(true);
+      }
+      return 'postponed';
+    }
+    if (action === 'resched') { pushNative(true); return 'resched'; }
+    return 'unknown';
+  };
+
   /* ---------- (٢) تذكير المهام، بما فيها المتكررة ---------- */
+  function repKind(t) {
+    var r = t && t.rep;
+    if (!r) return 'none';
+    return typeof r === 'string' ? r : (r.kind || 'none');
+  }
+  function repWord(t) {
+    var k = repKind(t);
+    if (k === 'daily') return ' · يومية';
+    if (k === 'weekly') return ' · أسبوعية';
+    if (k === 'monthly') return ' · شهرية';
+    if (k === 'every_n') return ' · متكررة';
+    return '';
+  }
+
+  /* جدول التذكيرات الجاي النهاردة — بيتخزن في الحالة عشان التطبيق النيتف
+     (AlarmManager) يقراه من نفس البوابة بدل ما كل واحد يبني جدوله. */
+  App.taskReminders = function () {
+    var s = S(), day = A.today(), out = [];
+    var all = (s.tasks || []).slice();
+    for (var i = 0; i < all.length; i++) {
+      var t = all[i];
+      if (t.done || !t.time) continue;
+      var at = hhmm(t.time);
+      if (at == null) continue;
+      var d = (t.date && /^\d{4}-\d{2}-\d{2}$/.test(t.date)) ? t.date : day;
+      if (d !== day) continue;
+      var lead = (t.rem > 0 ? t.rem : 0);
+      var hh = Math.floor((at - lead) / 60), mm = (at - lead) % 60;
+      if (hh < 0) { hh = 0; mm = 0; }
+      out.push({
+        id: 'task:' + t.id + ':' + day,
+        taskId: t.id,
+        title: t.t,
+        at: day + 'T' + (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm + ':00',
+        lead: lead
+      });
+    }
+    out.sort(function (a, b) { return a.at < b.at ? -1 : 1; });
+    s.taskReminders = out;
+    return out;
+  };
+
   function taskTick() {
     var s = S();
     if (!s.tasks || !s.tasks.length) return;
@@ -16569,21 +16793,28 @@
     Object.keys(s.reminded).forEach(function (k) {
       if (k.indexOf(day + ':') !== 0) delete s.reminded[k];
     });
+    try { App.taskReminders(); } catch (e) {}
     for (var i = 0; i < s.tasks.length; i++) {
       var t = s.tasks[i];
       if (t.done || !t.time) continue;
       var at = hhmm(t.time);
       if (at == null) continue;
+      /* مهمة متعلّمة لتاريخ تاني مش بتنبّه النهاردة */
+      if (t.date && /^\d{4}-\d{2}-\d{2}$/.test(t.date) && t.date !== day) continue;
       var lead = (t.rem > 0 ? t.rem : 0);
-      if (cur < at - lead || cur > at + 1) continue;
+      var due = at - lead;
+      /* شباك أوسع + التقاط اللي فات: لو التطبيق كان مقفول في وقته، أول ما
+         يفتح بيقول «فات معادها» بدل ما التذكير يضيع */
+      if (cur < due) continue;
+      if (cur > due + 180) continue;
       var key = day + ':' + t.id;
       if (s.reminded[key]) continue;
       s.reminded[key] = 1;
       A.save();
       var when = A.fmtClock(t.time);
-      var rep = t.rep === 'daily' ? ' · يومية' : (t.rep === 'weekly' ? ' · أسبوعية' : (t.rep === 'monthly' ? ' · شهرية' : ''));
-      A.toast('تذكير: ' + t.t + (when ? ' — ' + when : '') + rep);
-      notify('تذكير مهمة', t.t + (when ? ' — ' + when : ''));
+      var late = cur > due + 2;
+      A.toast((late ? 'فات معادها: ' : 'تذكير: ') + t.t + (when ? ' — ' + when : '') + repWord(t));
+      notify(late ? 'تذكير فات' : 'تذكير مهمة', t.t + (when ? ' — ' + when : ''));
     }
   }
 
@@ -16638,10 +16869,19 @@
   function start() {
     if (ready) return;
     ready = true;
+    try { pushNative(true); } catch (e) {}
     taskTick();
     journalTick();
     setInterval(taskTick, 60000);
     setInterval(journalTick, 60000);
+    try {
+      var baseSave = A.save;
+      A.save = function () {
+        var r = baseSave.apply(A, arguments);
+        try { pushNative(false); } catch (e) {}
+        return r;
+      };
+    } catch (e) {}
   }
   if (document.readyState === 'complete' || document.readyState === 'interactive') setTimeout(start, 2500);
   else document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 2500); });

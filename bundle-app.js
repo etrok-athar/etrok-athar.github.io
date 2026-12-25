@@ -1039,6 +1039,7 @@
     dl: svg('<path d="M12 4v11"/><path d="m7.5 11 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/>'),
     trash: svg('<path d="M4 7h16"/><path d="M9 7V4.8h6V7"/><path d="M6.5 7l1 13h9l1-13"/>'),
     play: svg('<path d="M8 5.5v13l11-6.5z"/>'),
+    headphones: svg('<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14h3v6H5a1 1 0 0 1-1-1z"/><path d="M20 14h-3v6h2a1 1 0 0 0 1-1z"/>'),
     prev: svg('<path d="M19 5.5v13"/><path d="M5 6.5v11L14.5 12z"/>'),
     next: svg('<path d="M5 5.5v13"/><path d="M19 6.5v11L9.5 12z"/>'),
     pause: svg('<rect x="7" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.2"/>'),
@@ -4914,6 +4915,7 @@
         '<div class="msp"></div>' +
         '<button class="mpill" data-act="mushafTab" data-arg="[&quot;juz&quot;]"><span>\u0627\u0644\u062c\u0632\u0621 ' + A.arNum(P.j) + '</span></button>' +
         '<button class="mchev" data-act="mushafTab" data-arg="[&quot;juz&quot;]" aria-label="\u0641\u0647\u0631\u0633 \u0627\u0644\u0623\u062c\u0632\u0627\u0621">\u2039</button>' +
+        '<button class="micon" data-act="mushafAudioSheet" data-arg="[]" aria-label="\u0627\u0644\u0635\u0648\u062a\u064a\u0627\u062a">' + A.IC.headphones + '</button>' +
         '<button class="micon" data-act="mushafSettings" data-arg="[]" aria-label="\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u0645\u0635\u062d\u0641">' + A.IC.gear + '</button>' +
         '<button class="micon' + (marked === p ? ' on' : '') + '" data-act="markPage" data-arg="[]" aria-label="\u062d\u0641\u0638 \u0627\u0644\u0635\u0641\u062d\u0629" aria-pressed="' + (marked === p ? 'true' : 'false') + '">' + (marked === p ? A.IC.markOn : A.IC.bookmark) + '</button>' +
       '</div>' +
@@ -5354,7 +5356,6 @@
       '<div class="card">' +
         '<div style="font-size:13.5px;font-weight:800;margin-bottom:8px">القارئ</div>' +
         '<div style="padding:0">' + recChips + '</div>' +
-        '<div class="dl-note" style="margin-top:8px">التلاوات من everyayah.com (المصدر الأساسي) و globalquran.com (مرآة له) و way2quran.com، والصورة الشخصية لكل قارئ من صوره المنشورة على tvquran.com و way2quran.com أو من ويكيميديا كومنز، وتُزال بطلب صاحب الحق. التنزيل للاستماع الشخصي على جهازك. تُزال الروابط التي يطلب أصحاب الحقوق إزالتها.</div>' +
         /* the dropdown under the list is gone (he marked it): the same job is
            done by one button that opens the surah list to pick from */
         '<div style="font-size:13.5px;font-weight:800;margin:14px 0 6px">تشغيل سورة</div>' +
@@ -7485,6 +7486,12 @@
     if (!at) return;
     openAyahSheet((at.s + 1) + ':' + (at.a + 1));
   };
+  /* أيقونة السماعة في شريط الصفحة: تفتح شيت الصوتيات على أول آية في الصفحة */
+  App.mushafAudioSheet = function () {
+    var at = firstAyahOnPage();
+    if (!at) { A.toast('الصفحة لسه بتتحمّل'); return; }
+    openAyahSheet((at.s + 1) + ':' + (at.a + 1));
+  };
   App.mTapRecSheet = function () {
     var rec = S().settings.reciter || 0;
     A.openSheet('<h3>\u0627\u0644\u0642\u0627\u0631\u0626</h3>' + RECITERS.map(function (r, i) {
@@ -8951,7 +8958,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.62';
+  var VERSION = '1.12.63';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -18827,17 +18834,6 @@
   function decorate() {
     var host = document.getElementById('bk-card');
     if (!host) return;
-    var imp = host.querySelector('[data-act="backupImportFile"]');
-    if (imp && !host.querySelector('#bkMergeBtn')) {
-      var b = document.createElement('button');
-      b.id = 'bkMergeBtn';
-      b.className = 'btn-line';
-      b.style.cssText = 'width:100%;margin-top:8px';
-      b.setAttribute('data-act', 'backupMergeFile');
-      b.setAttribute('data-arg', '[]');
-      b.textContent = T('دمج من ملف (من غير مسح)');
-      imp.parentNode.insertBefore(b, imp.nextSibling);
-    }
     if (!host.querySelector('#bkLocalNote')) {
       var note = document.createElement('div');
       note.id = 'bkLocalNote';
@@ -20376,32 +20372,10 @@
     return false;
   };
 
-  /* شريط تقدّم عام للصوتيات فوق أي شاشة */
-  function paintBar() {
-    if (!window.QURAN || !window.QURAN.s) return;
-    var p = App.playerNow && App.playerNow();
-    var on = p && p.s != null && p.s >= 0;
-    var el = document.getElementById('atrAudioBar');
-    if (!on) { if (el) el.remove(); return; }
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'atrAudioBar';
-      el.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:rgba(20,40,38,.94);color:#fff;' +
-        'display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:12px;direction:rtl';
-      document.body.appendChild(el);
-    }
-    var total = (window.QURAN.s[p.s] || [0, 0, 1])[2] || 1;
-    var pct = Math.max(2, Math.min(100, Math.round(100 * ((p.a + 1) / total))));
-    el.innerHTML = '<span style="white-space:nowrap">' + A.esc(surahName(p.s)) + (p.a >= 0 ? ' · ' + ar(p.a + 1) : '') + '</span>' +
-      '<div style="flex:1;height:4px;background:rgba(255,255,255,.25);border-radius:3px;overflow:hidden">' +
-        '<i style="display:block;height:100%;width:' + pct + '%;background:#7fd1b9"></i></div>' +
-      '<button data-act="mushafToggle" style="background:none;border:0;color:#fff;font-size:15px;padding:0 4px">⏯</button>' +
-      '<button data-act="mushafStop" style="background:none;border:0;color:#fff;font-size:15px;padding:0 4px">✕</button>';
-  }
   /* الشاشات بتنادي A.render (App._.render) مش App.render، فبنلف الاتنين،
      وكمان مؤقّت خفيف بيحدّث الشريط وكارت المساحة لما الشاشة تتغيّر */
   function afterRender() {
-    try { applyEls(); window.mediaSync(); paintBar(); paintDlPlus(); } catch (e) {}
+    try { applyEls(); window.mediaSync(); paintDlPlus(); } catch (e) {}
   }
   var seen = [];
   [['render', App], ['render', App._]].forEach(function (pair) {
@@ -20416,7 +20390,7 @@
       return r;
     };
   });
-  setInterval(function () { try { applyEls(); paintBar(); paintDlPlus(); } catch (e) {} }, 800);
+  setInterval(function () { try { applyEls(); paintDlPlus(); } catch (e) {} }, 800);
   try { window.mediaSync(); } catch (e) {}
 
   /* ---------------- ٤) الترجمة الإنجليزية ---------------- */

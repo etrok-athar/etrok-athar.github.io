@@ -1935,3 +1935,13 @@ html:has(body.in-mushaf-page){background-color:var(--mushaf)}
 /* فولسكرين: الصفحة بترسم الشاشة كلها، فمحتوى المصحف لازم ينزل تحت الكاميرا
    بالـinset العلوي بتاع النظام (--sb-h في التطبيق، env على الويب). */
 #s-mushaf .mpage{padding-top:max(var(--sb-h,0px), env(safe-area-inset-top,0px))}
+
+/* ---------- المشغّل العائم: أنحف وأصغر (طلب خالد) ---------- */
+.mushaf-bar{bottom:calc(4px + env(safe-area-inset-bottom))}
+.mushaf-bar .pbar{height:34px;gap:5px;padding:1px 5px;border-radius:12px}
+.mushaf-bar .pb-btn{width:28px;height:28px;min-width:28px;min-height:28px;border-radius:9px}
+.mushaf-bar .pb-btn svg{width:14px;height:14px}
+.mushaf-bar .pb-play{width:28px;height:28px;min-width:28px;min-height:28px}
+.mushaf-bar .pb-play svg{width:13px;height:13px}
+/* المشغّل ما يغطّيش آخر سطر: مسافة تحت محتوى الصفحة */
+body.player-open #s-mushaf .mpage,body.player-open #s-mushaf .mbody{padding-bottom:46px}

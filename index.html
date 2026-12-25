@@ -119,15 +119,44 @@ if ('serviceWorker' in navigator) {
     }).catch(function (e) { console.warn('SW', e); });
   });
 }
-/* حالة الاتصال: بنقولها بوضوح بدل ما الشاشة تبان بايظة */
-function __atrNet() {
-  if (navigator.onLine === false) {
-    __atrPill('atr-net', 'مفيش اتصال — الموقع شغال من النسخة المحفوظة', null);
-  } else { __atrHide('atr-net'); }
+/* حالة الاتصال: بنقولها بوضوح بدل ما الشاشة تبان بايظة — بس مرة واحدة.
+   الشريط ده كان بيقعد ثابت على الشاشة طول ما النت مقطوع، فبقى: يظهر أول ما
+   الانقطاع يتكتشف، يختفي لوحده بعد ٣ ثواني بفيد بسيط، ويرجع يظهر تاني لما
+   النت يرجع ويقطع من جديد. ولو الصفحة اتعملها تحميل وهو أوفلاين مش بيظهر تاني
+   (العَلم في sessionStorage) عشان ما يبقاش رسالة على كل صفحة. */
+var __atrNetShown = false, __atrNetTimer = null, __atrNetHideTimer = null;
+function __atrNetSeen() {
+  try { return sessionStorage.getItem('atr.netShown') === '1'; } catch (e) { return false; }
 }
-window.addEventListener('online', __atrNet);
-window.addEventListener('offline', __atrNet);
-setTimeout(__atrNet, 1500);
+function __atrNetMark(on) {
+  try { if (on) sessionStorage.setItem('atr.netShown', '1'); else sessionStorage.removeItem('atr.netShown'); } catch (e) {}
+}
+function __atrNetFadeOut() {
+  var el = document.getElementById('atr-net');
+  if (!el || el.style.display === 'none') return;
+  el.classList.add('atr-pill-out');
+  clearTimeout(__atrNetHideTimer);
+  __atrNetHideTimer = setTimeout(function () {
+    __atrHide('atr-net');
+    el.classList.remove('atr-pill-out');
+  }, 320);
+}
+function __atrNet() {
+  if (navigator.onLine !== false) {
+    __atrNetShown = false; __atrNetMark(false);
+    clearTimeout(__atrNetTimer);
+    __atrNetFadeOut();
+    return;
+  }
+  if (__atrNetShown || __atrNetSeen()) return;
+  __atrNetShown = true; __atrNetMark(true);
+  __atrPill('atr-net', 'مفيش اتصال — الموقع شغال من النسخة المحفوظة', null);
+  clearTimeout(__atrNetTimer);
+  __atrNetTimer = setTimeout(__atrNetFadeOut, 3000);
+}
+window.addEventListener('online', function () { __atrNet(); });
+window.addEventListener('offline', function () { __atrNet(); });
+setTimeout(__atrNet, 1200);
 </script>
 </body>
 </html>

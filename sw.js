@@ -1,10 +1,11 @@
-const CACHE = 'atr-athar-v128';
+const CACHE = 'atr-athar-v129';
 /* كاش تنزيلات التلاوة على الويب (p36-downloads.js) — بيتحفظ بين التحديثات */
 const OFFLINE_AUDIO = 'atr-offline-audio';
 const SHELL = [
   "./",
   "./bundle-data.js",
   "./bundle-app.js",
+  "./data/ayah-times.js",
   "./fonts.sha256",
   "./fonts/QuranText-Regular.ttf",
   "./fonts/Tajawal-Bold.ttf",
@@ -158,6 +159,22 @@ self.addEventListener('fetch', function (event) {
         return fetch(req);
       })());
     }
+    return;
+  }
+
+  /* جداول أوقات الآيات بتتغيّر لوحدها من غير ما التطبيق يتغيّر: بتتقدّم من
+     الشبكة الأول (no-store) وبتقع على الكاش لو مفيش نت. كده تبديل الجداول
+     = رفع ملف data/ayah-times.js بس، من غير إعادة بناء bundle ولا كاش جديد. */
+  if (/\/data\/ayah-times\.js$/.test(url.pathname)) {
+    event.respondWith((async function () {
+      const cache = await caches.open(CACHE);
+      try {
+        const res = await fetch(req, { cache: 'no-store' });
+        if (res && res.ok) { cache.put(req, res.clone()).catch(function () {}); return res; }
+      } catch (e) {}
+      const hit = await cache.match(req, { ignoreSearch: true });
+      return hit || Response.error();
+    })());
     return;
   }
 

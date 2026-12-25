@@ -8668,7 +8668,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.7';
+  var VERSION = '1.12.8';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -18074,4 +18074,191 @@
     } catch (e) {}
   }
   setInterval(tick, 30000);
+})();
+
+;
+/* ==== p57-offline.js ==== */
+/* Khaled Yousry — تنزيل المصحف أوفلاين.
+   خطوط صفحات المصحف ٦٠٤ ملف (٩٣ ميجا) بتيجي من CDN وقت فتح الصفحة، فالصفحة
+   اللي ما فتحتهاش قبل كده ما تفتحش من غير نت. هنا بننزّلهم كلهم بكاش مخصص
+   (atr-qcf-fonts-v1) بيتحفظ بين تحديثات التطبيق، بتحميل متوازي وشريط تقدم،
+   وبيكمّل من حيث وقف بعد أي إغلاق. */
+(function () {
+  'use strict';
+  var A = App._;
+  var CACHE = 'atr-qcf-fonts-v1';
+  var CDN = 'https://static.qurancdn.com/fonts/quran/hafs/v2/woff2/p%d.woff2';
+  var TOTAL = 604;
+  var K_DONE = 'atr.qcf.done';
+  var K_BYTES = 'atr.qcf.bytes';
+  var K_WIFI = 'atr.qcf.wifi';
+  var CONC = 7;
+
+  var st = { running: false, cancel: false, done: null, bytes: 0 };
+
+  function loadDone() {
+    if (st.done) return st.done;
+    st.done = {};
+    try {
+      var arr = JSON.parse(localStorage.getItem(K_DONE) || '[]');
+      for (var i = 0; i < arr.length; i++) st.done[arr[i]] = 1;
+      st.bytes = +(localStorage.getItem(K_BYTES) || 0) || 0;
+    } catch (e) {}
+    return st.done;
+  }
+  function save() {
+    try {
+      var keys = [];
+      for (var k in st.done) keys.push(+k);
+      localStorage.setItem(K_DONE, JSON.stringify(keys));
+      localStorage.setItem(K_BYTES, String(Math.round(st.bytes)));
+    } catch (e) {}
+  }
+  function count() { var d = loadDone(), n = 0; for (var k in d) n++; return n; }
+  function mb(bytes) { return (bytes / 1048576).toFixed(1); }
+  function wifiOnly() { return localStorage.getItem(K_WIFI) !== '0'; }
+  function onWifi() {
+    var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (!c) return true;                       /* مش عارفين: منمنعش */
+    if (c.saveData) return false;
+    if (!c.type && !c.effectiveType) return true;
+    if (c.type) return c.type === 'wifi' || c.type === 'ethernet';
+    return c.effectiveType === '4g';           /* تقريب: أسرع شبكة معروفة */
+  }
+
+  function paint() {
+    var n = count();
+    var pct = Math.round(n * 100 / TOTAL);
+    var cnt = document.getElementById('qcfCount');
+    var fill = document.getElementById('qcfFill');
+    var hint = document.getElementById('qcfHint');
+    var btn = document.getElementById('qcfStartBtn');
+    if (cnt) cnt.textContent = 'نزّل ' + A.arNum(n) + ' من ' + A.arNum(TOTAL) + ' — ' + A.arNum(mb(st.bytes)) + ' ميجا';
+    if (fill) fill.style.width = pct + '%';
+    if (hint) {
+      hint.textContent = st.running
+        ? ('بيتنزّل… ' + A.arNum(pct) + '% — سيب الشاشة مفتوحة أو ارجع كمّل بعدين، العدد محفوظ')
+        : (n >= TOTAL ? 'المصحف كله محفوظ — بيفتح من غير نت' : 'مش محفوظ: ' + A.arNum(TOTAL - n) + ' صفحة محتاجة نت أول مرة');
+    }
+    if (btn) btn.textContent = st.running ? 'بيتنزّل…' : (n >= TOTAL ? 'تنزيل تاني (تأكيد)' : 'تنزيل المصحف (' + A.arNum(93) + ' ميجا)');
+  }
+
+  function urlFor(p) { return CDN.replace('%d', p); }
+
+  function start() {
+    if (st.running) return;
+    loadDone();
+    if (wifiOnly() && !onWifi()) {
+      A.toast('التحميل على الواي فاي بس — شيل العلامة لو عايز تنزّل على بيانات الموبايل');
+      return;
+    }
+    if (count() >= TOTAL) {
+      /* إعادة التنزيل بتتأكد إن مفيش ملف ناقص، من غير ما تمسح الموجود */
+      st.done = {}; save(); st.bytes = 0;
+    }
+    var queue = [];
+    for (var p = 1; p <= TOTAL; p++) if (!st.done[p]) queue.push(p);
+    if (!queue.length) { paint(); return; }
+    st.running = true; st.cancel = false;
+    paint();
+    A.toast('بدأ تنزيل خطوط المصحف');
+    caches.open(CACHE).then(function (cache) {
+      var idx = 0;
+      function next() {
+        if (st.cancel || idx >= queue.length) return Promise.resolve();
+        var page = queue[idx++];
+        var u = urlFor(page);
+        return fetch(u, { mode: 'cors' }).then(function (r) {
+          if (!r || !r.ok) return;
+          var size = +(r.headers.get('content-length') || 0) || 158000;
+          return cache.put(u, r.clone()).then(function () {
+            st.done[page] = 1;
+            st.bytes += size;
+            if (count() % 7 === 0) { save(); paint(); }
+          });
+        }).catch(function () {}).then(next);
+      }
+      var ws = [];
+      for (var k = 0; k < CONC; k++) ws.push(next());
+      return Promise.all(ws);
+    }).then(function () {
+      st.running = false;
+      save();
+      paint();
+      if (st.cancel) A.toast('اتوقف التنزيل — العدد محفوظ وهيكمّل من هنا');
+      else {
+        A.toast(count() >= TOTAL ? 'المصحف نزّل كله — بيفتح أوفلاين' : 'خلص اللي قدرنا عليه — الباقي هيكمّل تاني');
+        /* آخر حاجة: كليب الجمعة كمان في الكاش عشان يشتغل أوفلاين */
+        fetch('jumua.mp4').then(function (r) {
+          if (!r || !r.ok) return;
+          return caches.open('atr-athar-v142').then(function (c) { return c.put(location.origin + '/jumua.mp4', r.clone()); });
+        }).catch(function () {});
+      }
+    }).catch(function () { st.running = false; paint(); });
+  }
+
+  function stop() {
+    if (!st.running) { A.toast('مفيش تنزيل شغال'); return; }
+    st.cancel = true;
+    A.toast('بنوقف بعد الملفات اللي في إيدها…');
+  }
+
+  function clear() {
+    if (st.running) { A.toast('استنى التنزيل يوقف الأول'); return; }
+    caches.delete(CACHE).then(function () {
+      st.done = {}; st.bytes = 0;
+      try { localStorage.removeItem(K_DONE); localStorage.removeItem(K_BYTES); } catch (e) {}
+      paint();
+      A.toast('خطوط المصحف اتشالت من الجهاز');
+    });
+  }
+
+  App.qcfStart = start;
+  App.qcfCancel = stop;
+  App.qcfClear = clear;
+
+  function panelHTML() {
+    var n = count();
+    var pct = Math.round(n * 100 / TOTAL);
+    return '<div class="grp">المصحف أوفلاين</div>' +
+      '<div style="padding:4px 0 0"><div style="font-size:14px;font-weight:700">خطوط الصفحات (' + A.arNum(TOTAL) + ' صفحة)</div>' +
+        '<b id="qcfCount" style="display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:2px">نزّل ' + A.arNum(n) + ' من ' + A.arNum(TOTAL) + ' — ' + A.arNum(mb(st.bytes)) + ' ميجا</b></div>' +
+      '<div style="height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 8px">' +
+        '<i id="qcfFill" style="display:block;height:100%;width:' + pct + '%;background:var(--teal);border-radius:99px;transition:width .25s"></i></div>' +
+      '<div class="muted" id="qcfHint" style="font-size:11.5px;line-height:1.8;margin-bottom:8px">' +
+        (n >= TOTAL ? 'المصحف كله محفوظ — بيفتح من غير نت' : 'مش محفوظ: ' + A.arNum(TOTAL - n) + ' صفحة محتاجة نت أول مرة') + '</div>' +
+      '<label class="srow" style="cursor:pointer"><span>نزّل على الواي فاي بس</span>' +
+        '<input type="checkbox" id="qcfWifi"' + (wifiOnly() ? ' checked' : '') + ' onchange="try{localStorage.setItem(\'atr.qcf.wifi\',this.checked?\'1\':\'0\')}catch(e){}"></label>' +
+      '<button class="go" id="qcfStartBtn" data-act="qcfStart" data-arg="[]" style="margin-top:6px">تنزيل المصحف (' + A.arNum(93) + ' ميجا)</button>' +
+      '<div class="row2" style="margin-top:8px">' +
+        '<button class="opt" data-act="qcfCancel" data-arg="[]">إيقاف</button>' +
+        '<button class="opt" data-act="qcfClear" data-arg="[]">مسح الخطوط</button>' +
+      '</div>';
+  }
+  App.qcfPanelHTML = panelHTML;
+
+  /* بنحط الجزء ده جوه شيت إعدادات المصحف نفسها */
+  var orig = App.mushafSettings;
+  App.mushafSettings = function () {
+    if (orig) orig.apply(null, arguments);
+    try {
+      var sheet = document.getElementById('sheet');
+      if (!sheet) return;
+      var old = document.getElementById('qcfBox');
+      if (old) old.remove();
+      var box = document.createElement('div');
+      box.id = 'qcfBox';
+      box.innerHTML = panelHTML();
+      var close = sheet.querySelector('button.go.ghost');
+      if (close) sheet.insertBefore(box, close); else sheet.appendChild(box);
+      loadDone();
+      paint();
+      /* شريط التقدم بيتحدّث طول ما الشيت مفتوح */
+      if (App.__qcfTimer) clearInterval(App.__qcfTimer);
+      App.__qcfTimer = setInterval(function () {
+        if (!document.getElementById('qcfBox')) { clearInterval(App.__qcfTimer); App.__qcfTimer = null; return; }
+        paint();
+      }, 700);
+    } catch (e) {}
+  };
 })();

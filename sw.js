@@ -1,4 +1,4 @@
-const CACHE = 'atr-athar-v141';
+const CACHE = 'atr-athar-v142';
 /* كاش تنزيلات التلاوة على الويب (p36-downloads.js) — بيتحفظ بين التحديثات */
 const OFFLINE_AUDIO = 'atr-offline-audio';
 const SHELL = [
@@ -50,6 +50,12 @@ const FONT_CDN = 'https://static.qurancdn.com/fonts/quran/hafs/v2/woff2/p%d.woff
 
 async function fontFor(p) {
   const key = FONT_CDN.replace('%d', p);
+  /* الكاش الكامل اللي المستخدم نزّله بزرار «تنزيل المصحف» بياخد الأولوية */
+  try {
+    const full = await caches.open('atr-qcf-fonts-v1');
+    const fullHit = await full.match(key);
+    if (fullHit) return fullHit;
+  } catch (e) {}
   const cache = await caches.open(CACHE);
   const hit = await cache.match(key);
   if (hit) return hit;

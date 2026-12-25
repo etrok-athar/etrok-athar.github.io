@@ -60,39 +60,7 @@
      وبعده ملفات الشاشات بالترتيب اللي بتعتمد فيه على بعضها. مفيش async هنا
      لأن الترتيب هو اللي بيحمي الاعتماد بين الملفات. الملفات الثقيلة
      (quran / pages2 / mukhtasar / asbab) مش هنا خالص: بتتحمّل عند فتح المصحف. -->
-<script src="data/prayer.js"></script>
-<script src="data/adhkar.js"></script>
-<script src="data/audio_sizes.js"></script>
-<script src="data/ayah-times.js"></script>
-<script src="data/duas.js"></script>
-<script src="data/hadith.js"></script>
-<script src="data/seerah.js"></script>
-<script src="data/asma.js"></script>
-<script src="data/capitals.js"></script>
-<script src="data/tz.js"></script>
-  <script src="data/i18n-content.js"></script>
-  <script src="data/i18n-content-tr.js"></script>
-  <script src="data/i18n-content-it.js"></script>
-  <script src="data/i18n-content-es.js"></script>
-  <script src="data/i18n-hadith.js"></script>
-  <script src="data/i18n-hadith-tr.js"></script>
-  <script src="data/i18n-hadith-it.js"></script>
-  <script src="data/i18n-hadith-es.js"></script>
-  <script src="data/i18n-hadith-meta.js"></script>
-  <script src="data/i18n-ui.js"></script>
-  <script src="data/i18n-extra.js"></script>
-  <script src="data/i18n-new.js"></script>
-  <script src="data/seerah-en.js"></script>
-  <script src="data/seerah-p1.js"></script>
-  <script src="data/seerah-p2.js"></script>
-  <script src="data/seerah-p3.js"></script>
-  <script src="data/seerah-p4.js"></script>
-  <script src="data/seerah-p5.js"></script>
-  <script src="data/seerah-p6.js"></script>
-  <script src="data/seerah-p7.js"></script>
-  <script src="data/seerah-p8.js"></script>
-  <script src="data/i18n.js"></script>
-<script src="data/hijri-uaq.js"></script>
+<script src="bundle-data.js"></script>
 <!--
   ترتيب تحميل السكربتات جزء من السلوك، مش تفصيلة:
   كل ملف بياخد الشاشة أو الدالة اللي قبله ويوسّعها (App.screens.X / App.taskRow /
@@ -101,55 +69,7 @@
   القاعدة: app.js الأول (فيه App._ وكل الأساسيات)، بعده الملفات p11…p49 بالترتيب
   الرقمي، وأي ملف جديد يتحط في الآخر برقم أكبر.
 -->
-<script src="app.js"></script>
-<script src="p5-mushaf.js"></script>
-<script src="p6-tools.js"></script>
-<script src="p7-notes.js"></script>
-<script src="p8-wallet.js"></script>
-<script src="p9-settings.js"></script>
-<script src="p11-onboard.js"></script>
-<script src="p13-life.js"></script>
-<script src="p14-notes-pro.js"></script>
-<script src="p15-journal.js"></script>
-<script src="p16-tasbih.js"></script>
-<script src="p17-daily.js"></script>
-<script src="p18-fast.js"></script>
-<script src="p19-salah.js"></script>
-<script src="p20-duas.js"></script>
-<script src="p21-hadith.js"></script>
-<script src="p22-seerah.js"></script>
-<script src="p23-adhan.js"></script>
-<script src="p24-backup.js"></script>
-<script src="p25-qibla.js"></script>
-<script src="p26-recitation.js"></script>
-<script src="p27-search.js"></script>
-<script src="p28-stats.js"></script>
-<script src="p29-share.js"></script>
-<script src="p30-asma.js"></script>
-<script src="p31-pwa.js"></script>
-<script src="p32-scene.js"></script>
-<script src="p33-ui.js"></script>
-<script src="p34-quran.js"></script>
-<script src="p35-voice.js"></script>
-<script src="p36-downloads.js"></script>
-<script src="p37-tafsir.js"></script>
-<script src="p39-mushaf-pro.js"></script>
-<script src="p40-adhkar-pro.js"></script>
-<script src="p41-tasbih-filter.js"></script>
-<script src="p42-prayer-calendar.js"></script>
-<script src="p43-habits-pro.js"></script>
-<script src="p44-duas-pro.js"></script>
-<script src="p45-fast-pro.js"></script>
-<script src="p46-expenses-pro.js"></script>
-<script src="p47-life-pro.js"></script>
-<script src="p48-reminders.js"></script>
-<script src="p49-goal-sections.js"></script>
-<script src="p50-tasks-pro.js"></script>
-<script src="p51-tasks-stats.js"></script>
-<script src="p52-ar-fields.js"></script>
-<script src="p53-tasks-week.js"></script>
-<script src="p54-backup-merge.js"></script>
-<script src="p55-nav-stack.js"></script>
+<script src="bundle-app.js"></script>
 <script>
 /* مش بنعمل reload تحت إيد المستخدم: لو بيكتب أو شيت مفتوح، بنعرض زرار تحديث */
 function __atrBusy() {

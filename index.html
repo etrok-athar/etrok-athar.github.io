@@ -14,8 +14,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="رفيق">
 <title>رفيق</title>
-<link rel="stylesheet" href="qcf.css?v=168">
-<link rel="stylesheet" href="style.css?v=168">
+<link rel="stylesheet" href="qcf.css?v=169">
+<link rel="stylesheet" href="style.css?v=169">
 </head>
 <body>
 <div id="splash">
@@ -245,13 +245,11 @@
     var meta = document.querySelector('meta[name=theme-color]');
     if (!meta) return;
     if (navy) { meta.setAttribute('content', '#0F1E33'); return; }
-    var root = document.documentElement, bg;
-    if (root.getAttribute('data-palette')) {
-      bg = getComputedStyle(root).getPropertyValue('--bg1').trim();
-    } else {
-      bg = root.getAttribute('data-theme') === 'dark' ? '#0E1613' : '#FDF9F1';
-    }
-    meta.setAttribute('content', bg || '#FDF9F1');
+    /* نفس لون الشريط السفلي (بطاقة المظهر) عشان شريط النظام تحت ما يختلفش */
+    var root = document.documentElement;
+    var bg = getComputedStyle(root).getPropertyValue('--card').trim();
+    if (!bg) bg = root.getAttribute('data-theme') === 'dark' ? '#16211D' : '#FFFFFF';
+    meta.setAttribute('content', bg);
   }
   setBar(true);
   window.addEventListener('load', function () { if (!opened) setBar(true); });
@@ -335,7 +333,7 @@
      وبعده ملفات الشاشات بالترتيب اللي بتعتمد فيه على بعضها. مفيش async هنا
      لأن الترتيب هو اللي بيحمي الاعتماد بين الملفات. الملفات الثقيلة
      (quran / pages2 / mukhtasar / asbab) مش هنا خالص: بتتحمّل عند فتح المصحف. -->
-<script src="bundle-data.js?v=168"></script>
+<script src="bundle-data.js?v=169"></script>
 <!--
   ترتيب تحميل السكربتات جزء من السلوك، مش تفصيلة:
   كل ملف بياخد الشاشة أو الدالة اللي قبله ويوسّعها (App.screens.X / App.taskRow /
@@ -344,8 +342,8 @@
   القاعدة: app.js الأول (فيه App._ وكل الأساسيات)، بعده الملفات p11…p49 بالترتيب
   الرقمي، وأي ملف جديد يتحط في الآخر برقم أكبر.
 -->
-<script src="data/ayah-times.js?v=168"></script>
-<script src="bundle-app.js?v=168"></script>
+<script src="data/ayah-times.js?v=169"></script>
+<script src="bundle-app.js?v=169"></script>
 <script>
 /* مش بنعمل reload تحت إيد المستخدم: لو بيكتب أو شيت مفتوح، بنعرض زرار تحديث */
 function __atrBusy() {

@@ -2152,14 +2152,12 @@
     /* كل مظهر ليه بلوك فاتح وبلوك داكن، فحتى classic بيتكتب كأتربيوت */
     root.setAttribute('data-palette', palette);
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    /* لون شريط النظام في الأندرويد (والتطبيق المثبت) بيتحدد من theme-color:
+       لازم يبقى نفس لون الشريط السفلي/الصفحة، وإلا بيطلع شريط كحلي من
+       المانيفست تحت الشريط (شكوى خالد ٢٥ ديسمبر). */
     var meta = document.querySelector('meta[name=theme-color]');
-    var bg = dark ? '#0E1613' : '#FDF9F1';
-    var nav = dark ? '#111B17' : '#FFFFFF';
-    if (palette !== 'classic') {
-      var props = getComputedStyle(root);
-      bg = props.getPropertyValue('--bg1').trim() || bg;
-      nav = props.getPropertyValue('--sheet').trim() || nav;
-    }
+    var props2 = getComputedStyle(root);
+    var bg = props2.getPropertyValue('--card').trim() || (dark ? '#16211D' : '#FFFFFF');
     if (meta) meta.setAttribute('content', bg);
     try {
       if (window.Android && palette !== 'classic' && window.Android.setPaletteTheme) window.Android.setPaletteTheme(dark, bg, nav);
@@ -5888,7 +5886,7 @@
   function fontSources(p) {
     /* the copy the reader downloaded sits first: it is offline and instant.
        Then a bundled copy for full builds, then the CDN. */
-    var out = [], b = fontBridge(), v = '?v=168';
+    var out = [], b = fontBridge(), v = '?v=169';
     if (b) { try { if (b.fontLocal(p)) out.push('https://app.local/fonts/p' + p + '.woff2' + v); } catch (e) {} }
     out.push('fonts/qcf/p' + p + '.woff2' + v, CDN_FONT.replace('%d', p) + v);
     return out;
@@ -8709,7 +8707,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.34';
+  var VERSION = '1.12.35';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {

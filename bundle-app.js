@@ -8668,7 +8668,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.9';
+  var VERSION = '1.12.10';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -18133,7 +18133,7 @@
     var fill = document.getElementById('qcfFill');
     var hint = document.getElementById('qcfHint');
     var btn = document.getElementById('qcfStartBtn');
-    if (cnt) cnt.textContent = 'نزّل ' + A.arNum(n) + ' من ' + A.arNum(TOTAL) + ' — ' + A.arNum(mb(st.bytes)) + ' ميجا';
+    if (cnt) cnt.textContent = 'نزّل ' + A.arNum(n) + ' من ' + A.arNum(TOTAL) + ' — ' + A.arNum(mb(st.bytes)) + ' ميجا · ' + A.arNum(pct) + '٪';
     if (fill) fill.style.width = pct + '%';
     if (hint) {
       hint.textContent = st.running
@@ -18225,7 +18225,7 @@
         /* آخر حاجة: كليب الجمعة كمان في الكاش عشان يشتغل أوفلاين */
         fetch('jumua.mp4').then(function (r) {
           if (!r || !r.ok) return;
-          return caches.open('atr-athar-v143').then(function (c) { return c.put(location.origin + '/jumua.mp4', r.clone()); });
+          return caches.open('atr-athar-v144').then(function (c) { return c.put(location.origin + '/jumua.mp4', r.clone()); });
         }).catch(function () {});
       }
     }).catch(function () { st.running = false; paint(); });
@@ -18256,9 +18256,9 @@
     var pct = Math.round(n * 100 / TOTAL);
     return '<div class="grp">المصحف أوفلاين</div>' +
       '<div style="padding:4px 0 0"><div style="font-size:14px;font-weight:700">خطوط الصفحات (' + A.arNum(TOTAL) + ' صفحة)</div>' +
-        '<b id="qcfCount" style="display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:2px">نزّل ' + A.arNum(n) + ' من ' + A.arNum(TOTAL) + ' — ' + A.arNum(mb(st.bytes)) + ' ميجا</b></div>' +
-      '<div style="height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 8px">' +
-        '<i id="qcfFill" style="display:block;height:100%;width:' + pct + '%;background:var(--teal);border-radius:99px;transition:width .25s"></i></div>' +
+        '<b id="qcfCount" style="display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:2px">نزّل ' + A.arNum(n) + ' من ' + A.arNum(TOTAL) + ' — ' + A.arNum(mb(st.bytes)) + ' ميجا · ' + A.arNum(pct) + '٪</b></div>' +
+      '<div dir="ltr" style="height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 8px">' +
+        '<i id="qcfFill" style="display:block;height:100%;width:' + pct + '%;background:var(--teal);border-radius:99px;transition:width .12s linear"></i></div>' +
       '<div class="muted" id="qcfStore" style="font-size:11px;line-height:1.7;margin:0 0 4px">' + storageLine() + '</div>' +
       '<div class="muted" id="qcfHint" style="font-size:11.5px;line-height:1.8;margin-bottom:8px">' +
         (n >= TOTAL ? 'المصحف كله محفوظ — بيفتح من غير نت' : 'مش محفوظ: ' + A.arNum(TOTAL - n) + ' صفحة محتاجة نت أول مرة') + '</div>' +

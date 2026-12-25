@@ -3246,7 +3246,16 @@
     'Minshawy_Mujawwad_192kbps': 'img/rec/minshawi.jpg',
     'MaherAlMuaiqly128kbps': 'img/rec/maher.jpg',
     'Yasser_Ad-Dussary_128kbps': 'img/rec/dussary.jpg',
-    'Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net': 'img/rec/ajamy.jpg'
+    'Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net': 'img/rec/ajamy.jpg',
+    'Mohammad_al_Tablaway_128kbps': 'img/rec/tablawi.jpg',
+    'Muhammad_Ayyoub_128kbps': 'img/rec/ayyoub.jpg',
+    'Husary_Muallim_128kbps': 'img/rec/husary.jpg',
+    'Fares_Abbad_64kbps': 'img/rec/fares.jpg',
+    'fares-abbad': 'img/rec/fares.jpg',
+    'khalid-jalil': 'img/rec/khalid-jalil.jpg',
+    'islam-sobhi': 'img/rec/islam-sobhi.jpg',
+    'mustafa-ismail-ayah': 'img/rec/mustafa-ismail.jpg',
+    'mustafa-ismail': 'img/rec/mustafa-ismail.jpg'
   };
   for (var _ri = 0; _ri < RECITERS.length; _ri++) {
     if (REC_IMG[RECITERS[_ri].dir]) RECITERS[_ri].img = REC_IMG[RECITERS[_ri].dir];
@@ -8772,7 +8781,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.51';
+  var VERSION = '1.12.52';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {

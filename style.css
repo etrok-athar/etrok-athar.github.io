@@ -808,9 +808,9 @@ html:not([data-theme="dark"]) #s-mushaf .mpage{
 .mpage .mbody .mline.head{position:relative}
 .surframe{position:absolute;left:-6.7px;right:-6.7px;top:50%;margin-top:-4.5px;height:var(--fh,38px);transform:translateY(-50%);
   box-sizing:border-box;border-style:solid;border-width:0 calc(var(--fh,38px) * 192 / 109);
-  border-image:url(frame/light.png?v=173) 0 192 0 192 fill stretch;
+  border-image:url(frame/light.png?v=174) 0 192 0 192 fill stretch;
   display:flex;align-items:center;justify-content:center;pointer-events:none}
-[data-theme="dark"] .surframe{border-image-source:url(frame/dark.png?v=173)}
+[data-theme="dark"] .surframe{border-image-source:url(frame/dark.png?v=174)}
 .surframe .stitle{font-family:MadaniTitle,Tajawal,sans-serif;line-height:1;white-space:nowrap;
   direction:ltr;unicode-bidi:isolate;transform-origin:center;color:#1C1611}
 [data-theme="dark"] .surframe .stitle{color:#F4E4C6}
@@ -1931,3 +1931,7 @@ body.in-mushaf-page #app{padding-bottom:env(safe-area-inset-bottom,0px) !importa
 /* الشريط تحت الصفحة (منطقة شريط النظام) ياخد لون الشريط السفلي/الصفحة */
 body.in-mushaf-page{background-color:var(--mushaf)}
 html:has(body.in-mushaf-page){background-color:var(--mushaf)}
+
+/* فولسكرين: الصفحة بترسم الشاشة كلها، فمحتوى المصحف لازم ينزل تحت الكاميرا
+   بالـinset العلوي بتاع النظام (--sb-h في التطبيق، env على الويب). */
+#s-mushaf .mpage{padding-top:max(var(--sb-h,0px), env(safe-area-inset-top,0px))}

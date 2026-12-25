@@ -2139,7 +2139,9 @@
     if (t === 'light') return false;
     return systemDark();
   }
-  var paletteIds = ['classic', 'navy', 'plum', 'copper', 'rose', 'lavender', 'midnight', 'olive', 'slate', 'teal', 'kanaf'];
+  /* العشرة اللي في style.css بالظبط: أي id مش هنا بيرجع classic، وكان ده
+     سبب إن المظاهر الجديدة ما كانتش بتتطبق من الإعدادات أصلًا. */
+  var paletteIds = ['classic', 'sand', 'sage', 'sky', 'rose', 'night', 'charcoal', 'forest', 'plum', 'stone'];
   App.paletteId = function () {
     var id = state.settings.palette;
     return paletteIds.indexOf(id) < 0 ? 'classic' : id;
@@ -2147,8 +2149,8 @@
   function applyTheme() {
     var dark = effectiveDark(), palette = App.paletteId();
     var root = document.documentElement;
-    if (palette === 'classic') root.removeAttribute('data-palette');
-    else root.setAttribute('data-palette', palette);
+    /* كل مظهر ليه بلوك فاتح وبلوك داكن، فحتى classic بيتكتب كأتربيوت */
+    root.setAttribute('data-palette', palette);
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
     var meta = document.querySelector('meta[name=theme-color]');
     var bg = dark ? '#0E1613' : '#FDF9F1';
@@ -5886,7 +5888,7 @@
   function fontSources(p) {
     /* the copy the reader downloaded sits first: it is offline and instant.
        Then a bundled copy for full builds, then the CDN. */
-    var out = [], b = fontBridge(), v = '?v=165';
+    var out = [], b = fontBridge(), v = '?v=166';
     if (b) { try { if (b.fontLocal(p)) out.push('https://app.local/fonts/p' + p + '.woff2' + v); } catch (e) {} }
     out.push('fonts/qcf/p' + p + '.woff2' + v, CDN_FONT.replace('%d', p) + v);
     return out;
@@ -8707,7 +8709,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.31';
+  var VERSION = '1.12.32';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {

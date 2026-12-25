@@ -8633,7 +8633,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.11.1';
+  var VERSION = '1.12.0';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -12654,30 +12654,161 @@
 
 ;
 /* ==== p30-asma.js ==== */
-/* Khaled Yousry — أسماء الله الحسنى: ٩٩ اسمًا، والضغط على الاسم يفتح شرحه.
-   الشروح بتيجي من window.ASMA_MEANINGS (ملف تاسك التطبيق) لو موجود؛
-   ولو لسه ما وصلش، الاسم بيتعرض لوحده من غير شرح. */
+/* Khaled Yousry — أسماء الله الحسنى: ٩٩ اسمًا، والضغط على الاسم يفتح شرحه
+   من «شرح أسماء الله الحسنى في ضوء الكتاب والسنة» للقحطاني: نص المؤلف نفسه،
+   بالهوامش ورقم الصفحة، وزي التطبيق بالحرف.
+   الشرح مش على التحميل الأول: بيتحمّل لما الشاشة تتفتح (data/asma-meanings.js). */
 (function () {
   'use strict';
   var A = App._;
 
-  function meanings() { return window.ASMA_MEANINGS || {}; }
-  function meaningOf(name) {
-    var m = meanings()[name];
-    if (!m) return '';
-    var L = A.lang();
-    return m[L] || m.en || m.ar || '';
+  /* المطابقة بالنص العربي مش بالترتيب: شبكة الموقع بترتيب الترمذي،
+     وملف الكتاب بترتيب فصوله. بنشيل التشكيل ونوحّد الهمزات والألف
+     عشان المقارنة ما تفشلش بسبب رسم الحرف. */
+  function norm(s) {
+    return String(s || '')
+      .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي')
+      .replace(/\s+/g, '').trim();
+  }
+  /* اسمان في الشبكة مكتوبين في الكتاب برسم مختلف للهمزة/الياء */
+  var VAR = { 'الرؤوف': 'الرءوف', 'المتعالي': 'المتعال' };
+
+  var IDX = null;
+  function index() {
+    if (IDX) return IDX;
+    var M = window.ASMA_MEANINGS;
+    if (!M || !M.names || !M.names.length) return null;
+    IDX = {};
+    for (var i = 0; i < M.names.length; i++) IDX[norm(M.names[i].ar)] = M.names[i];
+    return IDX;
+  }
+  function entryFor(name) {
+    var ix = index();
+    if (!ix) return null;
+    var k = norm(name);
+    if (ix[k]) return ix[k];
+    var v = VAR[name];
+    return (v && ix[norm(v)]) || null;
+  }
+  function byNum(n) {
+    var M = window.ASMA_MEANINGS;
+    if (!M || !M.names) return null;
+    for (var i = 0; i < M.names.length; i++) if (M.names[i].n === n) return M.names[i];
+    return null;
+  }
+
+  /* تحميل عند الحاجة — ٦٩٨ كيلو مش على أول فتحة للتطبيق */
+  var loading = false, failed = false, waiters = [];
+  function flush() {
+    var w = waiters; waiters = [];
+    for (var i = 0; i < w.length; i++) { try { w[i](); } catch (e) {} }
+  }
+  function ensure(cb) {
+    if (window.ASMA_MEANINGS) { if (cb) cb(); return; }
+    if (cb) waiters.push(cb);
+    if (loading || failed) return;
+    loading = true;
+    var s = document.createElement('script');
+    s.src = 'data/asma-meanings.js';
+    s.async = true;
+    s.onload = function () { loading = false; flush(); };
+    s.onerror = function () { loading = false; failed = true; flush(); };
+    document.head.appendChild(s);
+  }
+  App.asmaRetry = function (i) {
+    failed = false; loading = false; IDX = null;
+    App.asmaOpen(i);
+  };
+
+  function parasHtml(list, rtl) {
+    var out = '';
+    for (var i = 0; i < list.length; i++) {
+      out += '<p style="margin:0 0 12px;font-size:14.5px;line-height:2.05;text-align:' +
+        (rtl ? 'justify' : 'left') + '">' + A.esc(list[i]) + '</p>';
+    }
+    return out;
+  }
+
+  function head(it, e) {
+    var h = '<h3 style="text-align:center;font-size:26px;margin:6px 0 2px">' + A.esc(it.a) + '</h3>';
+    if (e && e.ar_en) {
+      h += '<div class="muted" style="text-align:center;font-size:12.5px;margin-bottom:2px">' + A.esc(e.ar_en) + '</div>';
+    }
+    h += '<div class="muted" dir="' + (A.lang() === 'en' ? 'ltr' : 'rtl') +
+      '" style="text-align:center;font-size:12px;margin-bottom:12px">' +
+      A.arNum(it.n) + ' / ' + A.arNum(99) + '</div>';
+    return h;
+  }
+
+  function sheetHtml(it, e, L) {
+    var en = (L === 'en');
+    var h = head(it, e);
+    if (!e) {
+      h += '<div class="hint" style="text-align:center">' +
+        A.esc(en ? 'The Qahtani book has no separate chapter for this name.'
+                 : 'الاسم ده مش له فصل مستقل في شرح القحطاني.') + '</div>';
+    } else {
+      var paras = (en && e.paras_en && e.paras_en.length) ? e.paras_en : (e.paras || []);
+      h += '<div dir="' + (en ? 'ltr' : 'rtl') + '">' + parasHtml(paras, !en) + '</div>';
+      var notes = (en && e.notes_en && e.notes_en.length) ? e.notes_en : (e.notes || []);
+      if (notes.length) {
+        h += '<div style="border-top:1px solid var(--line);margin-top:4px;padding-top:10px">' +
+          '<div style="font-size:12px;font-weight:800;margin-bottom:6px">' +
+          A.esc(en ? 'Notes' : 'الهوامش') + '</div>';
+        for (var i = 0; i < notes.length; i++) {
+          h += '<div class="muted" dir="' + (en ? 'ltr' : 'rtl') +
+            '" style="font-size:12px;line-height:1.9;margin-bottom:6px;text-align:' +
+            (en ? 'left' : 'right') + '">' + A.esc(notes[i]) + '</div>';
+        }
+        h += '</div>';
+      }
+      h += '<div class="muted" style="font-size:12px;text-align:center;margin-top:10px">' +
+        A.esc(en ? ('al-Qahtani, p. ' + e.page) : (e.src || '')) + '</div>';
+      if (e.group && e.group.length > 1) {
+        var sibs = [];
+        for (var j = 0; j < e.group.length; j++) {
+          var n = e.group[j];
+          if (n === e.n) continue;
+          var x = byNum(n);
+          if (!x) continue;
+          sibs.push(en ? String(x.ar_en || x.ar).split(' (')[0] : x.ar);
+        }
+        if (sibs.length) {
+          h += '<div class="hint" style="text-align:center;margin-top:8px">' +
+            A.esc(en ? ('Explained in one chapter together with: ' + sibs.join(', '))
+                     : ('الاسم ده مشروح في فصل واحد مع: ' + sibs.join('، '))) + '</div>';
+        }
+      }
+    }
+    h += '<button class="go ghost" style="margin-top:14px" data-act="closeSheet" data-arg="[]">' +
+      A.esc(A.t('إغلاق')) + '</button>';
+    return h;
   }
 
   App.asmaOpen = function (i) {
     var it = (window.ASMA || [])[i];
     if (!it) return;
-    var m = meaningOf(it.a);
-    A.openSheet('<h3 style="text-align:center;font-size:26px;margin:6px 0 2px">' + A.esc(it.a) + '</h3>' +
-      '<div class="muted" style="text-align:center;font-size:12px;margin-bottom:10px">' + A.arNum(it.n) + ' / ٩٩</div>' +
-      (m ? '<div style="font-size:14.5px;line-height:2;text-align:center">' + A.esc(m) + '</div>'
-         : '<div class="hint" style="text-align:center">' + A.esc(A.t('الشرح لسه ما وصلش — الاسم بس دلوقتي.')) + '</div>') +
-      '<button class="go ghost" style="margin-top:12px" data-act="closeSheet" data-arg="[]">' + A.esc(A.t('إغلاق')) + '</button>');
+    var L = A.lang();
+    if (!window.ASMA_MEANINGS) {
+      if (failed) {
+        A.openSheet(head(it, null) +
+          '<div class="hint" style="text-align:center">' +
+          A.esc(L === 'en' ? 'The explanation did not load. Check your connection and try again.'
+                           : 'الشرح ما تحمّلش. اتأكد من النت وجرّب تاني.') + '</div>' +
+          '<button class="go" style="margin-top:12px" data-act="asmaRetry" data-arg="[' + i + ']">' +
+          A.esc(L === 'en' ? 'Try again' : 'جرّب تاني') + '</button>' +
+          '<button class="go ghost" style="margin-top:8px" data-act="closeSheet" data-arg="[]">' +
+          A.esc(A.t('إغلاق')) + '</button>');
+        return;
+      }
+      A.openSheet(head(it, null) +
+        '<div class="hint" style="text-align:center">' +
+        A.esc(L === 'en' ? 'Loading the explanation…' : 'بيتحمّل الشرح…') + '</div>');
+      ensure(function () { App.asmaOpen(i); });
+      return;
+    }
+    A.openSheet(sheetHtml(it, entryFor(it.a), L));
   };
 
   App.screens.asma = function () {
@@ -12698,6 +12829,8 @@
     }
     h += '<div style="height:14px"></div>';
     document.getElementById('s-asma').innerHTML = h;
+    /* نجيب الشرح في الخلفية أول ما الشاشة تفتح، قبل ما حد يدوس على اسم */
+    if (list.length) ensure(null);
   };
 
   /* ---------- تخصيص الرئيسية ---------- */
@@ -17848,4 +17981,104 @@
 
   stack = [snap()];
   try { history.replaceState({ nv: 1 }, '', location.href); } catch (e) {}
+})();
+
+;
+/* ==== p56-jumua.js ==== */
+/* Khaled Yousry — خلفية فيديو شاشة المواقيت.
+   بتشتغل بس في نافذة يوم الجمعة: من مغرب الخميس لمغرب الجمعة، وبتتحسب من
+   مواقيت الموقع نفسه (نفس البلد ونفس طريقة الحساب) — مش ساعة ثابتة.
+   بره النافذة مفيش أي حاجة: الخلفية العادية زي ما هي. */
+(function () {
+  'use strict';
+  var A = App._;
+  var SRC = 'jumua.mp4';
+  var wrap = null, vid = null, timer = null;
+
+  function atHour(base, h) {
+    var x = new Date(base.getFullYear(), base.getMonth(), base.getDate(), 0, 0, 0, 0);
+    return new Date(x.getTime() + Math.round(h * 60) * 60000);
+  }
+
+  /* النافذة: الخميس بعد المغرب، والجمعة قبل المغرب */
+  function active() {
+    try {
+      var z = A.zoneNow();
+      var dow = z.getDay();                 /* ٤ = الخميس، ٥ = الجمعة */
+      if (dow !== 4 && dow !== 5) return false;
+      var t = A.timesFor(new Date());
+      if (!t || typeof t.maghrib !== 'number') return false;
+      var maghrib = atHour(z, t.maghrib);
+      return dow === 4 ? (z.getTime() >= maghrib.getTime()) : (z.getTime() < maghrib.getTime());
+    } catch (e) { return false; }
+  }
+  App.jumuaActive = active;
+
+  function build() {
+    if (wrap) return;
+    wrap = document.createElement('div');
+    wrap.id = 'jumuaBg';
+    wrap.setAttribute('aria-hidden', 'true');
+    wrap.innerHTML = '<video id="jumuaVid" muted loop playsinline autoplay preload="auto"></video>';
+    vid = wrap.querySelector('video');
+    vid.setAttribute('muted', '');
+    vid.muted = true;
+    vid.src = SRC;
+    document.body.appendChild(wrap);
+    document.body.classList.add('jumua-on');
+    try { var p = vid.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+  }
+
+  function drop() {
+    if (vid) { try { vid.pause(); } catch (e) {} try { vid.removeAttribute('src'); vid.load(); } catch (e) {} }
+    if (wrap && wrap.parentNode) wrap.parentNode.removeChild(wrap);
+    wrap = null; vid = null;
+    document.body.classList.remove('jumua-on');
+  }
+
+  /* الشاشة اللي بنعرض عليها: نبني/نشيل حسب النافذة */
+  var prev = App.screens.prayer;
+  App.screens.prayer = function () {
+    if (prev) prev.apply(null, arguments);
+    if (active()) build(); else drop();
+  };
+
+  /* لو المستخدم خرج من شاشة المواقيت، الخلفية تتشال فورًا */
+  function watchScreen() {
+    var sec = document.getElementById('s-prayer');
+    if (!sec || !window.MutationObserver) return;
+    try {
+      new MutationObserver(function () {
+        if (!sec.classList.contains('on') && wrap) drop();
+      }).observe(sec, { attributes: true, attributeFilter: ['class'] });
+    } catch (e) {}
+  }
+
+  /* الفيديو بيقف لما الصفحة تختفي، ويرجع لما ترجع */
+  document.addEventListener('visibilitychange', function () {
+    if (!vid) return;
+    try {
+      if (document.hidden) vid.pause();
+      else { var p = vid.play(); if (p && p.catch) p.catch(function () {}); }
+    } catch (e) {}
+  });
+
+  /* الفيديو مش بيتلعب تاني لوحده: لو الشاشة مفتوحة والفيديو اتمسح أو وقف
+     (مثلاً النظام أوقفه)، بنعيده. والفحص خفيف: كل دقيقة، وبس على الشاشة. */
+  function tick() {
+    var sec = document.getElementById('s-prayer');
+    if (!sec || !sec.classList.contains('on') || document.hidden) return;
+    if (active()) {
+      if (!wrap) build();
+      else if (vid && vid.paused) { try { var p = vid.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+    } else if (wrap) drop();
+  }
+
+  function start() {
+    watchScreen();
+    if (timer) clearInterval(timer);
+    timer = setInterval(tick, 60000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else setTimeout(start, 0);
 })();

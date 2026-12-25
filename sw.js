@@ -1,4 +1,4 @@
-const CACHE = 'atr-athar-v133';
+const CACHE = 'atr-athar-v134';
 /* كاش تنزيلات التلاوة على الويب (p36-downloads.js) — بيتحفظ بين التحديثات */
 const OFFLINE_AUDIO = 'atr-offline-audio';
 const SHELL = [
@@ -174,6 +174,25 @@ self.addEventListener('fetch', function (event) {
       } catch (e) {}
       const hit = await cache.match(req, { ignoreSearch: true });
       return hit || Response.error();
+    })());
+    return;
+  }
+
+  /* فيديو خلفية الجمعة: بيتقدّم من الكاش بعد أول مرة، والكاش بيتحفظ كامل
+     (بنطلب الملف من غير Range عشان الكاش ما يتحفظش ناقصًا فيلفّ ناقص). */
+  if (/\/jumua\.mp4$/.test(url.pathname)) {
+    event.respondWith((async function () {
+      const cache = await caches.open(CACHE);
+      const key = url.origin + url.pathname;
+      const hit = await cache.match(key);
+      if (hit) return hit;
+      try {
+        const res = await fetch(key);
+        if (res && res.status === 200) cache.put(key, res.clone()).catch(function () {});
+        return res;
+      } catch (e) {
+        return (await cache.match(key)) || Response.error();
+      }
     })());
     return;
   }

@@ -9004,7 +9004,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.74';
+  var VERSION = '1.12.75';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -14871,7 +14871,22 @@
     try { if (A.current() !== 'mushaf') return; } catch (e) {}
     var box = document.createElement('div');
     box.id = 'mshPillAsk';
-    box.style.cssText = 'position:fixed;top:46px;left:50%;transform:translateX(-50%);z-index:61;display:flex;gap:8px;padding:8px;border-radius:18px;background:var(--card,#fff);border:1px solid var(--line,#E3E7E4);box-shadow:0 10px 26px rgba(15,30,51,.16)';
+    /* المكان: تحت شريط أيقونات المصحف (.mtop) مش فوقه — اللوحة كانت بتغطي
+       البحث/الجزء/السماعة/الإعدادات وهي مفتوحة. بنقيس الشريط نفسه وقت الفتح. */
+    var top = 0;
+    try {
+      var bar = document.querySelector('#mwrap .mtop') || document.querySelector('.mtop');
+      if (bar) {
+        var rb = bar.getBoundingClientRect();
+        if (rb && rb.height) top = Math.round(rb.bottom) + 8;
+      }
+      if (!top) {
+        var pl = document.getElementById('mshPill');
+        if (pl) top = Math.round(pl.getBoundingClientRect().bottom) + 56;
+      }
+    } catch (e) {}
+    if (!top) top = 92;
+    box.style.cssText = 'position:fixed;top:' + top + 'px;left:50%;transform:translateX(-50%);z-index:61;display:flex;gap:8px;padding:8px;border-radius:18px;background:var(--card,#fff);border:1px solid var(--line,#E3E7E4);box-shadow:0 10px 26px rgba(15,30,51,.16)';
     box.innerHTML =
       '<button type="button" id="mshAskEnd" style="border:0;border-radius:12px;padding:9px 16px;font-family:inherit;font-size:13px;font-weight:800;background:#C4574A;color:#fff">' + T('إنهاء') + '</button>' +
       '<button type="button" id="mshAskStay" style="border:0;border-radius:12px;padding:9px 16px;font-family:inherit;font-size:13px;font-weight:800;background:var(--soft,#F1F4F2);color:var(--ink,#23302B)">' + T('ابقى') + '</button>';

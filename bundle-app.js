@@ -2690,6 +2690,17 @@
     if (draft.d && draft.d !== t.d) { t.d = draft.d; t.date = dateFromD(draft.d); }
     A.save(); A.closeSheet(); A.render(); A.toast('تم التعديل');
   };
+  /* تأكيد قبل الحذف: الحذف من الصف نفسه لازم يسأل، عشان ضغطة غلط ما تضيّعش مهمة */
+  App.taskDelAsk = function (tid) {
+    var list = (S().tasks || []), t = null;
+    for (var i = 0; i < list.length; i++) if (list[i].id === tid) { t = list[i]; break; }
+    if (!t) return;
+    A.openSheet('<h3>حذف مهمة</h3><div class="muted" style="font-size:14px;line-height:1.9;margin-bottom:14px">سيتم حذف «' +
+      A.esc(t.t) + '» نهائيًا.</div>' +
+      '<button class="go" style="background:#C4574A" data-act="deleteTask" data-arg="' + App._.esc(JSON.stringify([tid])) + '">احذف</button>' +
+      '<button class="go ghost" style="margin-top:8px" data-act="closeSheet" data-arg="[]">إلغاء</button>');
+  };
+
   App.deleteTask = function (tid) {
     var s = S();
     s.tasks = s.tasks.filter(function (x) { return x.id !== tid; });
@@ -7847,6 +7858,7 @@
       h += '<div class="card"><div class="card-h" style="margin-bottom:8px">' +
         '<h3 style="font-size:15.5px">' + A.esc(hb.t) + '</h3>' +
         '<button class="pill p-low" data-act="habitLog" data-arg="' + App._.esc(JSON.stringify([i])) + '">' + A.t('السجل') + '</button>' +
+        '<button class="pill p-low hb-del" data-act="habitDelete" data-arg="' + App._.esc(JSON.stringify([i])) + '" aria-label="' + A.t('حذف العادة') + '">' + A.IC.trash + '</button>' +
         '<span class="pill p-low">' + A.arNum(streak(hb)) + ' ' + A.t('يوم متتابع') + '</span></div>' +
         body +
         '<div class="hgrid">' + cells + '</div>' +
@@ -8992,7 +9004,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.68';
+  var VERSION = '1.12.69';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -16542,7 +16554,10 @@
       '<div class="card-h" style="margin-bottom:6px">' +
         '<div><div class="muted" style="font-size:11px;font-weight:800;margin-bottom:2px">' + T(ONELABEL[typeOf(g)]) + '</div>' +
         '<h3 style="font-size:15.5px">' + esc(g.title) + '</h3></div>' +
-        '<span style="font-size:13px;font-weight:800;color:var(--teal)">' + an(g.done || 0) + ' ' + T('من') + ' ' + an(g.target || 0) + '</span></div>' +
+        '<span style="display:flex;align-items:center;gap:6px">' +
+          '<span style="font-size:13px;font-weight:800;color:var(--teal)">' + an(g.done || 0) + ' ' + T('من') + ' ' + an(g.target || 0) + '</span>' +
+          '<button class="gl-del" data-act="goalDelete" data-arg="' + A.esc(JSON.stringify([S().goals.indexOf(g)])) + '" aria-label="' + T('حذف الهدف') + '">' + A.IC.trash + '</button>' +
+        '</span></div>' +
       '<div class="bar"><i style="width:' + p + '%"></i></div>' +
       '<div style="display:flex;justify-content:space-between;margin-top:6px">' +
         '<span class="muted" style="font-size:11.5px">' + (g.steps.length ? an(doneSteps) + ' ' + T('من') + ' ' + an(g.steps.length) + ' ' + T('مرحلة') : '') + '</span>' +
@@ -17635,18 +17650,19 @@
       '<input id="tAtt" type="file" accept="image/*" style="display:none" onchange="App.taskAttachAdd(\'' + tid + '\', this)">' +
       '<button class="btn-line" style="width:100%" data-act="taskAttachPick" data-arg="[]">+ ' + T('صورة') + '</button>' +
       '<div style="font-size:13px;font-weight:800;margin:12px 0 6px">' + T('التكرار') + '</div>' +
-      '<div class="chips" style="margin-bottom:8px">' +
-      [['none', 'بدون'], ['daily', 'يومي'], ['weekly', 'أسبوعي'], ['monthly', 'شهري'], ['every_n', 'كل N أيام']].map(function (k) {
+      '<div class="chips" style="margin-bottom:8px;flex-wrap:wrap;overflow:visible">' +
+      [['none', 'بدون'], ['daily', 'يومي'], ['weekly', 'أيام محددة'], ['monthly', 'شهري'], ['every_n', 'كل N أيام']].map(function (k) {
         return '<button class="chip' + ((t.rep || {}).kind === k[0] ? ' on' : '') + '" data-act="taskSetRep" data-arg="' + A.esc(JSON.stringify([tid, k[0]])) + '">' + T(k[1]) + '</button>';
       }).join('') + '</div>' +
       ((t.rep || {}).kind === 'every_n'
         ? '<input id="tRepN" type="number" min="1" max="365" value="' + an((t.rep || {}).n || 1) + '" style="margin-bottom:8px" onchange="App.taskSetRepN(\'' + tid + '\', this.value)" aria-label="' + T('كل كام يوم') + '">'
         : '') +
       ((t.rep || {}).kind === 'weekly'
-        ? '<div class="chips" style="margin-bottom:8px">' + [0, 1, 2, 3, 4, 5, 6].map(function (d) {
+        ? '<div class="chips" style="margin-bottom:8px;flex-wrap:wrap;overflow:visible">' + [0, 1, 2, 3, 4, 5, 6].map(function (d) {
             var on = ((t.rep || {}).days || []).indexOf(d) >= 0;
             return '<button class="chip' + (on ? ' on' : '') + '" data-act="taskRepDay" data-arg="' + A.esc(JSON.stringify([tid, d])) + '">' + A.dayLetter(d) + '</button>';
-          }).join('') + '</div>'
+          }).join('') + '</div>' +
+          '<div class="muted" style="font-size:11.5px;margin-bottom:8px">' + T('اختار الأيام اللي المهمة تتكرر فيها. من غير اختيار = كل أسبوع.') + '</div>'
         : '') +
       ((t.rep || {}).kind !== 'none'
         ? '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span class="muted" style="font-size:12px">' + T('ينتهي في') + '</span>' +
@@ -19652,6 +19668,8 @@
         (note ? '<div class="me rd-note">' + esc(note.length > 60 ? note.slice(0, 60) + '…' : note) + '</div>' : '') +
       '</div>' +
       (c ? '<span class="rd-cat" style="background:' + c.color + '22;color:' + c.color + '">' + esc(c.name) + '</span>' : '') +
+      /* حذف من مكانه: زرار واضح في الصف نفسه بدل ما يفضل مدفون جوه الشيت */
+      '<button class="rd-del" data-act="taskDelAsk" data-arg="' + arg + '" aria-label="' + T('حذف المهمة') + '">' + A.IC.trash + '</button>' +
       '</div>';
   }
   function emptyCard(msg) { return '<div class="rd-card"><div class="rd-empty">' + esc(msg) + '</div></div>'; }
@@ -19843,11 +19861,11 @@
     var sub = gt ? (an(gt.done) + ' ' + T('من') + ' ' + an(gt.total) + ' ' + T('مهام مرتبطة')) : gSub(g);
     return '<div class="rd-goal" data-act="rdGoalTap" data-arg="' + A.esc(JSON.stringify([g.id])) + '" style="cursor:pointer">' +
       '<div class="top"><span class="nm">' + esc(g.title) + '</span>' +
-      '<span class="rd-cat" style="background:var(--teal-tint);color:var(--teal)">' + esc(T(GT[gType(g)])) + '</span></div>' +
+      '<span class="rd-cat" style="background:var(--teal-tint);color:var(--teal)">' + esc(T(GT[gType(g)])) + '</span>' +
+      '<button class="gl-del" data-act="goalDelete" data-arg="' + A.esc(JSON.stringify([g.id])) + '" aria-label="' + T('حذف الهدف') + '">' + A.IC.trash + '</button></div>' +
       (sub ? '<div class="sb">' + sub + (dl == null ? '' : ' · ' + (dl >= 0 ? T('باقي') + ' ' + an(dl) + ' ' + T('يوم') : T('فات الموعد'))) + '</div>' : (dl == null ? '' : '<div class="sb">' + (dl >= 0 ? T('باقي') + ' ' + an(dl) + ' ' + T('يوم') : T('فات الموعد')) + '</div>')) +
       '<div class="bar2"><i style="width:' + p + '%"></i></div>' +
       '<div class="ft"><span class="pc">' + an(p) + '٪</span>' +
-      '<button class="rd-del" data-act="goalDelete" data-arg="' + A.esc(JSON.stringify([g.id])) + '" aria-label="' + T('حذف الهدف') + '">' + A.IC.trash + '</button>' +
       (nx ? '<span class="nx">' + T('الخطوة الجاية:') + ' ' + esc(nx) + '</span>' : (g.reviewEvery ? '<span class="nx">' + T('مراجعة') + ' ' + (g.reviewEvery === 'week' ? T('أسبوعية') : T('شهرية')) + (g.lastReview ? ' · ' + A.dateLabel(D(g.lastReview)) : '') + '</span>' : '<span class="nx"></span>')) +
       '</div></div>';
   }
@@ -20044,8 +20062,9 @@
         var dim = new Date(dd.getFullYear(), dd.getMonth() + 1, 0).getDate();
         leftDays = ' · ' + T('باقي') + ' ' + an(Math.max(0, dim - dd.getDate())) + ' ' + T('أيام');
       }
-      h += '<div class="rd-feat" data-act="rdGoalTap" data-arg="' + A.esc(JSON.stringify([feat.id])) + '" style="cursor:pointer"><div class="l"><div class="k">' + T('هدف الشهر') + '</div>' +
-        '<div class="t">' + esc(feat.title) + '</div>' +
+      h += '<div class="rd-feat" data-act="rdGoalTap" data-arg="' + A.esc(JSON.stringify([feat.id])) + '" style="cursor:pointer;position:relative"><div class="l"><div class="k">' + T('هدف الشهر') + '</div>' +
+        '<div class="t">' + esc(feat.title) +
+        '<button class="gl-del" data-act="goalDelete" data-arg="' + A.esc(JSON.stringify([feat.id])) + '" aria-label="' + T('حذف الهدف') + '">' + A.IC.trash + '</button></div>' +
         '<div class="s">' + gSub(feat) + leftDays + '</div></div>' + ring(fp) + '</div>';
     }
 
@@ -20132,8 +20151,9 @@
     }
     var count = hView === 'day' ? (hbDone(h, A.today()) ? T('تم النهاردة') : T('لسه')) : an(on) + '/' + an(30);
     var body = '<div class="rd-hb"><div class="top"><span class="nm">' + esc(hbName(h)) + '</span>' +
-      '<span class="ct">' + count + '</span>' +
-      '<button class="rd-del" data-act="habitDelete" data-arg="' + A.esc(JSON.stringify([idx])) + '" aria-label="' + T('حذف العادة') + '">' + A.IC.trash + '</button></div>';
+      '<span class="ct">' + count +
+      '<button class="hb-del" data-act="habitDelete" data-arg="' + A.esc(JSON.stringify([idx])) + '" aria-label="' + T('حذف العادة') + '">' + A.IC.trash + '</button>' +
+      '</span></div>';
     if (hView === 'day') {
       body += '<div style="margin-top:10px"><button class="' + (hbDone(h, A.today()) ? 'btn-teal' : 'btn-line') + '" style="width:100%;padding:10px" ' +
         'data-act="habitToggle" data-arg="' + A.esc(JSON.stringify([idx, A.today()])) + '">' +

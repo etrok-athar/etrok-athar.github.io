@@ -2385,7 +2385,8 @@
   }
 
   /* the square next to the greeting carries the app mark (the crescent),
-     drawn from the same logo the app icon is made of */
+     drawn from the same logo the app icon is made of. أيقونة البحث اللي كانت
+     جنبه اتشالت بطلب خالد (٢٦ ديسمبر) — البحث لسه موجود، بس مفيش زرار في الرئيسية. */
   App.screens.home = function () {
     var el = document.getElementById('s-home');
     /* «آية اليوم» بتحتاج بيانات القرآن، وهي بتتحمّل عند الطلب. لو لسه مش
@@ -2398,8 +2399,7 @@
     }
     el.innerHTML =
       '<div class="hdr"><div><div class="sub">' + A.dateLabel() + '</div><h1>' + greeting() + '</h1></div>' +
-      '<div class="hdr-r"><button class="round-btn" data-act="searchOpen" data-arg="[]" aria-label="' + A.esc(A.t('بحث في كل حاجة')) + '">' + A.IC.search + '</button>' +
-      '<div class="brand" aria-hidden="true"><div class="avatar"><img src="img/avatar-logo.png" alt=""></div><div class="brand-nm">رفيق</div></div></div></div>' +
+      '<div class="hdr-r"><div class="brand" aria-hidden="true"><div class="avatar"><img src="img/avatar-logo.png" alt=""></div><div class="brand-nm">رفيق</div></div></div></div>' +
       /* الرئيسية: كارت الصلاة والأوقات الستة، وبعده شبكة الاختصارات، وبعدهم
          آية اليوم وحديث اليوم — وبس. أي كارت تاني اتشال بطلب خالد (٢٥ ديسمبر). */
       heroHTML() + tilesHTML() + ayahCard() + (App.hadithCard ? App.hadithCard() : '');
@@ -9004,7 +9004,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.77';
+  var VERSION = '1.12.78';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -17301,32 +17301,9 @@
     notify('دفتر اليوميات', 'اكتب سطر عن يومك قبل ما تنام');
   }
 
-  /* تذكير في التطبيق نفسه لو المستخدم قافل الإشعارات: كارت في الرئيسية */
-  var homeBase = App.screens.home;
-  if (homeBase) {
-    App.screens.home = function () {
-      homeBase.apply(this, arguments);
-      try {
-        var s = S(), today = A.today();
-        var e = (s.journal || {})[today];
-        var written = e && ((e.text || '').trim().length > 0 || (e.html || '').trim().length > 0);
-        if (written) return;
-        var hr = parseInt((s.settings || {}).jRemindHour, 10);
-        if (isNaN(hr)) hr = 21;
-        if (new Date().getHours() < hr) return;
-        var host = document.getElementById('s-home');
-        if (!host || host.querySelector('[data-jremind]')) return;
-        var card = document.createElement('div');
-        card.className = 'card';
-        card.setAttribute('data-jremind', '1');
-        card.style.cssText = 'background:var(--gold-tint);cursor:pointer';
-        card.onclick = function () { App.go('journal'); };
-        card.innerHTML = '<div style="font-size:13.5px;font-weight:800">اكتب سطر عن يومك</div>' +
-          '<div class="muted" style="font-size:12px;margin-top:4px">دفتر اليوميات مستنيك — دقيقة واحدة وخلاص.</div>';
-        host.insertBefore(card, host.children[1] || null);
-      } catch (e2) {}
-    };
-  }
+  /* كارت «اكتب سطر عن يومك» اللي كان بينزل في الرئيسية بعد الساعة ٢١ اتشال
+     بطلب خالد (٢٦ ديسمبر): الرئيسية بقت من غير الكارت خالص، وتذكير المسا لسه
+     شغال بالتوست والإشعار من journalTick فوق. */
 
   var ready = false;
   function start() {

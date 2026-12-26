@@ -1954,3 +1954,12 @@ body.player-open #s-mushaf .mpage,body.player-open #s-mushaf .mbody{padding-bott
 /* ملف واحد بيتنزّل: الشريط بيتحرك (نبضة) بدل ما يبان واقف */
 .dlp.indet .dlbar i{animation:dlPulse 1s ease-in-out infinite alternate}
 @keyframes dlPulse{from{opacity:.35}to{opacity:1}}
+
+/* زر الحذف في كارت الهدف/العادة: أيقونة سلة موحّدة، نفس الحجم في الشاشتين */
+.rd-del{width:26px;height:26px;min-width:26px;border:0;border-radius:8px;background:transparent;
+  color:#C4574A;display:inline-flex;align-items:center;justify-content:center;padding:0;margin-inline-start:auto}
+.rd-del svg{width:15px;height:15px}
+.rd-del:active{background:rgba(196,87,74,.14)}
+.rd-hb .top,.rd-goal .ft{gap:6px}
+.rd-star svg{width:16px;height:16px}
+.rd-mini-btn svg{width:14px;height:14px}

@@ -1039,6 +1039,8 @@
     dl: svg('<path d="M12 4v11"/><path d="m7.5 11 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/>'),
     trash: svg('<path d="M4 7h16"/><path d="M9 7V4.8h6V7"/><path d="M6.5 7l1 13h9l1-13"/>'),
     play: svg('<path d="M8 5.5v13l11-6.5z"/>'),
+    plus: svg('<path d="M12 5v14"/><path d="M5 12h14"/>'),
+    minus: svg('<path d="M5 12h14"/>'),
     headphones: svg('<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14h3v6H5a1 1 0 0 1-1-1z"/><path d="M20 14h-3v6h2a1 1 0 0 0 1-1z"/>'),
     prev: svg('<path d="M19 5.5v13"/><path d="M5 6.5v11L14.5 12z"/>'),
     next: svg('<path d="M5 5.5v13"/><path d="M19 6.5v11L9.5 12z"/>'),
@@ -8990,7 +8992,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.67';
+  var VERSION = '1.12.68';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -19630,7 +19632,7 @@
     var box = done
       ? '<button class="cb on" data-act="toggleTask" data-arg="' + arg + '" aria-label="' + T('تم') + '">' + A.IC.check + '</button>'
       : (isPrio(t)
-        ? '<button class="rd-star" data-act="toggleTask" data-arg="' + arg + '" aria-label="' + T('خلّصها') + '">★</button>'
+        ? '<button class="rd-star" data-act="toggleTask" data-arg="' + arg + '" aria-label="' + T('خلّصها') + '">' + A.IC.star + '</button>'
         : '<button class="cb" data-act="toggleTask" data-arg="' + arg + '" aria-label="' + T('خلّصها') + '">' + A.IC.check + '</button>');
     var bits = [];
     if (clock(t.time)) bits.push(clock(t.time));
@@ -19845,6 +19847,7 @@
       (sub ? '<div class="sb">' + sub + (dl == null ? '' : ' · ' + (dl >= 0 ? T('باقي') + ' ' + an(dl) + ' ' + T('يوم') : T('فات الموعد'))) + '</div>' : (dl == null ? '' : '<div class="sb">' + (dl >= 0 ? T('باقي') + ' ' + an(dl) + ' ' + T('يوم') : T('فات الموعد')) + '</div>')) +
       '<div class="bar2"><i style="width:' + p + '%"></i></div>' +
       '<div class="ft"><span class="pc">' + an(p) + '٪</span>' +
+      '<button class="rd-del" data-act="goalDelete" data-arg="' + A.esc(JSON.stringify([g.id])) + '" aria-label="' + T('حذف الهدف') + '">' + A.IC.trash + '</button>' +
       (nx ? '<span class="nx">' + T('الخطوة الجاية:') + ' ' + esc(nx) + '</span>' : (g.reviewEvery ? '<span class="nx">' + T('مراجعة') + ' ' + (g.reviewEvery === 'week' ? T('أسبوعية') : T('شهرية')) + (g.lastReview ? ' · ' + A.dateLabel(D(g.lastReview)) : '') + '</span>' : '<span class="nx"></span>')) +
       '</div></div>';
   }
@@ -20129,7 +20132,8 @@
     }
     var count = hView === 'day' ? (hbDone(h, A.today()) ? T('تم النهاردة') : T('لسه')) : an(on) + '/' + an(30);
     var body = '<div class="rd-hb"><div class="top"><span class="nm">' + esc(hbName(h)) + '</span>' +
-      '<span class="ct">' + count + '</span></div>';
+      '<span class="ct">' + count + '</span>' +
+      '<button class="rd-del" data-act="habitDelete" data-arg="' + A.esc(JSON.stringify([idx])) + '" aria-label="' + T('حذف العادة') + '">' + A.IC.trash + '</button></div>';
     if (hView === 'day') {
       body += '<div style="margin-top:10px"><button class="' + (hbDone(h, A.today()) ? 'btn-teal' : 'btn-line') + '" style="width:100%;padding:10px" ' +
         'data-act="habitToggle" data-arg="' + A.esc(JSON.stringify([idx, A.today()])) + '">' +
@@ -20151,9 +20155,9 @@
     body += '<div class="rd-hbctl">' +
       '<input type="text" inputmode="numeric" class="rd-time" value="' + esc(timeText(h.rem)) + '" placeholder="' + T('وقت المنبّه') + '" onchange="App.rdHabitRem(' + idx + ', this.value)" aria-label="' + T('وقت المنبّه') + '">' +
       (h.kind === 'count'
-        ? '<button class="rd-mini-btn" data-act="rdHabitCount" data-arg="' + A.esc(JSON.stringify([idx, -1])) + '">−</button>' +
+        ? '<button class="rd-mini-btn" data-act="rdHabitCount" data-arg="' + A.esc(JSON.stringify([idx, -1])) + '" aria-label="' + T('أنقص') + '">' + A.IC.minus + '</button>' +
           '<span class="rd-cnt">' + an((h.log && h.log[A.today()]) || 0) + '/' + an(h.target || 1) + '</span>' +
-          '<button class="rd-mini-btn" data-act="rdHabitCount" data-arg="' + A.esc(JSON.stringify([idx, 1])) + '">+</button>'
+          '<button class="rd-mini-btn" data-act="rdHabitCount" data-arg="' + A.esc(JSON.stringify([idx, 1])) + '" aria-label="' + T('زود') + '">' + A.IC.plus + '</button>'
         : '') +
       '<button class="rd-chip' + ((h.skip && h.skip[A.today()]) ? ' on' : '') + '" data-act="rdHabitSkip" data-arg="' + A.esc(JSON.stringify([idx])) + '">' + T('استثناء النهاردة') + '</button>' +
       '</div>';

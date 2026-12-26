@@ -186,7 +186,6 @@
   function elapsed() { return Math.min((performance.now() - t0) / 1000, TL.end); }
   function startAudio(from) {
     if (!audio) return;
-    try { audio.volume = 0.9; } catch (e) {}   /* صوت البداية: أعلى شوية من الافتراضي */
     /* التشغيل الأول جوه اللمسة نفسها (شرط المتصفحات)، وبعدها نظبط المكان —
        كده الصوت بيلحق الحركة من اللحظة اللي إحنا فيها */
     var p, seeked = false, tries = 0;

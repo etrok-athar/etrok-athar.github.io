@@ -189,15 +189,18 @@
   function startAudio(from) {
     if (!audio) return;
     /* التشغيل الأول جوه اللمسة نفسها (شرط المتصفحات)، وبعدها نظبط المكان —
-       كده الصوت بيلحق الحركة من اللحظة اللي إحنا فيها */
+       كده الصوت يبقى واقف في نفس لحظة الحركة بالظبط */
     var p, seeked = false, tries = 0;
     function seekTo() {
       if (seeked) return;
-      if (!from || from <= 0.05) { seeked = true; try { audio.currentTime = 0; } catch (e) {} return; }
+      if (!from) { seeked = true; try { audio.currentTime = 0; } catch (e) {} return; }
+      /* الهدف بيتحسب في لحظة القفز نفسها مش لحظة اللمسة، عشان التأخير يبقى أقل ما يمكن */
+      var target = Math.min(elapsed(), TL.end - 0.02);
+      if (target <= 0.05) { seeked = true; try { audio.currentTime = 0; } catch (e) {} return; }
       /* الملف ممكن ميكونش اتخزّن للدرجة اللي تسمح بالقفز؛ بنحاول لحد ما يبقى جاهز */
       var ok = false;
-      try { ok = audio.seekable.length > 0 && audio.seekable.end(0) >= from - 0.05; } catch (e) { ok = false; }
-      if (ok) { seeked = true; try { audio.currentTime = from; } catch (e) {} return; }
+      try { ok = audio.seekable.length > 0 && audio.seekable.end(0) >= target - 0.05; } catch (e) { ok = false; }
+      if (ok) { seeked = true; try { audio.currentTime = target; } catch (e) {} return; }
       if (++tries < 25) setTimeout(seekTo, 100);
       else seeked = true;
     }
@@ -220,8 +223,9 @@
     markUnlocked();
     if (opened || done) return;            /* الحركة خلصت — مش هنشغّل صوت متأخر */
     if (tg && tg.closest && tg.closest('#rfLogo, #spEnter')) return; /* اللمسة دي بتفتح التطبيق */
-    /* الصوت بيبدأ من أول الملف مش من نص الحركة، عشان يبان شغال من الأول */
-    if (audio && audio.paused) startAudio(0);
+    /* الصوت بيبدأ من نفس اللحظة اللي الحركة واقفة فيها — كده التزامن يفضل
+       صح مهما كانت لحظة اللمسة (مش من أول الملف) */
+    if (audio && audio.paused) startAudio(elapsed());
   }
 
   var playedOnce = false;

@@ -9004,7 +9004,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.70';
+  var VERSION = '1.12.71';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -19166,6 +19166,56 @@
     } catch (e) {}
   }
   function count() { var d = loadDone(), n = 0; for (var k in d) n++; return n; }
+
+  /* المشكلة اللي خالد شافها: الملفات تكون متخزّنة فعلاً في الكاش، والعلامة في
+     localStorage تكون ضاعت (أندرويد بيمسح التخزين المحلي مع تحديث/تنظيف، أو
+     الـWebView بيفتح بأصل تاني) → الشاشة تقول «مش محفوظ» وتطلب تنزيل تاني
+     و٩٣ ميجا موجودة أصلاً. الحل: الكاش هو المصدر، والعلامة بتتبني منه. */
+  var syncing = false, syncedOnce = false;
+  function pagesFromCache() {
+    if (!window.caches || !caches.open) return Promise.resolve([]);
+    return caches.open(CACHE).then(function (c) { return c.keys(); }).then(function (reqs) {
+      var out = [], seen = {};
+      for (var i = 0; i < reqs.length; i++) {
+        var m = /p(\d+)\.woff2(?:\?|$)/.exec(reqs[i].url);
+        if (!m) continue;
+        var p = +m[1];
+        if (p >= 1 && p <= TOTAL && !seen[p]) { seen[p] = 1; out.push(p); }
+      }
+      return out;
+    }).catch(function () { return []; });
+  }
+  function sizeOf(cache, page) {
+    return cache.match(urlFor(page)).then(function (r) {
+      if (!r) return 0;
+      return +(r.headers.get('content-length') || 0) || 0;
+    }).catch(function () { return 0; });
+  }
+  function syncFromCache(cb) {
+    if (syncing) { if (cb) cb(0); return; }
+    syncing = true;
+    loadDone();
+    pagesFromCache().then(function (pages) {
+      var added = [];
+      for (var i = 0; i < pages.length; i++) if (!st.done[pages[i]]) { st.done[pages[i]] = 1; added.push(pages[i]); }
+      if (!added.length) { syncing = false; syncedOnce = true; if (cb) cb(0); return; }
+      /* المقاس: من هيدر الملفات المتخزّنة، ولو مش موجود نقدّر ١٥٨ كيلو للصفحة */
+      return caches.open(CACHE).then(function (cache) {
+        var jobs = [], i;
+        for (i = 0; i < added.length; i++) jobs.push(sizeOf(cache, added[i]));
+        return Promise.all(jobs).then(function (sizes) {
+          var sum = 0, unknown = 0;
+          for (i = 0; i < sizes.length; i++) { if (sizes[i]) sum += sizes[i]; else unknown++; }
+          st.bytes += sum + unknown * 158000;
+          save();
+          syncing = false; syncedOnce = true;
+          try { paint(); } catch (e) {}
+          if (cb) cb(added.length);
+        });
+      });
+    }).catch(function () { syncing = false; syncedOnce = true; if (cb) cb(0); });
+  }
+  App.qcfSync = syncFromCache;
   function mb(bytes) { return (bytes / 1048576).toFixed(1); }
   function wifiOnly() { return localStorage.getItem(K_WIFI) !== '0'; }
   function onWifi() {
@@ -19232,6 +19282,8 @@
   function start() {
     if (st.running) return;
     loadDone();
+    /* قبل أي تنزيل: لو العلامة فاضية والملفات متخزّنة، بنعيد بناء العلامة من الكاش */
+    if (!syncedOnce && count() === 0) { syncFromCache(function () { start(); }); return; }
     if (wifiOnly() && !onWifi()) {
       A.toast('التحميل على الواي فاي بس — شيل العلامة لو عايز تنزّل على بيانات الموبايل');
       return;
@@ -19283,11 +19335,9 @@
       if (st.cancel) A.toast('اتوقف التنزيل — العدد محفوظ وهيكمّل من هنا');
       else {
         A.toast(count() >= TOTAL ? 'المصحف نزّل كله — بيفتح أوفلاين' : 'خلص اللي قدرنا عليه — الباقي هيكمّل تاني');
-        /* آخر حاجة: كليب الجمعة كمان في الكاش عشان يشتغل أوفلاين */
-        fetch('jumua.mp4').then(function (r) {
-          if (!r || !r.ok) return;
-          return caches.open('atr-athar-v145').then(function (c) { return c.put(location.origin + '/jumua.mp4', r.clone()); });
-        }).catch(function () {});
+        /* كليب الجمعة: الـservice worker هو اللي بيكاشه في fetch handler بتاعه
+           (كان هنا كاش باسم نسخة قديمة atr-athar-v145 بيتمسح مع كل تحديث). */
+        fetch('jumua.mp4').catch(function () {});
       }
     }).catch(function () { st.running = false; paint(); });
   }
@@ -19307,6 +19357,12 @@
       A.toast('خطوط المصحف اتشالت من الجهاز');
     });
   }
+
+  /* العلامة بتتحفظ برضه وقت الخروج، عشان آخر ٦ ملفات ما يضيعوش */
+  try { window.addEventListener('pagehide', save); } catch (e) {}
+
+  /* على البوت: لو العلامة أقل من الكاش، بنظبّطها من غير ما المستخدم يفتح حاجة */
+  setTimeout(function () { if (count() < TOTAL) syncFromCache(null); }, 3000);
 
   App.qcfStart = start;
   App.qcfCancel = stop;
@@ -19349,6 +19405,8 @@
       if (close) sheet.insertBefore(box, close); else sheet.appendChild(box);
       loadDone();
       paint();
+      /* الشيت مفتوح: لو العلامة ناقصة والكاش فيه ملفات، بنكمّلها من الكاش */
+      syncFromCache(function () { paint(); });
       readStorage(function () { paint(); });
       askPersist();
       /* شريط التقدم بيتحدّث طول ما الشيت مفتوح */

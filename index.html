@@ -107,14 +107,16 @@
   var shineT = document.getElementById('rf-shineT');
   if (!sp || !btn || !logo || !frame) return;
 
+  /* توقيتات الحركة: كانت ٤٫٧٨ ثانية وطلبت سرعة أعلى — بقت ٣٫٤٥ بنفس
+     المشاهد (الإطار، الحروف واحد واحد، النقط، اللمعة، بعدها النص والزرار) */
   var TL = {
-    frame: [0.145, 1.378],
-    fade: 0.290, grow: 0.493, growFrom: 1.03,
-    letters: [["ra", 1.421], ["fa", 1.740], ["ya", 2.059], ["qaf", 2.378]],
-    dots: [2.973, 3.118, 3.263], dotDur: 0.232,
-    shine: [3.553, 4.669],
-    reveal: 4.45,
-    end: 4.785
+    frame: [0.100, 0.960],
+    fade: 0.210, grow: 0.355, growFrom: 1.03,
+    letters: [["ra", 1.000], ["fa", 1.230], ["ya", 1.460], ["qaf", 1.690]],
+    dots: [2.120, 2.230, 2.340], dotDur: 0.170,
+    shine: [2.560, 3.330],
+    reveal: 3.180,
+    end: 3.450
   };
   var LET = {"ra":{cx:765.8,cy:513.3},"fa":{cx:625.0,cy:471.2},"ya":{cx:488.7,cy:504.8},"qaf":{cx:335.5,cy:495.8}};
   var DOTS = [[475.1, 688.1], [512.0, 688.1], [548.9, 688.1]];
@@ -184,6 +186,7 @@
   function elapsed() { return Math.min((performance.now() - t0) / 1000, TL.end); }
   function startAudio(from) {
     if (!audio) return;
+    try { audio.volume = 0.9; } catch (e) {}   /* صوت البداية: أعلى شوية من الافتراضي */
     /* التشغيل الأول جوه اللمسة نفسها (شرط المتصفحات)، وبعدها نظبط المكان —
        كده الصوت بيلحق الحركة من اللحظة اللي إحنا فيها */
     var p, seeked = false, tries = 0;
@@ -264,17 +267,27 @@
     /* الحافة تتحوّل من كحلي البداية للون المظهر الحالي */
     try { if (window.App && App.applyTheme) App.applyTheme(); } catch (e) {}
     setBar(false);
-    if (audio) { try { audio.pause(); } catch (e) {} }
+    if (audio) {
+      /* تخفيف الصوت في نص ثانية وبعدها وقف — القطع المفاجئ كان بيبان */
+      try {
+        var v0 = audio.volume, n = 0;
+        var fade = setInterval(function () {
+          n++;
+          try { audio.volume = Math.max(0, v0 * (1 - n / 6)); } catch (e) {}
+          if (n >= 6) { clearInterval(fade); try { audio.pause(); audio.volume = v0; } catch (e) {} }
+        }, 90);
+      } catch (e) { try { audio.pause(); } catch (e2) {} }
+    }
     try { window.__atrSplashDone = true; } catch (e) {}
     sp.className = 'off';
     setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 420);
   }
 
-  logo.addEventListener('click', openApp);
-  logo.addEventListener('keydown', function (e) {
+  /* الدخول بالزرار بس — اللمس على اللوجو أو أي مكان في الصفحة ما يفتحش التطبيق */
+  btn.addEventListener('click', openApp);
+  btn.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openApp(); }
   });
-  btn.addEventListener('click', openApp);
 
   armGesture();
   /* الحركة بتبدأ مرة واحدة بس في كل تحميل، وبعد ما الخطوط والصور تبقى جاهزة

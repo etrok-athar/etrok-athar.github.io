@@ -8990,7 +8990,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.66';
+  var VERSION = '1.12.67';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -20516,7 +20516,11 @@
     storageText();
   }
   App.action('dlJuz', function (arg) {
-    var j = +arg || 1, rec = dlCur(), surahs = juzSurahs(j);
+    /* arg بيوصل كنص JSON زي "[30]" مش رقم، فـ+arg كانت بتطلع NaN والجزء
+       بيرجع ١ دايمًا — الجزء اللي المستخدم دوس عليه هو اللي يتنزّل */
+    var j = 1;
+    try { var p = JSON.parse(arg); j = +p[0] || 1; } catch (e) { j = +arg || 1; }
+    var rec = dlCur(), surahs = juzSurahs(j);
     if (!surahs.length) { A.toast('تعذّر تحديد سور الجزء'); return; }
     A.toast('بدأ تنزيل الجزء ' + ar(j) + ' — ' + ar(surahs.length) + ' سورة');
     var i = 0;

@@ -1971,3 +1971,23 @@ body.player-open #s-mushaf .mpage,body.player-open #s-mushaf .mbody{padding-bott
 .gl-del:active,.hb-del:active{background:rgba(196,87,74,.14)}
 .hb-del{margin-inline-start:6px;vertical-align:middle}
 .rd-feat .t{display:flex;align-items:center;gap:6px}
+
+/* ---- أهداف العمر: قسم مستقل، لونه وأيقونته ومساحته مختلفة عن أهداف الفترة ---- */
+.life-sec{margin:12px 14px 4px;padding:14px 14px 10px;border-radius:20px;
+  background:linear-gradient(160deg,rgba(15,30,51,.96),rgba(42,140,112,.92) 78%,rgba(201,162,74,.90));
+  box-shadow:0 10px 26px rgba(15,30,51,.18)}
+.life-hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.life-ic{width:38px;height:38px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.16);color:#F3D98B}
+.life-ic svg{width:20px;height:20px}
+.life-tt{display:flex;flex-direction:column;flex:1;min-width:0}
+.life-k{font-size:15.5px;font-weight:900;color:#fff;letter-spacing:.2px}
+.life-s{font-size:11.5px;font-weight:700;color:rgba(255,255,255,.78);margin-top:2px}
+.life-all{flex:none;border:0;border-radius:10px;padding:7px 11px;font-family:inherit;font-size:12px;font-weight:800;
+  background:rgba(255,255,255,.16);color:#fff}
+.life-row{display:flex;align-items:center;gap:9px;padding:8px 0;border-top:1px solid rgba(255,255,255,.12)}
+.life-t{flex:1;min-width:0;font-size:13.5px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.life-bar{flex:none;width:92px;height:6px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden}
+.life-bar i{display:block;height:100%;border-radius:4px;background:#F3D98B}
+.life-pc{flex:none;width:40px;text-align:left;font-size:12px;font-weight:900;color:#F3D98B}
+.life-more{font-size:11.5px;font-weight:700;color:rgba(255,255,255,.75);padding-top:6px;text-align:center}

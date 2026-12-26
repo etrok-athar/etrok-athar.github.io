@@ -20042,6 +20042,35 @@
     return Math.round(ms / 86400000);
   }
 
+  /* أهداف العمر: قسم مستقل بتمييز بصري واضح عن أهداف اليوم/الأسبوع/الشهر/السنة.
+     النسبة إجمالية من كل أهداف العمر، وكل هدف له شريط ونسبته مكتوبة (مش لون بس). */
+  var lifeAll = false;
+  App.lifeToggle = function () { lifeAll = !lifeAll; A.render(); };
+  function lifeGoalsBlock(live) {
+    var ls = (live || []).filter(function (g) { return gType(g) === 'life'; });
+    if (!ls.length) return '';
+    var sum = 0, i;
+    for (i = 0; i < ls.length; i++) sum += gPct(ls[i]);
+    var all = Math.round(sum / ls.length);
+    var h = '<div class="life-sec">' +
+      '<div class="life-hd"><span class="life-ic">' + A.IC.icGoals + '</span>' +
+      '<span class="life-tt"><span class="life-k">' + T('أهداف العمر') + '</span>' +
+      '<span class="life-s">' + an(ls.length) + ' ' + T('هدف') + ' · ' + an(all) + '٪ ' + T('إجمالي الإنجاز') + '</span></span>' +
+      (ls.length > 3
+        ? '<button class="life-all" data-act="lifeToggle" data-arg="[]">' + (lifeAll ? T('أقل') : T('الكل')) + '</button>'
+        : '') + '</div>';
+    var shown = lifeAll ? ls.length : Math.min(3, ls.length);
+    for (i = 0; i < shown; i++) {
+      var g = ls[i], p = gPct(g);
+      h += '<div class="life-row" data-act="rdGoalTap" data-arg="' + A.esc(JSON.stringify([g.id])) + '">' +
+        '<span class="life-t">' + esc(g.title) + '</span>' +
+        '<span class="life-bar"><i style="width:' + p + '%"></i></span>' +
+        '<span class="life-pc">' + an(p) + '٪</span></div>';
+    }
+    if (!lifeAll && ls.length > 3) h += '<div class="life-more">+ ' + an(ls.length - 3) + ' ' + T('هدف عمر') + '</div>';
+    return h + '</div>';
+  }
+
   App.screens.goals = function () {
     var el = document.getElementById('s-goals');
     if (!el) return;
@@ -20054,6 +20083,7 @@
     var h = head(A.IC.icGoals, 'الأهداف',
       MONTHS[dd.getMonth()] + ' ' + an(dd.getFullYear()) + ' · ' + T('آخر الربع') + ' ' + an(quarter));
     h += seg([['daily', 'يومي'], ['weekly', 'أسبوعي'], ['monthly', 'شهري'], ['yearly', 'سنوي']], gTab, 'rdGoalTab');
+    h += lifeGoalsBlock(live);
 
     if (feat) {
       var fp = gPct(feat);

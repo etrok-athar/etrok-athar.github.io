@@ -1995,3 +1995,29 @@ body.player-open #s-mushaf .mpage,body.player-open #s-mushaf .mbody{padding-bott
 /* أهداف العمر: زرار «افتح» في كارت الملخص الغامق (بيفتح تبويب ★ العمر) */
 .life-go{flex:none;font-size:11.5px;font-weight:800;color:rgba(255,255,255,.92);
   background:rgba(255,255,255,.16);border-radius:10px;padding:6px 9px;white-space:nowrap}
+
+/* ---- نوع الهدف في شيت الإضافة ---- */
+.gk-lbl{font-size:12.5px;font-weight:800;color:var(--muted);margin:10px 0 6px}
+.gk-step{display:flex;align-items:center;gap:8px;background:var(--alt-soft,#F6F1E4);border-radius:11px;
+  padding:8px 10px;margin-bottom:6px}
+.gk-step .n{width:20px;height:20px;border-radius:50%;background:var(--teal);color:#fff;font-size:11px;
+  font-weight:900;display:flex;align-items:center;justify-content:center;flex:none}
+.gk-step .t{flex:1;min-width:0;font-size:13.5px;font-weight:700;color:var(--ink,#23302B)}
+.gk-x{border:0;background:transparent;color:#B4544A;font-size:17px;font-weight:900;padding:0 4px;line-height:1}
+.gk-addrow{display:flex;gap:8px;align-items:center;margin-top:4px}
+.gk-addrow input{flex:1;margin:0}
+.gk-add{width:40px;height:40px;flex:none;border:0;border-radius:12px;background:var(--teal);color:#fff;
+  font-size:20px;font-weight:900;line-height:1}
+.gk-hint{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.7}
+.gk-once{display:flex;align-items:center;gap:10px;background:var(--teal-tint);border-radius:14px;padding:12px}
+.gk-once svg{width:20px;height:20px;color:var(--teal);flex:none}
+.gk-once .t{font-size:13.5px;font-weight:800;color:var(--teal)}
+.gk-once .s{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.6}
+
+/* ---- إعدادات إضافية في شيت الهدف ---- */
+.gk-auto{display:flex;align-items:center;gap:8px;margin:12px 0 2px;font-size:12.5px;font-weight:700;color:var(--ink,#23302B)}
+.gk-auto input{width:18px;height:18px;flex:none}
+.gk-pace{margin-top:6px;font-size:11.5px;font-weight:700;color:var(--teal)}
+.gk-pace.late{color:#B4544A}
+.gk-why{font-size:12.5px;line-height:1.8;color:var(--muted);margin:-4px 0 12px;
+  border-right:3px solid var(--gold,#C9A24A);padding-right:8px}

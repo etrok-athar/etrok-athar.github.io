@@ -1991,3 +1991,7 @@ body.player-open #s-mushaf .mpage,body.player-open #s-mushaf .mbody{padding-bott
 .life-bar i{display:block;height:100%;border-radius:4px;background:#F3D98B}
 .life-pc{flex:none;width:40px;text-align:left;font-size:12px;font-weight:900;color:#F3D98B}
 .life-more{font-size:11.5px;font-weight:700;color:rgba(255,255,255,.75);padding-top:6px;text-align:center}
+
+/* أهداف العمر: زرار «افتح» في كارت الملخص الغامق (بيفتح تبويب ★ العمر) */
+.life-go{flex:none;font-size:11.5px;font-weight:800;color:rgba(255,255,255,.92);
+  background:rgba(255,255,255,.16);border-radius:10px;padding:6px 9px;white-space:nowrap}

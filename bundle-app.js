@@ -9004,7 +9004,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.71';
+  var VERSION = '1.12.72';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -19919,7 +19919,7 @@
     var sub = gt ? (an(gt.done) + ' ' + T('من') + ' ' + an(gt.total) + ' ' + T('مهام مرتبطة')) : gSub(g);
     return '<div class="rd-goal" data-act="rdGoalTap" data-arg="' + A.esc(JSON.stringify([g.id])) + '" style="cursor:pointer">' +
       '<div class="top"><span class="nm">' + esc(g.title) + '</span>' +
-      '<span class="rd-cat" style="background:var(--teal-tint);color:var(--teal)">' + esc(T(GT[gType(g)])) + '</span>' +
+      '<span class="rd-cat" style="' + (gType(g) === 'life' ? 'background:rgba(201,162,74,.18);color:#8A6A18' : 'background:var(--teal-tint);color:var(--teal)') + '">' + esc(T(GT[gType(g)])) + '</span>' +
       '<button class="gl-del" data-act="goalDelete" data-arg="' + A.esc(JSON.stringify([g.id])) + '" aria-label="' + T('حذف الهدف') + '">' + A.IC.trash + '</button></div>' +
       (sub ? '<div class="sb">' + sub + (dl == null ? '' : ' · ' + (dl >= 0 ? T('باقي') + ' ' + an(dl) + ' ' + T('يوم') : T('فات الموعد'))) + '</div>' : (dl == null ? '' : '<div class="sb">' + (dl >= 0 ? T('باقي') + ' ' + an(dl) + ' ' + T('يوم') : T('فات الموعد')) + '</div>')) +
       '<div class="bar2"><i style="width:' + p + '%"></i></div>' +
@@ -20100,34 +20100,23 @@
     return Math.round(ms / 86400000);
   }
 
-  /* أهداف العمر: قسم مستقل بتمييز بصري واضح عن أهداف اليوم/الأسبوع/الشهر/السنة.
-     النسبة إجمالية من كل أهداف العمر، وكل هدف له شريط ونسبته مكتوبة (مش لون بس). */
-  var lifeAll = false;
-  App.lifeToggle = function () { lifeAll = !lifeAll; A.render(); };
+  /* أهداف العمر: ملخص غامق فوق التبويبات (متوسط الإنجاز + العدد)، والضغط عليه
+     بيفتح تبويب «★ العمر» اللي فيه كارت كامل لكل هدف عمر زي باقي الأقسام. */
   function lifeGoalsBlock(live) {
     var ls = (live || []).filter(function (g) { return gType(g) === 'life'; });
     if (!ls.length) return '';
     var sum = 0, i;
     for (i = 0; i < ls.length; i++) sum += gPct(ls[i]);
     var all = Math.round(sum / ls.length);
-    var h = '<div class="life-sec">' +
+    return '<div class="life-sec" data-act="rdGoalTab" data-arg="' + A.esc(JSON.stringify(['life'])) + '" style="cursor:pointer">' +
       '<div class="life-hd"><span class="life-ic">' + A.IC.icGoals + '</span>' +
       '<span class="life-tt"><span class="life-k">' + T('أهداف العمر') + '</span>' +
       '<span class="life-s">' + an(ls.length) + ' ' + T('هدف') + ' · ' + an(all) + '٪ ' + T('إجمالي الإنجاز') + '</span></span>' +
-      (ls.length > 3
-        ? '<button class="life-all" data-act="lifeToggle" data-arg="[]">' + (lifeAll ? T('أقل') : T('الكل')) + '</button>'
-        : '') + '</div>';
-    var shown = lifeAll ? ls.length : Math.min(3, ls.length);
-    for (i = 0; i < shown; i++) {
-      var g = ls[i], p = gPct(g);
-      h += '<div class="life-row" data-act="rdGoalTap" data-arg="' + A.esc(JSON.stringify([g.id])) + '">' +
-        '<span class="life-t">' + esc(g.title) + '</span>' +
-        '<span class="life-bar"><i style="width:' + p + '%"></i></span>' +
-        '<span class="life-pc">' + an(p) + '٪</span></div>';
-    }
-    if (!lifeAll && ls.length > 3) h += '<div class="life-more">+ ' + an(ls.length - 3) + ' ' + T('هدف عمر') + '</div>';
-    return h + '</div>';
+      '<span class="life-go">' + T('افتح') + ' ‹</span></div></div>';
   }
+
+  /* زرار + في تبويب العمر بيفتح الشيت على نوع «هدف عمر» جاهز */
+  App.addGoalSheet = function () { App.addGoal(gTab === 'life' ? 'life' : 'secondary'); };
 
   App.screens.goals = function () {
     var el = document.getElementById('s-goals');
@@ -20140,10 +20129,11 @@
 
     var h = head(A.IC.icGoals, 'الأهداف',
       MONTHS[dd.getMonth()] + ' ' + an(dd.getFullYear()) + ' · ' + T('آخر الربع') + ' ' + an(quarter));
-    h += seg([['daily', 'يومي'], ['weekly', 'أسبوعي'], ['monthly', 'شهري'], ['yearly', 'سنوي']], gTab, 'rdGoalTab');
+    var isLife = gTab === 'life';
     h += lifeGoalsBlock(live);
+    h += seg([['daily', 'يومي'], ['weekly', 'أسبوعي'], ['monthly', 'شهري'], ['yearly', 'سنوي'], ['life', '★ العمر']], gTab, 'rdGoalTab');
 
-    if (feat) {
+    if (feat && !isLife) {
       var fp = gPct(feat);
       var leftDays = '';
       if (gTab === 'monthly') {
@@ -20156,20 +20146,22 @@
         '<div class="s">' + gSub(feat) + leftDays + '</div></div>' + ring(fp) + '</div>';
     }
 
-    h += sec('أهدافي', an(list.length) + ' ' + T('شغالين'));
-    if (!list.length) h += emptyCard(T('مفيش أهداف في القسم ده — ضيف هدف من + .'));
+    h += sec(isLife ? 'أهداف العمر' : 'أهدافي', an(list.length) + ' ' + T(isLife ? 'هدف عمر' : 'شغالين'));
+    if (!list.length) h += emptyCard(isLife ? T('مفيش أهداف عمر لسه — ضيف واحد من + واختار «هدف عمر».') : T('مفيش أهداف في القسم ده — ضيف هدف من + .'));
     else h += list.map(goalCard).join('');
 
-    var dots = weekDots(gTab);
-    h += sec('نظرة الشهر', an(4) + ' ' + T('أسابيع'));
-    h += '<div class="rd-weeks">' + dots.map(function (n, i) {
-      var d = '';
-      for (var k = 0; k < 3; k++) d += '<i class="' + (k < n ? 'on' : '') + '"></i>';
-      return '<div class="rd-wk"><div class="t">' + T('أسبوع') + ' ' + an(i + 1) + '</div><div class="ds">' + d + '</div></div>';
-    }).join('') + '</div>';
+    if (!isLife) {
+      var dots = weekDots(gTab);
+      h += sec('نظرة الشهر', an(4) + ' ' + T('أسابيع'));
+      h += '<div class="rd-weeks">' + dots.map(function (n, i) {
+        var d = '';
+        for (var k = 0; k < 3; k++) d += '<i class="' + (k < n ? 'on' : '') + '"></i>';
+        return '<div class="rd-wk"><div class="t">' + T('أسبوع') + ' ' + an(i + 1) + '</div><div class="ds">' + d + '</div></div>';
+      }).join('') + '</div>';
+    }
 
     var yearly = live.filter(function (g) { return gType(g) === 'life' || gType(g) === 'yearly'; })[0];
-    if (yearly) {
+    if (yearly && !isLife) {
       h += '<div class="rd-best"><div class="ic">★</div><div class="tx">' +
         T('هدف السنة:') + ' ' + esc(yearly.title) +
         (gSub(yearly) ? '<div style="font-weight:600;color:var(--muted);font-size:11.5px;margin-top:2px">' + gSub(yearly) + ' · ' + an(gPct(yearly)) + '٪</div>' : '') +

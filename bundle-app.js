@@ -9004,7 +9004,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.78';
+  var VERSION = '1.12.79';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -20794,4 +20794,97 @@
     for (var s = 1; s <= 114; s++) { try { App.dlDel(rec, s); } catch (e) {} }
     setTimeout(function () { storageText(); A.toast('اتمسح'); }, 1200);
   });
+})();
+
+;
+/* ==== p60-fullscreen.js ==== */
+/* Khaled Yousry — الشاشة الكاملة (٢٦ ديسمبر ٢٠٢٦).
+   طلب خالد: التطبيق يبقى شاشة كاملة، ولمسة على المساحة الفاضية تطلّع/تنزّل
+   بارات النظام، ولمسة على زرار أو عنصر تفاعلي مالهاش علاقة.
+
+   الحقيقة التقنية اللي الكود مبني عليها:
+   • المتصفح العادي: مفيش أي API في الويب تقدر تخفي أو تطلّع شريط حالة
+     الأندرويد أو شريط التنقل. اللي موجود هو Fullscreen API، ولما بيشتغل
+     بيخفي واجهة المتصفح والبارات مع بعض، والخروج منه بيرجّعهم. وعشان
+     كده اللمسة هنا بتفتح/تقفل الشاشة الكاملة — ده أقرب حاجة ممكنة.
+   • المثبّت من المتصفح: لما الـmanifest.display يبقى "fullscreen" النظام
+     نفسه بيخفي الشريطين من أول لحظة (والسبلاش كمان)، ومفيش أي طريقة من
+     صفحة الويب تطلّعهم بلمسة — اللي بيظهرهم هو السحب من حافة الشاشة
+     (إيماءة النظام) وبيرجعوا يختفوا لوحدهم. فالكود ده بيسكت تمامًا في
+     الحالة دي (display-mode: fullscreen) وبيسيب النظام يتصرف.
+   • المثبّت القديم (standalone): البار لسه ظاهر، والـFullscreen API شغال
+     جواه، فاللمسة بتطلّع/تنزّل الشاشة الكاملة زي المتصفح. */
+(function () {
+  'use strict';
+  var doc = document;
+
+  function fsEl() { return doc.fullscreenElement || doc.webkitFullscreenElement || null; }
+  function fsOn() { return !!(doc.fullscreenEnabled || doc.webkitFullscreenEnabled); }
+  function mode(m) {
+    try { return !!(window.matchMedia && window.matchMedia('(display-mode: ' + m + ')').matches); }
+    catch (e) { return false; }
+  }
+  /* المثبّت بالمانيفست الجديد: النظام ماسك الشاشة الكاملة — مفيش تدخّل من الويب */
+  function osFullscreen() { return mode('fullscreen'); }
+
+  function enter() {
+    var el = doc.documentElement;
+    try {
+      var fn = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (!fn) return false;
+      var p = fn.call(el, { navigationUI: 'hide' });
+      if (p && p.catch) p.catch(function () {});
+      return true;
+    } catch (e) { return false; }
+  }
+  function leave() {
+    try {
+      var fn = doc.exitFullscreen || doc.webkitExitFullscreen;
+      if (fn) fn.call(doc);
+    } catch (e) {}
+  }
+  function toggle() {
+    if (!fsOn()) return false;    /* آيفون/سفاري: مفيش Fullscreen للصفحة */
+    if (fsEl()) { leave(); return true; }
+    return enter();
+  }
+
+  /* «عنصر تفاعلي»: أي حاجة ليها فعل — زرار، لينك، إدخال، أو أي عنصر عليه
+     data-act (كل أفعال التطبيق ماشية بالـdelegation ده)، أو حاجة جوّه شيت/قائمة */
+  var INTERACTIVE = 'button,a,input,textarea,select,label,summary,' +
+    '[data-act],[onclick],[role="button"],[role="link"],[role="tab"],[role="menuitem"],' +
+    '[contenteditable="true"],.cb,.tile,.task,.tab,.nav,.sheet,.ovl,.ovl-panel,.search,.ob-in,' +
+    '.btn-teal,.btn-line,.round-btn,.mini-ic,.brand,.rf-btn,.rf-logo,.quran-text,.mushaf,.pager';
+  /* «محتوى»: الكروت والنصوص — اللمسة عليها مش مساحة فاضية */
+  var CONTENT = '.card,.hero,.ptimes,.list,.row,.item,.verse,.ayah,.hadith,.dua,.note,.stat,.tiles';
+
+  function interactive(el) { try { return !!(el && el.closest && el.closest(INTERACTIVE)); } catch (e) { return true; } }
+  function content(el) { try { return !!(el && el.closest && el.closest(CONTENT)); } catch (e) { return true; } }
+  /* مساحة فاضية = مش تفاعلي ومش جوّه محتوى */
+  function emptySpace(el) { return !!el && !interactive(el) && !content(el); }
+
+  var down = null;
+  doc.addEventListener('pointerdown', function (e) {
+    down = { x: e.clientX, y: e.clientY, t: Date.now(), id: e.pointerId };
+  }, true);
+  doc.addEventListener('pointercancel', function () { down = null; }, true);
+  doc.addEventListener('pointerup', function (e) {
+    var d = down; down = null;
+    if (!d) return;
+    if (d.id !== undefined && e.pointerId !== undefined && e.pointerId !== d.id) return;
+    if (Date.now() - d.t > 450) return;                                         /* ضغطة طويلة */
+    if (Math.abs(e.clientX - d.x) > 12 || Math.abs(e.clientY - d.y) > 12) return; /* سحب */
+    if (e.button !== undefined && e.button !== 0) return;
+    if (osFullscreen()) return;                                                 /* النظام ماسكها */
+    if (!emptySpace(e.target)) return;                                          /* زرار أو محتوى */
+    toggle();
+  }, true);
+
+  /* للاختبار والتشخيص من الكونسول */
+  window.App = window.App || {};
+  window.App.fsState = function () {
+    return { supported: fsOn(), active: !!fsEl(), osFullscreen: osFullscreen(), standalone: mode('standalone') };
+  };
+  window.App.fsToggle = toggle;
+  window.App.fsProbe = function (el) { return { empty: emptySpace(el), interactive: interactive(el), content: content(el) }; };
 })();

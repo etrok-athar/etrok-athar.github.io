@@ -1139,7 +1139,7 @@ html.splashing,html.splashing body{background:#0F1E33;overscroll-behavior:none}
   opacity:0;transform:translateY(12px);transition:opacity .55s ease,transform .55s ease}
 #splash .rf-btn:active{transform:scale(.98)}
 #splash.reveal .rf-line{opacity:1;transform:none}
-#splash.reveal .rf-btn{opacity:1;transform:none;transition-delay:.22s}
+#splash.reveal .rf-btn{opacity:1;transform:none;transition-delay:.333s}  /* الزرار ٥٫٢٠٠ = الظهور ٤٫٨٦٧ + ٠٫٣٣٣ */
 
 /* ---------- duas list ---------- */
 .duawrap{max-height:62vh;overflow:auto;margin:0 -2px}

@@ -9004,7 +9004,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.73';
+  var VERSION = '1.12.74';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
@@ -14828,7 +14828,10 @@
         set(p + 'Bar', bar, 'w');
       });
       set('mshPill', TF('مراجعة {t}', { t: mmss(rv.left) }));
+      /* لو المستخدم ساب المصحف والخيارين مفتوحين، بنقفلهم */
+      if (rvAsk && A.current() !== 'mushaf') { rvAsk = false; paintAsk(); }
       if (rv.left === 0) {
+        rvAsk = false; paintAsk();
         try { App.mushafStopAudio(); } catch (e) {}
         logSession('review', rv.total);
         try { A.toast(T('خلصت جلسة المراجعة، والصوت وقف')); } catch (e) {}
@@ -14842,6 +14845,7 @@
     var mins = toMin(m) || lastMin();
     rv.total = mins * 60;
     rv.left = mins * 60;
+    rvAsk = false; paintAsk();
     try { S().settings.reviewMin = mins; A.save(); } catch (e) {}
     try { A.toast(TF('بدأت جلسة {m} دقيقة', { m: A.arNum(mins) })); } catch (e) {}
     A.render();
@@ -14856,13 +14860,47 @@
   };
 
   App.action('mshReviewStart', function (arg) { startReview(+App._.arg1(arg)); });
-  App.action('mshReviewStop', function () {
+
+  /* خيارا شريحة المؤقت: «إنهاء» و«ابقى». الحالة بره الرسم عشان ما تضيعش
+     مع أي إعادة رسم أو تحديث النص كل ثانية. */
+  var rvAsk = false;
+  function paintAsk() {
+    var old = document.getElementById('mshPillAsk');
+    if (old) old.remove();
+    if (!rvAsk || rv.left <= 0) return;
+    try { if (A.current() !== 'mushaf') return; } catch (e) {}
+    var box = document.createElement('div');
+    box.id = 'mshPillAsk';
+    box.style.cssText = 'position:fixed;top:46px;left:50%;transform:translateX(-50%);z-index:61;display:flex;gap:8px;padding:8px;border-radius:18px;background:var(--card,#fff);border:1px solid var(--line,#E3E7E4);box-shadow:0 10px 26px rgba(15,30,51,.16)';
+    box.innerHTML =
+      '<button type="button" id="mshAskEnd" style="border:0;border-radius:12px;padding:9px 16px;font-family:inherit;font-size:13px;font-weight:800;background:#C4574A;color:#fff">' + T('إنهاء') + '</button>' +
+      '<button type="button" id="mshAskStay" style="border:0;border-radius:12px;padding:9px 16px;font-family:inherit;font-size:13px;font-weight:800;background:var(--soft,#F1F4F2);color:var(--ink,#23302B)">' + T('ابقى') + '</button>';
+    document.body.appendChild(box);
+    /* مستمعين مباشرين مع وقف الانتشار: الشريحة فوق صفحة المصحف، وما نبيش
+       اللمسة دي توصل لمعالج الصفحة (تقليب/تحديد) بالغلط */
+    var be = document.getElementById('mshAskEnd');
+    if (be) be.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      stopReview();
+    });
+    var bs = document.getElementById('mshAskStay');
+    if (bs) bs.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      rvAsk = false; paintAsk();
+    });
+  }
+  /* إنهاء الجلسة: من الخيارين أو من زرار الكارت الكبير */
+  function stopReview() {
     var spent = rv.total - rv.left;
     rv.left = 0; rv.total = 0;
+    rvAsk = false; paintAsk();
     logSession('review', spent);
     A.render();
     A.toast(T('قفلت الجلسة'));
-  });
+  }
+  App.stopReview = stopReview;
+
+  App.action('mshReviewStop', function () { stopReview(); });
   /* مدة مخصصة: يكتبها أو يختار من السريع، والاختيار بيتحفظ */
   App.action('mshReviewCustom', function () {
     var lm = lastMin();
@@ -14898,14 +14936,24 @@
       if (old) old.remove();
       var oldPill = document.getElementById('mshPill');
       if (oldPill) oldPill.remove();
+      var oldAsk = document.getElementById('mshPillAsk');
+      if (oldAsk) oldAsk.remove();
       if (el.querySelector('.mpage')) {
         /* في وضع الصفحة مفيش كروت، بس المؤقت بيفضل ظاهر كشريط صغير */
         if (rv.left > 0) {
           var pill = document.createElement('div');
           pill.id = 'mshPill';
-          pill.style.cssText = 'position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:60;background:var(--teal,#2A8C70);color:#fff;font-weight:800;font-size:13px;padding:6px 14px;border-radius:20px';
+          pill.setAttribute('role', 'button');
+          pill.setAttribute('tabindex', '0');
+          pill.setAttribute('aria-label', TF('مراجعة {t} — دوس للإنهاء أو الإبقاء', { t: mmss(rv.left) }));
+          pill.style.cssText = 'position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:60;background:var(--teal,#2A8C70);color:#fff;font-weight:800;font-size:13px;padding:6px 14px;border-radius:20px;cursor:pointer;user-select:none';
           pill.textContent = TF('مراجعة {t}', { t: mmss(rv.left) });
+          pill.addEventListener('click', function (e) {
+            e.preventDefault(); e.stopPropagation();
+            rvAsk = !rvAsk; paintAsk();
+          });
           document.body.appendChild(pill);
+          paintAsk();
         }
         return;
       }

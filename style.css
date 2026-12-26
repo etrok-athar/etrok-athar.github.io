@@ -1950,3 +1950,7 @@ html:has(body.in-mushaf-page){background-color:var(--mushaf)}
 .mushaf-bar .pb-play svg{width:13px;height:13px}
 /* المشغّل ما يغطّيش آخر سطر: مسافة تحت محتوى الصفحة */
 body.player-open #s-mushaf .mpage,body.player-open #s-mushaf .mbody{padding-bottom:46px}
+
+/* ملف واحد بيتنزّل: الشريط بيتحرك (نبضة) بدل ما يبان واقف */
+.dlp.indet .dlbar i{animation:dlPulse 1s ease-in-out infinite alternate}
+@keyframes dlPulse{from{opacity:.35}to{opacity:1}}

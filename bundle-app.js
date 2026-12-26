@@ -3853,10 +3853,25 @@
        المتصفح ما يسمحش نقرا بايتاته، لكنه بيسمح نحفظه ونقدّمه تاني من الكاش،
        والتشغيل بيتم بـ<audio> (زي ما القراء دول بيشتغلوا أصلًا). ده اللي
        بيخلي التنزيل يشتغل عند خالد الجليل وإسلام صبحي ومصطفى مجوّد. */
-  function putUrl(c, u) {
+  function putUrl(c, u, onBytes) {
     return fetch(u, { mode: 'cors' }).then(function (res) {
       if (!res || !res.ok) throw new Error('http');
-      return c.put(u, res.clone());
+      if (!res.body || !res.body.getReader) return c.put(u, res.clone());
+      /* بنقرا الجسم على قطع عشان نعرف التقدّم الحقيقي بالبايت، وبعدين نخزّن
+         الرد اللي جمعناه بنفس النوع */
+      var reader = res.body.getReader(), chunks = [], type = res.headers.get('content-type') || 'audio/mpeg';
+      function pump() {
+        return reader.read().then(function (r) {
+          if (r.done) {
+            var blob = new Blob(chunks, { type: type });
+            return c.put(u, new Response(blob, { headers: { 'Content-Type': type, 'Content-Length': String(blob.size) } }));
+          }
+          chunks.push(r.value);
+          if (onBytes) onBytes(r.value.length);
+          return pump();
+        });
+      }
+      return pump();
     }).catch(function () {
       var req = new Request(u, { mode: 'no-cors' });
       return fetch(req).then(function (res) {
@@ -3892,12 +3907,17 @@
         }
         var go = c.match(u).then(function (hit) {
           if (hit) return true;
-          return putUrl(c, u).then(function () { return true; });
+          return putUrl(c, u, function (n) {
+            /* بنعدّ البايتات اللي بتوصل فعلًا، وبنعيد رسم صف التنزيل نفسه
+               (مش الشاشة كلها) كل ~٢٥٠ مللي، فالشريط بيتحرك قدام المستخدم */
+            job.bytes += n;
+            if (Date.now() - job.tick > 250) { job.tick = Date.now(); dlPaint(); }
+          }).then(function () { return true; });
         });
         go.catch(function () { job.failed++; }).then(function () {
           job.done++;
           if (dlJobs[key] !== job) return;
-          if (Date.now() - job.tick > 600) { job.tick = Date.now(); A.render(); }
+          dlPaint();
           step();
         });
       }
@@ -3973,9 +3993,21 @@
     var job = dlJobs[dir + '|' + s2];
     var state;
     if (job) {
-      var bytes = surahBytes(rec,s2);
-      var pct = bytes ? Math.min(99, Math.round(100 * (job.bytes || 0) / bytes)) : 0;
-      state = '<div class="dlp" role="progressbar" aria-label="تقدّم التحميل" aria-valuenow="' + pct + '"><div class="dlbar"><i style="width:' + pct + '%"></i></div><span>' + A.arNum(pct) + '٪</span></div>' +
+      /* التقدّم بيتحسب من عدد الملفات اللي خلصت (دقيق دايمًا وبيتحرك مع كل
+         ملف). ملف واحد بس (قارئ ملفه سورة كاملة) مفيش فيه نسبة تتحسب، فبيبقى
+         شريط متحرك «جارٍ التنزيل…» بدل ما يبان واقف على صفر. */
+      var total = job.total || 0, done = job.done || 0;
+      var indet = total <= 1;
+      var pct = indet ? 0 : Math.min(99, Math.round(100 * done / total));
+      /* التطبيق بيبعت من الجسر بايتات من غير عدد ملفات: نرجع لتقدير الحجم */
+      if (!job.total && job.bytes) {
+        var est = surahBytes(rec, s2);
+        indet = false;
+        pct = est ? Math.min(99, Math.round(100 * job.bytes / est)) : 0;
+      }
+      state = '<div class="dlp' + (indet ? ' indet' : '') + '" role="progressbar" aria-label="تقدّم التحميل" aria-valuenow="' + pct + '">' +
+        '<div class="dlbar"><i style="width:' + (indet ? 100 : pct) + '%"></i></div><span>' +
+        (indet ? 'جارٍ التنزيل…' : A.arNum(pct) + '٪ · ' + A.arNum(done) + '/' + A.arNum(total)) + '</span></div>' +
         '<button class="dlb" data-act="dlCancelOne" data-arg="' + App._.esc(JSON.stringify([rec,s2])) + '"' + (job.cancelled ? ' disabled>جارٍ الإيقاف…' : '>إيقاف') + '</button>';
     } else {
       var del = '<button class="dlb" data-act="dlDel" data-arg="' + App._.esc(JSON.stringify([rec,s2])) + '" aria-label="حذف التنزيل">حذف</button>';
@@ -8958,7 +8990,7 @@
   var A = App._, S = function () { return A.state(); };
   var N = window.Android || null;
 
-  var VERSION = '1.12.65';
+  var VERSION = '1.12.66';
 
   /* خيار «عاصمة بلدي»: الافتراضي لما المستخدم ما يختارش مدينة بنفسه */
   function autoCityLabel() {
